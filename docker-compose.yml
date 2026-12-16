@@ -1,0 +1,28 @@
+services:
+  # Local development container with Vite HMR
+  app-dev:
+    image: node:22-alpine
+    profiles: ["dev"]
+    working_dir: /app
+    ports:
+      - "5173:5173"
+    env_file:
+      - .env.local
+    volumes:
+      - .:/app
+      - /app/node_modules
+    command: sh -c "npm ci && npm run dev -- --host 0.0.0.0"
+
+  # Production preview container (Nginx serving Vite build)
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        VITE_APP_NAME: ${VITE_APP_NAME:-Shoes Business Management System}
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-/api}
+        VITE_SUPABASE_URL: ${VITE_SUPABASE_URL:-}
+        VITE_SUPABASE_ANON_KEY: ${VITE_SUPABASE_ANON_KEY:-}
+    ports:
+      - "8080:80"
+    restart: unless-stopped

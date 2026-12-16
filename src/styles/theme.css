@@ -1,0 +1,82 @@
+/* Ultra-Premium Design Tokens — Obsidian Luxury Dark + Crisp Atelier Light */
+
+@theme inline {
+  --font-display: 'Outfit', system-ui, sans-serif;
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.375rem;
+}
+
+:root {
+  --background: #f8f9fb;
+  --foreground: #0b0f19;
+  --card: #ffffff;
+  --card-foreground: #0b0f19;
+  --popover: #ffffff;
+  --popover-foreground: #0b0f19;
+  --primary: #d97706;
+  --primary-foreground: #ffffff;
+  --secondary: #eef1f6;
+  --secondary-foreground: #182032;
+  --muted: #f1f3f8;
+  --muted-foreground: #5c667a;
+  --accent: #fff7ed;
+  --accent-foreground: #b45309;
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
+  --success: #059669;
+  --warning: #d97706;
+  --border: #e4e8f0;
+  --input: #dce2ec;
+  --ring: #f59e0b;
+}
+
+.dark {
+  --background: #07090f;
+  --foreground: #f4f6fb;
+  --card: #0e121c;
+  --card-foreground: #f4f6fb;
+  --popover: #111624;
+  --popover-foreground: #f4f6fb;
+  --primary: #f59e0b;
+  --primary-foreground: #090b10;
+  --secondary: #161c2c;
+  --secondary-foreground: #e6ebf5;
+  --muted: #131826;
+  --muted-foreground: #8f9bb3;
+  --accent: #1d2438;
+  --accent-foreground: #fbbf24;
+  --destructive: #ef4444;
+  --destructive-foreground: #ffffff;
+  --success: #10b981;
+  --warning: #f59e0b;
+  --border: #1e263a;
+  --input: #253049;
+  --ring: #f59e0b;
+}

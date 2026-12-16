@@ -1,0 +1,50 @@
+// Frontend route path constants for Auth, Manager, and Cashier dashboards.
+
+export const ROUTES = {
+  HOME: '/',
+  WEBSITE: {
+    HOME: '/',
+    COLLECTION: '/collection',
+    PRODUCT_DETAIL: '/collection/:id',
+    WHOLESALE: '/wholesale',
+    ABOUT: '/about',
+    CONTACT: '/contact',
+  },
+  LOGIN: '/login',
+  VERIFY_EMAIL: '/verify-email',
+  FORGOT_PASSWORD: '/forgot-password',
+  VERIFY_OTP: '/verify-otp',
+  RESET_PASSWORD: '/reset-password',
+
+  MANAGER: {
+    ROOT: '/manager',
+    DASHBOARD: '/manager/dashboard',
+    PRODUCTS: '/manager/products',
+    CATEGORIES: '/manager/categories',
+    BRANDS: '/manager/brands',
+    INVENTORY: '/manager/inventory',
+    PURCHASES: '/manager/purchases',
+    SUPPLIERS: '/manager/suppliers',
+    SALES: '/manager/sales',
+    QUOTATIONS: '/manager/quotations',
+    CUSTOMERS: '/manager/customers',
+    EXPENSES: '/manager/expenses',
+    FINANCIAL: '/manager/financial',
+    EMPLOYEES: '/manager/employees',
+    REPORTS: '/manager/reports',
+    WHATSAPP: '/manager/whatsapp',
+    SETTINGS: '/manager/settings',
+  },
+
+  CASHIER: {
+    ROOT: '/cashier',
+    DASHBOARD: '/cashier/dashboard',
+    POS: '/cashier/pos',
+    SHIFTS: '/cashier/shifts',
+    PRODUCTS: '/cashier/products',
+    SALES_HISTORY: '/cashier/sales-history',
+    RECEIPTS: '/cashier/receipts',
+    CUSTOMERS: '/cashier/customers',
+    RETURNS: '/cashier/returns',
+  },
+} as const;
