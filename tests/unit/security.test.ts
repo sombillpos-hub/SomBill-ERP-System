@@ -5,6 +5,7 @@ import { redactSensitiveData } from '../../api/_lib/audit';
 import { generateNumericOtp, hashOtp, verifyOtpHash } from '../../api/_lib/otp';
 import { checkRateLimit, resetRateLimitStore } from '../../api/_lib/security';
 import { normalizeWhatsAppPhone } from '../../api/_lib/whatsapp';
+import { formatPhoneE164, sanitizePlainText, validatePhoneNumber } from '@/lib/security';
 import { strongPasswordSchema } from '@/utils/validators';
 
 describe('security controls', () => {
@@ -80,5 +81,12 @@ describe('security controls', () => {
 
   it('normalizes WhatsApp phone numbers to digits only', () => {
     expect(normalizeWhatsAppPhone('+252 61 500-1234')).toBe('252615001234');
+  });
+
+  it('sanitizes XSS payloads and validates Somali phone numbers', () => {
+    expect(sanitizePlainText('<script>alert(1)</script>Hello <b>Shoes</b>')).toBe('Hello Shoes');
+    expect(validatePhoneNumber('+252615001234', 'SO')).toBe(true);
+    expect(formatPhoneE164('0615001234', 'SO')).toBe('+252615001234');
+    expect(validatePhoneNumber('123', 'SO')).toBe(false);
   });
 });
