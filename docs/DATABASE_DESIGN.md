@@ -3,10 +3,10 @@
 ## Database Platform
 
 - **Engine:** Supabase PostgreSQL
-- **Schema Management:** 18 ordered SQL migrations under `supabase/migrations/` (`001`–`018`)
+- **Schema Management:** 21 ordered SQL migrations under `supabase/migrations/` (`001`–`021`) + `supabase/storage/buckets.sql`
 - **Type Safety:** Generated TypeScript types synced to `shared/types/database.types.ts` after pushing to Supabase
 
-## Implemented Tables (23 Tables + 2 Secure Views across 18 Migrations)
+## Implemented Tables (35 Tables + 3 Secure Views across 21 Migrations)
 
 | # | Migration File | Tables Created | Key Design Notes |
 |---|---|---|---|
@@ -27,7 +27,10 @@
 | 015 | `015_create_returns.sql` | `returns`, `return_items` | Return approval workflow (`pending_approval` → `approved`/`rejected`/`completed`) and `resellable`/`damaged` item condition |
 | 016 | `016_create_stock_movements.sql` | `stock_movements` | Immutable ledger (`purchase_in`, `sale_out`, `return_in`, `adjustment_in`, `adjustment_out`, `damaged_out`) |
 | 017 | `017_create_audit_logs.sql` | `audit_logs` | Immutable security & transaction audit trail (`old_values`/`new_values` JSONB) |
-| 018 | `018_setup_rls_policies.sql` | `private.*` helpers, RLS, `v_variant_catalog`, `v_low_stock_variants` | Enables RLS on all 23 tables + `security_invoker = true` POS & low-stock views |
+| 018 | `018_setup_rls_policies.sql` | `private.*` helpers, RLS, `v_variant_catalog`, `v_low_stock_variants` | Enables RLS on all core tables + `security_invoker = true` POS & low-stock views |
+| 019 | `019_create_notifications_whatsapp_otp.sql` | `notifications`, `whatsapp_messages`, `password_reset_otps`, `website_inquiries` | Real-time notifications (`supabase_realtime`), WhatsApp delivery logs, SHA-256 OTPs, public inquiries |
+| 020 | `020_create_enterprise_modules.sql` | `cashier_shifts`, `held_carts`, `quotations`, `quotation_items`, `currency_rates`, `v_dead_stock_variants` | Cash drawer reconciliation, POS held carts, wholesale proforma quotations, multi-currency, dead-stock view |
+| 021 | `021_shoe_domain_enhancements.sql` | `shoe_packs`, `shoe_pack_items`, `size_exchanges` + footwear columns | Carton/dozen size-run packs, 1-click POS size exchanges, gender/size_system/material & `min_selling_price` |
 
 ## Security & Integrity Highlights
 
