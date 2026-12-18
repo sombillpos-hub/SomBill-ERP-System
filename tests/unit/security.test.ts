@@ -13,10 +13,25 @@ describe('security controls', () => {
     resetRateLimitStore();
   });
 
-  it('enforces strict Manager vs Cashier RBAC boundaries', () => {
+  it('enforces strict 6-role Multi-Tenant ERP RBAC boundaries', () => {
+    expect(roleHasPermission(ROLES.SUPER_ADMIN, PERMISSIONS.MANAGE_TENANTS)).toBe(true);
+    expect(roleHasPermission(ROLES.MANAGER, PERMISSIONS.MANAGE_TENANTS)).toBe(false);
     expect(roleHasPermission(ROLES.MANAGER, PERMISSIONS.VIEW_FINANCIAL_REPORTS)).toBe(true);
     expect(roleHasPermission(ROLES.MANAGER, PERMISSIONS.MANAGE_EMPLOYEES)).toBe(true);
     expect(roleHasPermission(ROLES.MANAGER, PERMISSIONS.MANAGE_PURCHASES)).toBe(true);
+
+    // Accountant can manage accounting & reports, but not inventory or tenants
+    expect(roleHasPermission(ROLES.ACCOUNTANT, PERMISSIONS.MANAGE_ACCOUNTING)).toBe(true);
+    expect(roleHasPermission(ROLES.ACCOUNTANT, PERMISSIONS.VIEW_FINANCIAL_REPORTS)).toBe(true);
+    expect(roleHasPermission(ROLES.ACCOUNTANT, PERMISSIONS.MANAGE_INVENTORY)).toBe(false);
+
+    // Inventory Manager can manage stock & transfers, but not financial reports
+    expect(roleHasPermission(ROLES.INVENTORY_MANAGER, PERMISSIONS.MANAGE_STOCK_TRANSFERS)).toBe(true);
+    expect(roleHasPermission(ROLES.INVENTORY_MANAGER, PERMISSIONS.VIEW_FINANCIAL_REPORTS)).toBe(false);
+
+    // Sales Person can manage quotations & wholesale, but not accounting or HR
+    expect(roleHasPermission(ROLES.SALES_PERSON, PERMISSIONS.MANAGE_QUOTATIONS)).toBe(true);
+    expect(roleHasPermission(ROLES.SALES_PERSON, PERMISSIONS.MANAGE_ACCOUNTING)).toBe(false);
 
     // Cashiers must be denied restricted management & financial permissions
     expect(roleHasPermission(ROLES.CASHIER, PERMISSIONS.VIEW_FINANCIAL_REPORTS)).toBe(false);

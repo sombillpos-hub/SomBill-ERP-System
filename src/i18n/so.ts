@@ -2,7 +2,7 @@ import type { TranslationDictionary } from './en';
 
 export const so: TranslationDictionary = {
   common: {
-    appName: 'Nidaamka Maamulka Ganacsiga Kabaha',
+    appName: 'SomBill ERP System',
     search: 'Raadi',
     save: 'Kaydi',
     cancel: 'Jooji',
@@ -12,8 +12,12 @@ export const so: TranslationDictionary = {
     exportPdf: 'Soo Saar PDF',
   },
   roles: {
-    manager: 'Maamule',
+    super_admin: 'Maamulaha Guud',
+    manager: 'Maamule / Milkiile',
     cashier: 'Khashin-haye',
+    accountant: 'Xisaabiye',
+    inventory_manager: 'Maamulaha Bakhaarka',
+    sales_person: 'Iibiye',
   },
   pos: {
     holdCart: 'Haki Dalabka',

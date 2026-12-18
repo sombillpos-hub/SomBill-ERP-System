@@ -1,20 +1,22 @@
-// Server-side Supabase JWT verification and authenticated staff context loader.
+// Server-side Supabase JWT verification and multi-tenant staff context loader (6 ERP Roles).
 import type { VercelRequest } from '@vercel/node';
-import type { UserRole } from '../../shared/constants/roles';
+import { ALL_ROLES, type UserRole } from '../../shared/constants/roles';
 import {
   DEFAULT_CASHIER_PERMISSIONS,
-  type CashierPermissions,
+  type StaffPermissionOverrides,
 } from '../../shared/constants/permissions';
 import { ForbiddenError, UnauthorizedError } from './errors';
 import { createSupabaseAdminClient, createSupabaseUserClient } from './supabase';
 
 export interface AuthContext {
   userId: string;
+  organizationId: string | null;
+  branchId: string | null;
   email: string;
   fullName: string;
   role: UserRole;
   isActive: boolean;
-  permissions: CashierPermissions;
+  permissions: StaffPermissionOverrides;
   accessToken: string;
 }
 
@@ -42,7 +44,7 @@ export async function authenticateRequest(req: VercelRequest): Promise<AuthConte
   const adminClient = createSupabaseAdminClient();
   const { data: profile, error: profileError } = await adminClient
     .from('profiles')
-    .select('id, full_name, email, is_active, permissions, roles!inner(name)')
+    .select('id, organization_id, branch_id, full_name, email, is_active, permissions, roles!inner(name)')
     .eq('id', userData.user.id)
     .single();
 
@@ -56,12 +58,14 @@ export async function authenticateRequest(req: VercelRequest): Promise<AuthConte
 
   const roleRecord = Array.isArray(profile.roles) ? profile.roles[0] : profile.roles;
   const roleName = roleRecord?.name as UserRole | undefined;
-  if (roleName !== 'manager' && roleName !== 'cashier') {
+  if (!roleName || !ALL_ROLES.includes(roleName)) {
     throw new ForbiddenError('Unsupported user role');
   }
 
   return {
     userId: profile.id,
+    organizationId: (profile.organization_id as string | null) ?? null,
+    branchId: (profile.branch_id as string | null) ?? null,
     email: profile.email,
     fullName: profile.full_name,
     role: roleName,
@@ -69,7 +73,7 @@ export async function authenticateRequest(req: VercelRequest): Promise<AuthConte
     permissions: {
       ...DEFAULT_CASHIER_PERMISSIONS,
       ...(typeof profile.permissions === 'object' && profile.permissions !== null
-        ? (profile.permissions as Partial<CashierPermissions>)
+        ? (profile.permissions as Partial<StaffPermissionOverrides>)
         : {}),
     },
     accessToken,

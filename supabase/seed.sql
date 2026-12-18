@@ -1,28 +1,64 @@
 -- supabase/seed.sql
--- Baseline system seed data (no fake business transactions or mock inventory).
+-- Baseline SomBill ERP System seed data (roles, SaaS subscription plans, and default expense categories).
 
--- 1. Ensure the two initial system roles exist
+-- 1. All 6 Multi-Tenant SaaS ERP Roles
 insert into public.roles (name, description)
 values
-  ('manager', 'Full access to business management, inventory, purchasing, financials, employees, and reports'),
-  ('cashier', 'POS sales operations, product search, payments, receipts, personal sales history, and permitted returns')
+  ('super_admin', 'Platform owner: manages organizations/tenants, subscription plans, billing, and system-wide analytics'),
+  ('manager', 'Company owner/manager: full access to branches, catalog, inventory, purchasing, sales, accounting, HR, reports, and settings'),
+  ('cashier', 'POS sales operations, product search, shifts, payments, receipts, personal sales history, and permitted returns'),
+  ('accountant', 'Financial controller: chart of accounts, journal entries, expenses, payables/receivables, payroll, and financial statements'),
+  ('inventory_manager', 'Warehouse & stock controller: multi-branch stock, transfers, purchasing, suppliers, and low/dead-stock alerts'),
+  ('sales_person', 'Sales & CRM representative: wholesale sales, proforma quotations, customer outreach, and sales targets')
 on conflict (name) do nothing;
 
--- 2. Initialize default business settings row if none exists
-insert into public.business_settings (
-  business_name,
-  currency_code,
-  currency_symbol,
-  receipt_footer,
-  default_low_stock_threshold
+-- 2. Default SaaS Subscription Plans
+insert into public.subscription_plans (
+  name,
+  slug,
+  description,
+  price_monthly,
+  price_yearly,
+  max_branches,
+  max_users,
+  max_products,
+  features
 )
-select
-  'Shoes Business Management System',
-  'USD',
-  '$',
-  'Thank you for shopping with us!',
-  5
-where not exists (select 1 from public.business_settings);
+values
+  (
+    'Starter',
+    'starter',
+    'For single-branch retail shops getting started with POS & inventory',
+    29.00,
+    290.00,
+    1,
+    5,
+    1000,
+    '{"pos": true, "whatsapp": false, "accounting": false, "hr_payroll": false}'::jsonb
+  ),
+  (
+    'Business Pro',
+    'business-pro',
+    'For growing multi-branch retail & wholesale businesses',
+    79.00,
+    790.00,
+    5,
+    25,
+    10000,
+    '{"pos": true, "whatsapp": true, "accounting": true, "hr_payroll": true}'::jsonb
+  ),
+  (
+    'Enterprise',
+    'enterprise',
+    'Unlimited scale for multi-branch distribution and enterprise chains',
+    199.00,
+    1990.00,
+    50,
+    200,
+    100000,
+    '{"pos": true, "whatsapp": true, "accounting": true, "hr_payroll": true, "priority_support": true}'::jsonb
+  )
+on conflict (slug) do nothing;
 
 -- 3. Baseline expense categories for structured P&L reporting
 insert into public.expense_categories (name, description)

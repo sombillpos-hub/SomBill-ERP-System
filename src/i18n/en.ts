@@ -1,6 +1,6 @@
 export const en = {
   common: {
-    appName: 'Shoes Business Management System',
+    appName: 'SomBill ERP System',
     search: 'Search',
     save: 'Save',
     cancel: 'Cancel',
@@ -10,8 +10,12 @@ export const en = {
     exportPdf: 'Export PDF',
   },
   roles: {
-    manager: 'Manager',
+    super_admin: 'Super Admin',
+    manager: 'Manager / Owner',
     cashier: 'Cashier',
+    accountant: 'Accountant',
+    inventory_manager: 'Inventory Manager',
+    sales_person: 'Sales Person',
   },
   pos: {
     holdCart: 'Hold Cart',

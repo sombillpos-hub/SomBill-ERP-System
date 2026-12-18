@@ -1,9 +1,9 @@
-// Role- and permission-aware route guard for protected Manager and Cashier routes.
+// Role- and permission-aware route guard for all 6 SomBill ERP Dashboards.
 import type { ReactNode } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
-import { ROLES, type UserRole } from '@shared/constants/roles';
+import type { UserRole } from '@shared/constants/roles';
 import type { Permission } from '@shared/constants/permissions';
-import { ROUTES } from '@/constants/routes';
+import { getDefaultRouteForRole, ROUTES } from '@/constants/routes';
 import { useAuthStore } from '@/store/auth.store';
 import { usePermissions } from '@/hooks/usePermissions';
 
@@ -24,7 +24,7 @@ export function ProtectedRoute({
 
   if (isLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50 text-sm text-slate-500">
+      <div className="flex min-h-screen items-center justify-center bg-background text-sm text-muted-foreground">
         Verifying session...
       </div>
     );
@@ -35,15 +35,11 @@ export function ProtectedRoute({
   }
 
   if (allowedRoles && !allowedRoles.includes(user.role)) {
-    const fallbackRoute =
-      user.role === ROLES.MANAGER ? ROUTES.MANAGER.DASHBOARD : ROUTES.CASHIER.POS;
-    return <Navigate to={fallbackRoute} replace />;
+    return <Navigate to={getDefaultRouteForRole(user.role)} replace />;
   }
 
   if (requiredPermission && !can(requiredPermission)) {
-    const fallbackRoute =
-      user.role === ROLES.MANAGER ? ROUTES.MANAGER.DASHBOARD : ROUTES.CASHIER.POS;
-    return <Navigate to={fallbackRoute} replace />;
+    return <Navigate to={getDefaultRouteForRole(user.role)} replace />;
   }
 
   return <>{children}</>;
