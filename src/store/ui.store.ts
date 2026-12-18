@@ -22,7 +22,7 @@ function applyThemeToDocument(theme: ThemeMode) {
   const root = document.documentElement;
   root.classList.toggle('dark', theme === 'dark');
   try {
-    localStorage.setItem('shoes-system-theme', theme);
+    localStorage.setItem('sombill-erp-theme', theme);
   } catch {
     // Ignore storage quota or privacy-mode errors
   }
@@ -44,7 +44,7 @@ export const useUiStore = create<UiState>((set, get) => ({
   },
   setLanguage: (language) => {
     try {
-      localStorage.setItem('shoes-system-lang', language);
+      localStorage.setItem('sombill-erp-lang', language);
     } catch {
       // Ignore storage errors
     }

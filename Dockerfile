@@ -1,5 +1,5 @@
 # ==============================================================================
-# Multi-stage Dockerfile — Shoes Business Management System (Frontend SPA)
+# Multi-stage Dockerfile — SomBill ERP System (Frontend SPA)
 # ==============================================================================
 
 # --- Stage 1: Build ---
@@ -7,7 +7,7 @@ FROM node:22-alpine AS builder
 WORKDIR /app
 
 # Build-time public Vite environment variables (NEVER pass server secrets here)
-ARG VITE_APP_NAME="Shoes Business Management System"
+ARG VITE_APP_NAME="SomBill ERP System"
 ARG VITE_API_BASE_URL="/api"
 ARG VITE_SUPABASE_URL=""
 ARG VITE_SUPABASE_ANON_KEY=""

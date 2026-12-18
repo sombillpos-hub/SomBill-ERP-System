@@ -1,6 +1,6 @@
 # Supabase local development & project configuration
 # Update project_id after linking to your Supabase Cloud project.
-project_id = "shoes-management-system"
+project_id = "sombill-erp-system"
 
 [api]
 enabled = true

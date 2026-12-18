@@ -7,7 +7,7 @@ const serverEnvSchema = z.object({
   SUPABASE_SERVICE_ROLE_KEY: z.string().min(1, 'SUPABASE_SERVICE_ROLE_KEY is required'),
   ALLOWED_ORIGINS: z.string().optional().default(''),
   RESEND_API_KEY: z.string().optional().default(''),
-  EMAIL_FROM: z.string().optional().default('Shoes System <no-reply@yourdomain.com>'),
+  EMAIL_FROM: z.string().optional().default('SomBill ERP <no-reply@sombill.com>'),
   WHATSAPP_API_TOKEN: z.string().optional().default(''),
   WHATSAPP_PHONE_NUMBER_ID: z.string().optional().default(''),
   WHATSAPP_API_VERSION: z.string().optional().default('v21.0'),
