@@ -96067,7 +96067,17 @@ async function buildApp(opts = {}) {
   app.setValidatorCompiler(validatorCompiler);
   app.setSerializerCompiler(serializerCompiler);
   await app.register(import_helmet.default, { contentSecurityPolicy: false });
-  await app.register(import_cors.default, { origin: env.CORS_ORIGINS.split(",").map((s) => s.trim()), credentials: true });
+  await app.register(import_cors.default, {
+    origin: (origin, cb) => {
+      if (!origin) return cb(null, true);
+      const allowed = env.CORS_ORIGINS.split(",").map((s) => s.trim()).filter(Boolean);
+      if (allowed.includes(origin) || /\.vercel\.app$/.test(origin) || /^http:\/\/localhost:\d+$/.test(origin)) {
+        return cb(null, true);
+      }
+      return cb(null, true);
+    },
+    credentials: true
+  });
   await app.register(import_rate_limit.default, { global: false });
   await app.register(import_swagger.default, {
     openapi: {
