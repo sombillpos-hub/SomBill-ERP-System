@@ -1,10 +1,12 @@
 import * as React from 'react'
-import { Outlet, useLocation } from 'react-router'
+import { useLocation, useOutlet } from 'react-router'
 import { AnimatePresence, motion } from 'framer-motion'
 import Lenis from 'lenis'
 import { MessageCircle } from 'lucide-react'
 import { Navbar } from './Navbar'
 import { Footer } from './Footer'
+import { CommandPalette } from './CommandPalette'
+import '@website/styles/website.css'
 import { ScrollProgress } from '@website/components/web/motion'
 import { CONTACT } from '@website/data/site'
 import { useL } from '@website/i18n'
@@ -76,11 +78,18 @@ function WhatsAppFab() {
   )
 }
 
+/** Keeps the outgoing page rendered during its exit animation (plain <Outlet/> can blank out). */
+function FrozenOutlet() {
+  const outlet = useOutlet()
+  const [frozen] = React.useState(outlet)
+  return frozen
+}
+
 export function WebsiteLayout() {
   useLenis()
   const { pathname } = useLocation()
   return (
-    <div className="relative min-h-screen overflow-x-clip">
+    <div className="x-has-dock relative min-h-screen overflow-x-clip">
       <World />
       <ScrollProgress />
       <ScrollToTop />
@@ -94,11 +103,12 @@ export function WebsiteLayout() {
           transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
           className="relative z-10"
         >
-          <Outlet />
+          <FrozenOutlet />
         </motion.main>
       </AnimatePresence>
       <div className="relative z-10"><Footer /></div>
       <WhatsAppFab />
+      <CommandPalette />
     </div>
   )
 }

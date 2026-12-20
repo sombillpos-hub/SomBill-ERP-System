@@ -10,6 +10,7 @@ import { COMPARE, FAQS, PLANS, CONTACT, type Cell } from '@website/data/site'
 import { Reveal, SectionHeading, StaggerContainer, StaggerItem } from '@website/components/web/motion'
 import { BillingToggle, PricingCards, yearlyMonthly, type Billing } from '@website/components/web/pricing'
 import { FinalCTA } from './Home'
+import { RoiTeaser, IntegrationsStrip } from '@website/components/web/extras'
 
 function CellView({ v }: { v: Cell }) {
   const lang = useUI((s) => s.lang)
@@ -134,6 +135,8 @@ export default function PricingPage() {
           ))}
         </Accordion.Root>
       </section>
+      <RoiTeaser />
+      <IntegrationsStrip />
       <FinalCTA />
     </>
   )

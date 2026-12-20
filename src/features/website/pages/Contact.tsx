@@ -13,6 +13,8 @@ import { inquirySchema, useInquiry, type Inquiry } from '@website/lib/api'
 import { Field, Input, Select, Textarea } from '@website/components/ui/primitives'
 import { Reveal, SpotlightCard, StaggerContainer, StaggerItem, AnimatedIcon } from '@website/components/web/motion'
 import { Tilt3D } from '@website/components/three'
+import { ExploreMore } from '@website/components/web/extras'
+import { Activity } from 'lucide-react'
 
 const TYPES = [
   { k: 'demo', i: PlayCircle, so: 'Demo toos ah', en: 'Live demo' },
@@ -55,6 +57,7 @@ export default function ContactPage() {
   ]
 
   return (
+    <>
     <section className="relative mx-auto max-w-[1320px] px-5 pb-24 pt-32 md:px-8 md:pt-40">
       <div className="spot-hero" />
       <div className="text-center">
@@ -170,6 +173,11 @@ export default function ContactPage() {
         </div>
       </div>
     </section>
+    <ExploreMore items={[
+      { to: '/demo', icon: CalendarClock, title: L('Qabso demo toos ah', 'Book a live demo'), desc: L('Dooro maalin & wakhti', 'Pick a day & time') },
+      { to: '/help', icon: LifeBuoy, title: L('Xarunta Caawinta', 'Help Center'), desc: L('Jawaabo degdeg ah', 'Instant answers') },
+      { to: '/status', icon: Activity, title: L('Xaaladda Nidaamka', 'System Status'), desc: L('Uptime live ah', 'Live uptime') },
+    ]} />
+    </>
   )
 }
-

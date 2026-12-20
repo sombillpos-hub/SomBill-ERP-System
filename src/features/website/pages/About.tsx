@@ -6,6 +6,8 @@ import { Reveal, SectionHeading, StaggerContainer, StaggerItem, SpotlightCard, A
 import { Tilt3D, AnimatedNumber } from '@website/components/three'
 import { FinalCTA } from './Home'
 import logo from '@website/assets/sombill-logo.jpeg'
+import { ExploreMore } from '@website/components/web/extras'
+import { Star, Briefcase, Handshake, History } from 'lucide-react'
 
 export default function AboutPage() {
   const L = useL()
@@ -123,6 +125,12 @@ export default function AboutPage() {
           </div>
         </Reveal>
       </section>
+      <ExploreMore items={[
+        { to: '/customers', icon: Star, title: L('Macaamiisha', 'Customers'), desc: L('Sheekooyin guul dhab ah', 'Real success stories') },
+        { to: '/careers', icon: Briefcase, title: L('Shaqooyin', 'Careers'), desc: L('Nagu soo biir', 'Join the team') },
+        { to: '/partners', icon: Handshake, title: L('La-hawlgalayaal', 'Partners'), desc: L('Ilaa 25% komishan', 'Up to 25% commission') },
+        { to: '/changelog', icon: History, title: L('Waxa Cusub', 'What\'s new'), desc: L('Cusbooneysiin toddobaad kasta', 'Updates every week') },
+      ]} />
       <FinalCTA />
     </>
   )

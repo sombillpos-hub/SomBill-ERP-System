@@ -3,18 +3,10 @@ import { lazy, Suspense, type ReactNode } from 'react';
 import { createBrowserRouter, Navigate } from 'react-router';
 import { RequireAuth } from '@/components/auth/RequireAuth';
 import { WebsiteLayout } from '@website/components/layout/WebsiteLayout';
-import HomePage from '@website/pages/Home';
+import { websiteChildRoutes } from '@website/routes';
 
-// Website lazy pages
-const FeaturesPage = lazy(() => import('@website/pages/Features'));
-const PricingPage = lazy(() => import('@website/pages/Pricing'));
-const RegisterPage = lazy(() => import('@website/pages/Register'));
-const AboutPage = lazy(() => import('@website/pages/About'));
-const ContactPage = lazy(() => import('@website/pages/Contact'));
-const CollectionPage = lazy(() => import('@website/pages/Collection'));
-const ProductPage = lazy(() => import('@website/pages/Product'));
+// Website login page (top-level)
 const LoginPage = lazy(() => import('@website/pages/Login'));
-const NotFoundPage = lazy(() => import('@website/pages/NotFound'));
 
 // Super Admin lazy shell & pages
 const SuperAdminShell = lazy(() =>
@@ -231,17 +223,7 @@ export const appRouter = createBrowserRouter([
   {
     path: '/',
     element: <WebsiteLayout />,
-    children: [
-      { index: true, element: <HomePage /> },
-      { path: 'features', element: <PageLoader><FeaturesPage /></PageLoader> },
-      { path: 'pricing', element: <PageLoader><PricingPage /></PageLoader> },
-      { path: 'register', element: <PageLoader><RegisterPage /></PageLoader> },
-      { path: 'about', element: <PageLoader><AboutPage /></PageLoader> },
-      { path: 'contact', element: <PageLoader><ContactPage /></PageLoader> },
-      { path: 'collection', element: <PageLoader><CollectionPage /></PageLoader> },
-      { path: 'collection/:id', element: <PageLoader><ProductPage /></PageLoader> },
-      { path: '*', element: <PageLoader><NotFoundPage /></PageLoader> },
-    ],
+    children: websiteChildRoutes,
   },
   {
     path: '/login',

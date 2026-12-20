@@ -11,6 +11,8 @@ import { ReportsFan } from '@website/components/web/visuals'
 import { Tilt3D } from '@website/components/three'
 import { getLenis } from '@website/components/layout/WebsiteLayout'
 import { FinalCTA } from './Home'
+import { IntegrationsStrip, ExploreMore } from '@website/components/web/extras'
+import { Store, PlugZap, ShieldCheck, CalendarClock } from 'lucide-react'
 
 function PurchasingVisual() {
   const L = useL()
@@ -218,6 +220,13 @@ export default function FeaturesPage() {
           ))}
         </StaggerContainer>
       </section>
+      <IntegrationsStrip />
+      <ExploreMore items={[
+        { to: '/solutions', icon: Store, title: L('Xalal warshadeed', 'Solutions by industry'), desc: L('12 nooc oo ganacsi', '12 kinds of business') },
+        { to: '/integrations', icon: PlugZap, title: L('Isku-xidhka', 'Integrations'), desc: 'EVC · Zaad · WhatsApp · API' },
+        { to: '/security', icon: ShieldCheck, title: L('Amniga', 'Security'), desc: L('Shan lakab oo ilaalin ah', 'Five layers of protection') },
+        { to: '/demo', icon: CalendarClock, title: L('Qabso demo', 'Book a demo'), desc: L('20 daqiiqo, bilaash', '20 minutes, free') },
+      ]} />
       <FinalCTA />
     </>
   )

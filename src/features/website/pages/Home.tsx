@@ -14,6 +14,7 @@ import { HeroLive, PosShowcase, ReportsFan, Vault, IsoStack } from '@website/com
 import { BillingToggle, PricingCards, type Billing } from '@website/components/web/pricing'
 import { AnimatedNumber, Tilt3D } from '@website/components/three'
 import { Avatar } from '@website/components/ui/primitives'
+import { SolutionsCarousel, BeforeAfter, IntegrationsStrip, RoiTeaser } from '@website/components/web/extras'
 
 /* 1 ───────── Hero ───────── */
 function Hero() {
@@ -423,10 +424,14 @@ export default function HomePage() {
       <Hero />
       <Industries />
       <ModulesBento />
+      <SolutionsCarousel />
       <RoleTabs />
       <PosHighlight />
+      <BeforeAfter />
       <ReportsBI />
+      <IntegrationsStrip />
       <PricingPreview />
+      <RoiTeaser />
       <Security />
       <Testimonials />
       <FinalCTA />

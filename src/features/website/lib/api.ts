@@ -41,7 +41,7 @@ export const tenantSchema = z.object({
   plan: z.enum(['starter', 'pro', 'enterprise']),
   billing: z.enum(['monthly', 'yearly']),
   currency: z.enum(['USD', 'SOS']),
-  terms: z.literal(true, { errorMap: () => ({ message: 'terms' }) }),
+  terms: z.literal(true, { message: 'terms' }),
 })
 export type TenantInput = z.infer<typeof tenantSchema>
 
