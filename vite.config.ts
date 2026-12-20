@@ -25,5 +25,16 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     sourcemap: false,
+    chunkSizeWarningLimit: 900,
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          'vendor-react': ['react', 'react-dom', 'react-router', 'react-router-dom'],
+          'vendor-motion': ['framer-motion', 'lenis'],
+          'vendor-charts': ['recharts'],
+          'vendor-table': ['@tanstack/react-table', '@tanstack/react-query'],
+        },
+      },
+    },
   },
 });
