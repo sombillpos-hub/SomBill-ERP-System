@@ -32,7 +32,7 @@
       "destination": "/api/$1"
     },
     {
-      "source": "/((?!api/).*)",
+      "source": "/((?!api/|assets/|shots/|favicon\\.jpeg|favicon\\.ico|logo\\.svg).*)",
       "destination": "/index.html"
     }
   ]
