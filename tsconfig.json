@@ -29,7 +29,8 @@
       "@cashier/*": ["./src/features/cashier/*"],
       "@accountant/*": ["./src/features/accountant/*"],
       "@inventory/*": ["./src/features/inventory-manager/*"],
-      "@sales/*": ["./src/features/sales-person/*"]
+      "@sales/*": ["./src/features/sales-person/*"],
+      "@onboarding/*": ["./src/features/onboarding/*"]
     }
   },
   "include": ["src", "shared", "api", "tests", "vite.config.ts", "vitest.config.ts", "playwright.config.ts"]

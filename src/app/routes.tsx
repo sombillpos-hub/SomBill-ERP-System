@@ -135,6 +135,24 @@ const SalesNotifications = lazy(() => import('@sales/pages/Notifications'));
 const SalesProfile = lazy(() => import('@sales/pages/Profile'));
 const SalesNotFound = lazy(() => import('@sales/pages/NotFound'));
 
+// SaaS Tenant Onboarding lazy shell & pages (13 pages)
+const OnboardingShell = lazy(() =>
+  import('@onboarding/components/layout/SetupShell').then((m) => ({ default: m.SetupShell }))
+);
+const OnboardingWelcome = lazy(() => import('@onboarding/pages/Welcome'));
+const OnboardingCompany = lazy(() => import('@onboarding/pages/Company'));
+const OnboardingBranches = lazy(() => import('@onboarding/pages/Branches'));
+const OnboardingCurrency = lazy(() => import('@onboarding/pages/Currency'));
+const OnboardingTax = lazy(() => import('@onboarding/pages/Tax'));
+const OnboardingTeam = lazy(() => import('@onboarding/pages/Team'));
+const OnboardingCatalog = lazy(() => import('@onboarding/pages/Catalog'));
+const OnboardingStock = lazy(() => import('@onboarding/pages/Stock'));
+const OnboardingPayments = lazy(() => import('@onboarding/pages/Payments'));
+const OnboardingReceipts = lazy(() => import('@onboarding/pages/Receipts'));
+const OnboardingGoLive = lazy(() => import('@onboarding/pages/GoLive'));
+const OnboardingLaunched = lazy(() => import('@onboarding/pages/Launched'));
+const OnboardingJoin = lazy(() => import('@onboarding/pages/Join'));
+
 function PageLoader({ children }: { children: ReactNode }) {
   return (
     <Suspense
@@ -304,5 +322,34 @@ export const appRouter = createBrowserRouter([
       { path: 'profile', element: <PageLoader><SalesProfile /></PageLoader> },
       { path: '*', element: <PageLoader><SalesNotFound /></PageLoader> },
     ],
+  },
+  {
+    path: '/welcome',
+    element: <PageLoader><OnboardingWelcome /></PageLoader>,
+  },
+  {
+    path: '/setup',
+    element: <PageLoader><OnboardingShell /></PageLoader>,
+    children: [
+      { index: true, element: <Navigate to="/setup/company" replace /> },
+      { path: 'company', element: <PageLoader><OnboardingCompany /></PageLoader> },
+      { path: 'branches', element: <PageLoader><OnboardingBranches /></PageLoader> },
+      { path: 'currency', element: <PageLoader><OnboardingCurrency /></PageLoader> },
+      { path: 'tax', element: <PageLoader><OnboardingTax /></PageLoader> },
+      { path: 'team', element: <PageLoader><OnboardingTeam /></PageLoader> },
+      { path: 'catalog', element: <PageLoader><OnboardingCatalog /></PageLoader> },
+      { path: 'stock', element: <PageLoader><OnboardingStock /></PageLoader> },
+      { path: 'payments', element: <PageLoader><OnboardingPayments /></PageLoader> },
+      { path: 'receipts', element: <PageLoader><OnboardingReceipts /></PageLoader> },
+      { path: 'golive', element: <PageLoader><OnboardingGoLive /></PageLoader> },
+    ],
+  },
+  {
+    path: '/launched',
+    element: <PageLoader><OnboardingLaunched /></PageLoader>,
+  },
+  {
+    path: '/join/:code',
+    element: <PageLoader><OnboardingJoin /></PageLoader>,
   },
 ]);
