@@ -24,8 +24,8 @@ interface UIState {
 export const useUI = create<UIState>()(
   persist(
     (set, get) => ({
-      theme: 'dark',
-      lang: 'so',
+      theme: 'light',
+      lang: 'en',
       collapsed: false,
       mobileNav: false,
       cmdOpen: false,
@@ -39,6 +39,6 @@ export const useUI = create<UIState>()(
       setCmdOpen: (cmdOpen) => set({ cmdOpen }),
       setBranch: (branch) => set({ branch }),
     }),
-    { name: 'sombill-website-ui', partialize: (s) => ({ theme: s.theme, lang: s.lang, collapsed: s.collapsed, branch: s.branch }) },
+    { name: 'sombill-erp-ui-v2', partialize: (s) => ({ theme: s.theme, lang: s.lang, collapsed: s.collapsed, branch: s.branch }) },
   ),
 )

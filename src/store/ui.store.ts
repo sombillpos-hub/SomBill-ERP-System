@@ -29,7 +29,7 @@ function applyThemeToDocument(theme: ThemeMode) {
 }
 
 export const useUiStore = create<UiState>((set, get) => ({
-  theme: 'dark',
+  theme: 'light',
   language: 'en',
   sidebarCollapsed: false,
   commandPaletteOpen: false,
