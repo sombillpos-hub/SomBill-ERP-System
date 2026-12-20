@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { customers as custSeed, type Customer, type PayMethod } from '@cashier/data/mock'
 import { heldSeed, ME, mySalesSeed, returnsSeed, shiftsSeed, TODAY, type MyLine, type MySale, type ReturnReq, type ShiftRec, type Tender } from '@cashier/data/cashier'
+import { sombillApi } from '@/lib/sombill-api'
 
 export interface CartLine extends MyLine { key: string; hue?: number }
 export interface Held { id: string; label: string; time: string; customerId: string | null; lines: MyLine[] }
@@ -104,11 +105,19 @@ export const usePos = create<PosState>()(
           sales: [sale, ...s.sales], seq: s.seq + 1, cart: [], disc: { type: 'pct', value: 0 }, customerId: null,
           customers: cust ? s.customers.map((c) => (c.id === cust.id ? { ...c, orders: c.orders + 1, totalSpent: c.totalSpent + t.total, balance: c.balance + credit, lastVisit: TODAY } : c)) : s.customers,
         })
+        // Sync completed POS sale to Supabase PostgreSQL + GL Journal in background
+        void sombillApi.post('/pos/sales', {
+          lines: sale.lines.map((l) => ({ sku: l.sku, qty: l.qty, unitPrice: l.price, discount: l.discount ?? 0 })),
+          payments: tenders.map((x) => ({ method: x.method, amount: x.amount, reference: x.ref })),
+          discount: t.discount,
+          channel: 'pos',
+        }).catch(() => {})
         return sale
       },
       addCustomer: (c) => {
         const n: Customer = { ...c, id: `C-${1100 + get().customers.length}`, totalSpent: 0, orders: 0, lastVisit: TODAY, tier: 'bronze', hue: Math.round(Math.random() * 40), overdueDays: 0, balance: 0 }
         set((s) => ({ customers: [n, ...s.customers] }))
+        void sombillApi.post('/customers', { name: c.name, phone: c.phone, city: c.city, type: c.type, creditLimit: c.creditLimit }).catch(() => {})
         return n
       },
       markPrinted: (id) => set((s) => ({ sales: s.sales.map((x) => (x.id === id ? { ...x, prints: x.prints + 1 } : x)) })),

@@ -14,6 +14,7 @@ import { ME } from '@inventory/data/inv'
 import { Conveyor } from '@inventory/components/three/inv'
 import { Barcode } from '@inventory/components/three/extra'
 import { cn, fmtUSD } from '@inventory/lib/utils'
+import { useLiveTransfers, useTransferAction } from '@/hooks/useLiveErp'
 
 const COLS: { id: Transfer['status']; so: string; en: string; cls: string }[] = [
   { id: 'requested', so: 'La codsaday', en: 'Requested', cls: 'c-warning' },
@@ -31,6 +32,8 @@ export default function TransfersPage() {
   const products = useInv((s) => s.products)
   const addTransfer = useInv((s) => s.addTransfer)
   const setStatus = useInv((s) => s.setTransferStatus)
+  const { data: liveTransfers } = useLiveTransfers()
+  const transferActionMut = useTransferAction()
   const [open, setOpen] = useState<Transfer | null>(null)
   const [creating, setCreating] = useState(false)
   const [form, setForm] = useState({ from: 'wh', to: 'hargeisa', lines: [{ product: products[0]!.name, variant: `${products[0]!.variants[0]!.color} / ${products[0]!.variants[0]!.size}`, qty: 12 }] })
@@ -44,6 +47,11 @@ export default function TransfersPage() {
   const advance = (tr: Transfer) => {
     const n = NEXT[tr.status]; if (!n) return
     setStatus(tr.id, n)
+    const matched = liveTransfers?.items?.find((x) => String(x.id) === tr.id || String(x.number) === tr.id)
+    if (matched?.id) {
+      const action = n === 'approved' ? 'approve' : n === 'in_transit' ? 'dispatch' : 'receive'
+      transferActionMut.mutate({ id: String(matched.id), action })
+    }
     toast.success(`${tr.id} → ${n.replace('_', ' ')}`, { description: n === 'received' ? L(`Stock-ga ${branchName(tr.to)} waa la kordhiyay`, `${branchName(tr.to)} stock increased automatically`) : n === 'in_transit' ? L(`Stock-ga ${branchName(tr.from)} waa laga jaray`, `Stock deducted from ${branchName(tr.from)}`) : undefined })
   }
   const live = data.filter((d) => d.status === 'in_transit')

@@ -87,10 +87,113 @@ export function usePlatformTenants(params?: { q?: string; status?: string; plan?
 export function useUpdateTenantStatus() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, status }: { id: string; status: 'active' | 'suspended' | 'trial' }) =>
+    mutationFn: ({ id, status }: { id: string; status: 'active' | 'suspended' | 'trial' | 'pending' }) =>
       sombillApi.patch(`/platform/tenants/${id}`, { status }),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ['platform'] });
+    },
+  });
+}
+
+export function useCreatePlatformTenant() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (payload: {
+      name: string;
+      industry: string;
+      city: string;
+      plan: 'starter' | 'pro' | 'enterprise';
+      ownerName: string;
+      ownerEmail: string;
+      ownerPhone: string;
+      tempPassword: string;
+      status: 'trial' | 'active';
+    }) => sombillApi.post<LiveTenant>('/platform/tenants', payload),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['platform'] });
+    },
+  });
+}
+
+export function useCreateProduct() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (payload: Record<string, unknown>) =>
+      sombillApi.post<Record<string, unknown>>('/catalog/products', payload),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['catalog'] });
+      void qc.invalidateQueries({ queryKey: ['inventory'] });
+    },
+  });
+}
+
+export function useLiveCustomers(q?: string) {
+  const isAuthed = useSession((s) => s.isAuthenticated);
+  return useQuery({
+    queryKey: ['customers', q ?? ''],
+    queryFn: () =>
+      sombillApi.get<{ items: Array<Record<string, unknown>>; total: number }>('/customers', {
+        limit: 100,
+        q,
+      }),
+    enabled: isAuthed,
+    staleTime: 20_000,
+    retry: 1,
+  });
+}
+
+export function useCreateCustomer() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (payload: Record<string, unknown>) =>
+      sombillApi.post<Record<string, unknown>>('/customers', payload),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['customers'] });
+    },
+  });
+}
+
+export function useLiveTransfers() {
+  const isAuthed = useSession((s) => s.isAuthenticated);
+  return useQuery({
+    queryKey: ['inventory', 'transfers'],
+    queryFn: () =>
+      sombillApi.get<{ items: Array<Record<string, unknown>>; total: number }>(
+        '/inventory/transfers',
+        { limit: 100 }
+      ),
+    enabled: isAuthed,
+    staleTime: 20_000,
+    retry: 1,
+  });
+}
+
+export function useCreateTransfer() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (payload: Record<string, unknown>) =>
+      sombillApi.post<Record<string, unknown>>('/inventory/transfers', payload),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['inventory'] });
+    },
+  });
+}
+
+export function useTransferAction() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      id,
+      action,
+      body,
+    }: {
+      id: string;
+      action: 'approve' | 'dispatch' | 'receive' | 'cancel';
+      body?: Record<string, unknown>;
+    }) => sombillApi.post(`/inventory/transfers/${id}/${action}`, body ?? {}),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['inventory'] });
+      void qc.invalidateQueries({ queryKey: ['approvals'] });
     },
   });
 }

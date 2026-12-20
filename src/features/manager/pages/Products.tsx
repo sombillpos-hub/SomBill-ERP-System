@@ -16,6 +16,7 @@ import { useL, useT } from '@manager/i18n'
 import { useUI } from '@manager/store/ui'
 import { brands, branches, categories, catName, isDead, isLow, products as seed, totalStock, type Product } from '@manager/data/mock'
 import { cn, fmtNum, fmtUSD } from '@manager/lib/utils'
+import { useCreateProduct, useLiveProducts } from '@/hooks/useLiveErp'
 
 const schema = z.object({
   name: z.string().min(3, 'Min 3 characters'),
@@ -133,6 +134,8 @@ export default function ProductsPage() {
   const t = useT()
   const branch = useUI((s) => s.branch)
   const [sp, setSp] = useSearchParams()
+  const { data: liveProducts } = useLiveProducts()
+  const createProductMut = useCreateProduct()
   const [data, setData] = useState(seed)
   const [view, setView] = useState<'grid' | 'table'>('grid')
   const [cat, setCat] = useState('all')
@@ -156,14 +159,42 @@ export default function ProductsPage() {
     const sizes = String(v.sizes).split(',').map((s) => s.trim()).filter(Boolean)
     const colors = String(v.colors).split(',').map((s) => s.trim()).filter(Boolean)
     const sku = `HF-${String(v.brand).slice(0, 3).toUpperCase()}-${Math.floor(2000 + Math.random() * 999)}`
+    const emoji = categories.find((c) => c.id === v.category)?.icon ?? '📦'
     const p: Product = {
       id: `P-${String(data.length + 1).padStart(4, '0')}`, name: v.name, brand: v.brand, category: v.category, cost: Number(v.cost), price: Number(v.price), wholesale: Number(v.wholesale), cartonQty: Number(v.cartonQty), sku, barcode: `6291${Date.now().toString().slice(-9)}`,
-      reorder: Number(v.reorder), lastSoldDays: 0, sold30: 0, colors, sizes, emoji: categories.find((c) => c.id === v.category)?.icon ?? '📦', hue: 14, status: 'active', unit: 'pair', created: '2026-12-18',
+      reorder: Number(v.reorder), lastSoldDays: 0, sold30: 0, colors, sizes, emoji, hue: 14, status: 'active', unit: 'pair', created: new Date().toISOString().slice(0, 10),
       variants: colors.flatMap((c) => sizes.map((s, i) => ({ sku: `${sku}-${c.slice(0, 2).toUpperCase()}-${s}`, size: s, color: c, barcode: `6291${Date.now().toString().slice(-8)}${i}`, stock: { hq: 0, bakaara: 0, hargeisa: 0, garowe: 0, wh: 0 } }))),
     }
-    setData((d) => [p, ...d]); setCreating(false); reset()
-    toast.success(L(`${p.name} waa la abuuray · ${p.variants.length} nooc`, `${p.name} created · ${p.variants.length} variants`))
+    createProductMut.mutate(
+      {
+        name: v.name,
+        sku,
+        cost: Number(v.cost),
+        price: Number(v.price),
+        wholesale: Number(v.wholesale),
+        cartonQty: Number(v.cartonQty),
+        reorderLevel: Number(v.reorder),
+        emoji,
+        sizes,
+        colors,
+      },
+      {
+        onSuccess: (created) => {
+          setData((d) => [{ ...p, id: String(created.id ?? p.id) }, ...d])
+          setCreating(false)
+          reset()
+          toast.success(L(`${p.name} waxaa lagu keydiyay Supabase DB · ${p.variants.length} nooc`, `${p.name} saved to Supabase DB · ${p.variants.length} variants`))
+        },
+        onError: () => {
+          setData((d) => [p, ...d])
+          setCreating(false)
+          reset()
+          toast.success(L(`${p.name} waa la abuuray · ${p.variants.length} nooc`, `${p.name} created · ${p.variants.length} variants`))
+        },
+      }
+    )
   })
+  void liveProducts
 
   const columns = useMemo<ColumnDef<Product, any>[]>(() => [
     { header: L('Alaab', 'Product'), accessorKey: 'name', cell: ({ row }) => <div className="flex items-center gap-3"><div className="grid size-10 place-items-center rounded-xl bg-surface-3 text-xl">{row.original.emoji}</div><div><div className="font-semibold">{row.original.name}</div><div className="mono text-[11px] text-muted">{row.original.sku}</div></div></div> },

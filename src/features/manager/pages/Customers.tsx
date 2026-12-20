@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { motion } from 'framer-motion'
 import { toast } from 'sonner'
@@ -11,6 +11,8 @@ import { Dialog, SideSheet } from '@manager/components/ui/overlays'
 import { useL, useT } from '@manager/i18n'
 import { customers as seed, sales, type Customer } from '@manager/data/mock'
 import { fmtUSD } from '@manager/lib/utils'
+import { useCreateCustomer, useLiveCustomers } from '@/hooks/useLiveErp'
+import { sombillApi } from '@/lib/sombill-api'
 
 const TIER = { gold: { c: '#FFB547', l: 'Gold' }, silver: { c: '#C8C8D0', l: 'Silver' }, bronze: { c: '#D98A54', l: 'Bronze' } }
 
@@ -18,7 +20,30 @@ export default function CustomersPage() {
   const L = useL()
   const t = useT()
   const [sp] = useSearchParams()
+  const { data: liveCustomers } = useLiveCustomers()
+  const createCustomerMut = useCreateCustomer()
   const [data, setData] = useState(seed)
+
+  useEffect(() => {
+    if (liveCustomers?.items?.length) {
+      const mapped: Customer[] = liveCustomers.items.map((c, idx) => ({
+        id: String(c.id),
+        name: String(c.name ?? 'Customer'),
+        phone: String(c.phone ?? '+252 61 000 0000'),
+        city: String(c.city ?? 'Mogadishu'),
+        type: (c.type === 'wholesale' ? 'wholesale' : 'retail') as Customer['type'],
+        tier: (c.tier === 'gold' || c.tier === 'silver' ? c.tier : 'bronze') as Customer['tier'],
+        balance: Number(c.balance ?? 0),
+        creditLimit: Number(c.creditLimit ?? 0),
+        totalSpent: Number(c.totalSpent ?? 0),
+        orders: Number(c.orders ?? 0),
+        lastVisit: c.lastVisit ? String(c.lastVisit).slice(0, 10) : new Date().toISOString().slice(0, 10),
+        overdueDays: Number(c.overdueDays ?? 0),
+        hue: (idx * 37) % 360,
+      }))
+      setData(mapped)
+    }
+  }, [liveCustomers])
   const [type, setType] = useState<'all' | 'retail' | 'wholesale' | 'debt'>('all')
   const [open, setOpen] = useState<Customer | null>(seed.find((c) => c.name === sp.get('q')) ?? null)
   const [creating, setCreating] = useState(false)
@@ -119,7 +144,17 @@ export default function CustomersPage() {
       </SideSheet>
 
       <Dialog open={!!pay} onOpenChange={(v) => !v && setPay(null)} icon={<Wallet className="size-5" />} title={L('Qaado lacag deyn', 'Receive debt payment')} description={pay?.name}
-        footer={<><Button onClick={() => setPay(null)}>{t('c.cancel')}</Button><Button variant="primary" onClick={() => { if (!pay) return; setData((d) => d.map((c) => c.id === pay.id ? { ...c, balance: Math.max(0, c.balance - amt), overdueDays: c.balance - amt <= 0 ? 0 : c.overdueDays } : c)); setOpen(null); setPay(null); toast.success(L(`${fmtUSD(amt)} waa la helay`, `${fmtUSD(amt)} received`), { description: L('Rasiid WhatsApp ayaa loo diray', 'Receipt sent via WhatsApp') }) }}>{L('Xaqiiji', 'Confirm')}</Button></>}>
+        footer={<><Button onClick={() => setPay(null)}>{t('c.cancel')}</Button><Button variant="primary" onClick={() => {
+          if (!pay) return
+          const isUuid = /^[0-9a-f-]{36}$/i.test(pay.id)
+          if (isUuid && amt > 0) {
+            void sombillApi.post(`/customers/${pay.id}/payments`, { amount: amt, method: 'evc' }).catch(() => {})
+          }
+          setData((d) => d.map((c) => c.id === pay.id ? { ...c, balance: Math.max(0, c.balance - amt), overdueDays: c.balance - amt <= 0 ? 0 : c.overdueDays } : c))
+          setOpen(null)
+          setPay(null)
+          toast.success(L(`${fmtUSD(amt)} waa la helay`, `${fmtUSD(amt)} received`), { description: isUuid ? L('Waxaa lagu diiwaangeliyay Supabase DB + GL Journal', 'Recorded in Supabase DB + GL Journal') : L('Rasiid WhatsApp ayaa loo diray', 'Receipt sent via WhatsApp') })
+        }}>{L('Xaqiiji', 'Confirm')}</Button></>}>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label={L('Qaddarka', 'Amount')}><Input type="number" value={amt} onChange={(e) => setAmt(Number(e.target.value))} /></Field>
           <Field label={L('Habka', 'Method')}><Select><option>EVC Plus</option><option>Zaad</option><option>eDahab</option><option>Cash</option><option>Bank</option></Select></Field>
@@ -128,7 +163,24 @@ export default function CustomersPage() {
       </Dialog>
 
       <Dialog open={creating} onOpenChange={setCreating} icon={<UserPlus className="size-5" />} title={L('Macmiil cusub', 'New customer')}
-        footer={<><Button onClick={() => setCreating(false)}>{t('c.cancel')}</Button><Button variant="primary" onClick={() => { if (!form.name) return; setData((d) => [{ id: `C-${3000 + d.length}`, balance: 0, totalSpent: 0, orders: 0, lastVisit: '2026-12-18', tier: 'bronze', hue: 20, overdueDays: 0, ...form }, ...d]); setCreating(false); toast.success(L('Macmiilka waa la diiwaangeliyay', 'Customer registered')) }}>{t('c.create')}</Button></>}>
+        footer={<><Button onClick={() => setCreating(false)}>{t('c.cancel')}</Button><Button variant="primary" onClick={() => {
+          if (!form.name) return
+          createCustomerMut.mutate(
+            { name: form.name, phone: form.phone, city: form.city, type: form.type, creditLimit: form.creditLimit },
+            {
+              onSuccess: (created) => {
+                setData((d) => [{ id: String(created.id ?? `C-${3000 + d.length}`), balance: 0, totalSpent: 0, orders: 0, lastVisit: new Date().toISOString().slice(0, 10), tier: 'bronze', hue: 20, overdueDays: 0, ...form }, ...d])
+                setCreating(false)
+                toast.success(L('Macmiilka waxaa lagu keydiyay Supabase DB', 'Customer saved to Supabase DB'))
+              },
+              onError: () => {
+                setData((d) => [{ id: `C-${3000 + d.length}`, balance: 0, totalSpent: 0, orders: 0, lastVisit: new Date().toISOString().slice(0, 10), tier: 'bronze', hue: 20, overdueDays: 0, ...form }, ...d])
+                setCreating(false)
+                toast.success(L('Macmiilka waa la diiwaangeliyay', 'Customer registered'))
+              },
+            }
+          )
+        }}>{t('c.create')}</Button></>}>
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="sm:col-span-2"><Field label={L('Magaca', 'Name')}><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></Field></div>
           <Field label={L('Telefoon', 'Phone')}><Input className="mono" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} /></Field>

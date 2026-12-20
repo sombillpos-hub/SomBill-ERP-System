@@ -14,6 +14,7 @@ import { DataTable } from '@super-admin/components/ui/data-table'
 import { useT } from '@super-admin/i18n'
 import { cities, planLabel, plans, tenants as seed, type PlanId, type Tenant, type TenantStatus } from '@super-admin/data/mock'
 import { cn, fmtUSD } from '@super-admin/lib/utils'
+import { useCreatePlatformTenant, usePlatformTenants, useUpdateTenantStatus } from '@/hooks/useLiveErp'
 
 const limits: Record<PlanId, { b: number; u: number; p: number }> = {
   starter: { b: 1, u: 3, p: 500 }, pro: { b: 5, u: 15, p: 5000 }, enterprise: { b: 25, u: 150, p: 50000 },
@@ -171,6 +172,9 @@ export default function OrganizationsPage() {
   const t = useT()
   const nav = useNavigate()
   const [params, setParams] = useSearchParams()
+  const { data: liveTenants } = usePlatformTenants()
+  const updateStatusMut = useUpdateTenantStatus()
+  const createTenantMut = useCreatePlatformTenant()
   const [data, setData] = useState<Tenant[]>(seed)
   const [view, setView] = useState<'grid' | 'table'>('grid')
   const [status, setStatus] = useState<'all' | TenantStatus>('all')
@@ -181,7 +185,47 @@ export default function OrganizationsPage() {
 
   useEffect(() => { if (params.get('new')) { setWizard(true); setParams({}, { replace: true }) } }, [params, setParams])
 
-  const setTenantStatus = (id: string, s: TenantStatus) => setData((d) => d.map((x) => (x.id === id ? { ...x, status: s } : x)))
+  useEffect(() => {
+    if (liveTenants?.items?.length) {
+      const mapped: Tenant[] = liveTenants.items.map((org, idx) => {
+        const raw = org as unknown as Record<string, unknown>
+        return {
+          id: org.id,
+          name: org.name,
+          owner: String(raw.ownerName ?? org.slug),
+          email: String(raw.email ?? `${org.slug}@sombill.so`),
+          phone: String(raw.phone ?? '+252 61 000 0000'),
+          city: org.city ?? 'Mogadishu',
+          region: org.city ?? 'Mogadishu',
+          industry: org.industry ?? 'Retail',
+          plan: org.planId ?? 'pro',
+          status: (org.status as TenantStatus) ?? 'active',
+          users: Number(raw.users ?? org.usersCount ?? 1),
+          branches: Number(raw.branches ?? org.branchesCount ?? 1),
+          products: Number(raw.products ?? org.productsCount ?? 0),
+          mrr: Number(org.mrr ?? 0),
+          created: org.createdAt ? org.createdAt.slice(0, 10) : '2026-12-18',
+          lastActive: 'live',
+          health: Number(raw.health ?? 98),
+          hue: (idx * 29) % 360,
+          gmv: Number(raw.mrr ?? 0) * 18,
+        }
+      })
+      setData(mapped)
+    }
+  }, [liveTenants])
+
+  const setTenantStatus = (id: string, s: TenantStatus) => {
+    setData((d) => d.map((x) => (x.id === id ? { ...x, status: s } : x)))
+    if (liveTenants?.items?.some((x) => x.id === id)) {
+      updateStatusMut.mutate(
+        { id, status: s },
+        {
+          onError: () => toast.error('Failed to update tenant status in database'),
+        }
+      )
+    }
+  }
   const filtered = useMemo(() => data.filter((x) => (status === 'all' || x.status === status) && (plan === 'all' || x.plan === plan) && (!q || `${x.name} ${x.owner} ${x.city} ${x.id}`.toLowerCase().includes(q.toLowerCase()))), [data, status, plan, q])
   const count = (s: TenantStatus) => data.filter((x) => x.status === s).length
 
@@ -269,10 +313,30 @@ export default function OrganizationsPage() {
       </Dialog>
 
       <NewTenantWizard open={wizard} onOpenChange={setWizard} onCreate={(v) => {
-        const id = `TN-${String(1100 + data.length).padStart(5, '0')}`
-        setData((d) => [{ id, name: v.name, owner: v.owner, email: v.email, phone: v.phone, city: v.city, region: v.city, industry: v.industry, plan: v.plan, status: v.trial ? 'trial' : 'active', users: 1, branches: 1, products: 0, mrr: v.trial ? 0 : plans.find((p) => p.id === v.plan)!.monthly, created: '2026-12-18', lastActive: 'just now', health: 100, hue: 18, gmv: 0 }, ...d])
-        setWizard(false)
-        toast.success(`${v.name} registered`, { description: `${id} · ${planLabel[v.plan]}${v.trial ? ' · 14-day trial' : ''}` })
+        createTenantMut.mutate(
+          {
+            name: v.name,
+            industry: v.industry,
+            city: v.city,
+            plan: v.plan,
+            ownerName: v.owner,
+            ownerEmail: v.email,
+            ownerPhone: v.phone,
+            tempPassword: 'SomBill@2026',
+            status: v.trial ? 'trial' : 'active',
+          },
+          {
+            onSuccess: (created) => {
+              setWizard(false)
+              toast.success(`${created.name} created in Supabase DB`, {
+                description: `${created.slug} · ${planLabel[v.plan]} · Password: SomBill@2026`,
+              })
+            },
+            onError: (err) => {
+              toast.error(err instanceof Error ? err.message : 'Failed to create organization')
+            },
+          }
+        )
       }} />
     </div>
   )
