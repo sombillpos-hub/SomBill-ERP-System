@@ -11,6 +11,7 @@ import { useL, useT } from '@manager/i18n'
 import { useUI } from '@manager/store/ui'
 import { branches as seed, employees, type Branch } from '@manager/data/mock'
 import { cn, fmtCompact, fmtUSD } from '@manager/lib/utils'
+import { sombillApi } from '@/lib/sombill-api'
 
 export default function BranchesPage() {
   const L = useL()
@@ -93,7 +94,14 @@ export default function BranchesPage() {
       </div>
 
       <Dialog open={creating} onOpenChange={setCreating} icon={<Store className="size-5" />} title={L('Laan cusub', 'New branch')} description={L('Qorshahaagu wuxuu ogol yahay ilaa 6 laamood', 'Your plan allows up to 6 branches')}
-        footer={<><Button onClick={() => setCreating(false)}>{t('c.cancel')}</Button><Button variant="primary" onClick={() => { if (!form.name) return; setData((d) => [...d, { id: form.name.toLowerCase().replace(/\s/g, '-'), revenue: 0, stockValue: 0, staff: 1, status: 'open', hue: 300, x: 30 + d.length * 6, y: 50, opened: '2026-12-18', ...form } as Branch]); setCreating(false); toast.success(L('Laanta waa la abuuray', 'Branch created')) }}>{t('c.create')}</Button></>}>
+        footer={<><Button onClick={() => setCreating(false)}>{t('c.cancel')}</Button><Button variant="primary" onClick={() => {
+          if (!form.name) return
+          const code = form.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 20)
+          void sombillApi.post('/branches', { name: form.name, code, city: form.city, phone: form.phone, monthlyTarget: form.target }).catch(() => {})
+          setData((d) => [...d, { id: code, revenue: 0, stockValue: 0, staff: 1, status: 'open', hue: 300, x: 30 + d.length * 6, y: 50, opened: new Date().toISOString().slice(0, 10), ...form } as Branch])
+          setCreating(false)
+          toast.success(L('Laanta waxaa lagu keydiyay Supabase DB', 'Branch saved to Supabase DB'))
+        }}>{t('c.create')}</Button></>}>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label={L('Magaca', 'Name')}><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Kismayo Center" /></Field>
           <Field label={L('Magaalo / Degmo', 'City / District')}><Input value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} /></Field>

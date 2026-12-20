@@ -5,6 +5,7 @@ import {
   buildPayLines, shiftVariance, isBalanced, daysBetween,
   type Acc, type Journal, type JLine, type AExpense, type Shift, type Invoice, type StmtLine, type PayLine, type CloseTask, type JSource,
 } from '@accountant/data/acct'
+import { sombillApi } from '@/lib/sombill-api'
 
 export interface RunState { id: string; period: string; step: number; status: 'draft' | 'pending_approval' | 'approved' | 'paid'; paidOn?: string }
 
@@ -74,9 +75,22 @@ export const useAcct = create<AcctState>()(
       }
       return {
         ...seed(),
-        addAccount: (a) => set((s) => ({ accounts: [...s.accounts, a].sort((x, y) => x.code.localeCompare(y.code)) })),
+        addAccount: (a) => {
+          set((s) => ({ accounts: [...s.accounts, a].sort((x, y) => x.code.localeCompare(y.code)) }))
+          void sombillApi.post('/accounting/accounts', { code: a.code, name: a.name, nameSo: a.so, type: a.type, subType: a.group }).catch(() => {})
+        },
         toggleAccount: (code) => set((s) => ({ accounts: s.accounts.map((a) => (a.code === code ? { ...a, active: !a.active } : a)) })),
-        addJournal: (j) => post(j),
+        addJournal: (j) => {
+          const created = post(j)
+          void sombillApi.post('/accounting/journals', {
+            date: j.date,
+            memo: j.memo,
+            reference: j.ref,
+            postNow: j.status === 'posted',
+            lines: j.lines.map((l) => ({ accountCode: l.account, debit: l.debit, credit: l.credit })),
+          }).catch(() => {})
+          return created
+        },
         postJournal: (id) => set((s) => {
           const j = s.journals.find((x) => x.id === id)
           if (!j || j.status === 'posted' || j.status === 'reversed' || !isBalanced(j.lines)) return {}
@@ -88,7 +102,17 @@ export const useAcct = create<AcctState>()(
           set((s) => ({ journals: s.journals.map((x) => (x.id === id ? { ...x, status: 'reversed' } : x)) }))
           post({ date: TODAY, memo: `Reversal of ${j.id} — ${j.memo}`, ref: j.id, source: j.source, status: 'posted', by: ME.name, reversalOf: j.id, lines: j.lines.map((l) => ({ ...l, debit: l.credit, credit: l.debit })) })
         },
-        addExpense: (e) => set((s) => ({ expenses: [{ ...e, id: `EXP-${340 + s.expenses.length}`, posted: false }, ...s.expenses] })),
+        addExpense: (e) => {
+          set((s) => ({ expenses: [{ ...e, id: `EXP-${340 + s.expenses.length}`, posted: false }, ...s.expenses] }))
+          void sombillApi.post('/expenses', {
+            category: e.category,
+            vendor: e.vendor,
+            description: e.description,
+            amount: e.amount,
+            method: e.method,
+            date: e.date,
+          }).catch(() => {})
+        },
         setExpenseStatus: (id, st) => {
           const e = get().expenses.find((x) => x.id === id)
           if (!e) return
@@ -143,7 +167,10 @@ export const useAcct = create<AcctState>()(
           set((s) => ({ run: { ...s.run, step: 4, status: 'paid', paidOn: TODAY }, close: s.close.map((c) => (c.id === 'c8' ? { ...c, done: true } : c)) }))
         },
         toggleTask: (id) => set((s) => ({ close: s.close.map((c) => (c.id === id ? { ...c, done: !c.done } : c)) })),
-        closePeriod: () => set({ closedDec: true }),
+        closePeriod: () => {
+          set({ closedDec: true })
+          void sombillApi.post('/accounting/close', { period: '2026-12' }).catch(() => {})
+        },
         reset: () => set(seed()),
       }
     },

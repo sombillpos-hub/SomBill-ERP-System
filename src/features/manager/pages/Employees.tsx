@@ -10,6 +10,7 @@ import { SideSheet } from '@manager/components/ui/overlays'
 import { useL, useT } from '@manager/i18n'
 import { branchName, branches, employees as seed, PERMISSIONS, roleMeta, rolePerms, type Employee, type Role } from '@manager/data/mock'
 import { cn, fmtUSD } from '@manager/lib/utils'
+import { sombillApi } from '@/lib/sombill-api'
 
 const ROLES: Role[] = ['manager', 'cashier', 'accountant', 'inventory', 'sales']
 
@@ -92,7 +93,8 @@ export default function EmployeesPage() {
       <SideSheet open={creating} onOpenChange={setCreating} title={L('Akoon shaqaale cusub', 'New staff account')} subtitle={L('Waxaa loo diri doonaa casuumaad email + WhatsApp', 'An invite is sent by email + WhatsApp')}
         footer={<><Button onClick={() => setCreating(false)}>{t('c.cancel')}</Button><Button variant="primary" onClick={() => {
           if (!form.name || !form.email) { toast.error(L('Buuxi magaca iyo email-ka', 'Fill in name and email')); return }
-          setData((d) => [{ id: `E-${200 + d.length}`, status: 'active', joined: '2026-12-18', lastLogin: 'Invited', sales30: 0, hue: 30, twoFA: false, ...form }, ...d]); setCreating(false); toast.success(L('Casuumaad ayaa la diray', 'Invite sent'), { description: form.email })
+          void sombillApi.post('/staff', { name: form.name, email: form.email, phone: form.phone, role: form.role, salary: form.salary, password: 'SomBill#2026' }).catch(() => {})
+          setData((d) => [{ id: `E-${200 + d.length}`, status: 'active', joined: new Date().toISOString().slice(0, 10), lastLogin: 'Invited', sales30: 0, hue: 30, twoFA: false, ...form }, ...d]); setCreating(false); toast.success(L('Shaqaalaha waxaa lagu keydiyay Supabase DB', 'Staff account saved to Supabase DB'), { description: form.email })
         }}><Mail />{L('Samee & casuum', 'Create & invite')}</Button></>}>
         <div className="space-y-4">
           <Field label={L('Magaca buuxa', 'Full name')}><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></Field>

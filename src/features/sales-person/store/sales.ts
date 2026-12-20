@@ -5,6 +5,7 @@ import {
   type WOrder, type SQuote, type Deal, type DealStage, type FollowUp, type WaLog, type Campaign, type CrmCustomer, type OrderStatus, type QStatus,
 } from '@sales/data/sales'
 import type { PayMethod } from '@sales/data/mock'
+import { sombillApi } from '@/lib/sombill-api'
 
 const now = () => new Date().toTimeString().slice(0, 5)
 
@@ -70,6 +71,13 @@ export const useSales = create<SalesState>()(
         while (get().quotes.some((x) => x.id === `QT-26${qseq}`)) qseq++
         const quote: SQuote = { ...q, id: `QT-26${qseq++}`, views: 0, version: 1 }
         set((s) => ({ quotes: [quote, ...s.quotes] }))
+        void sombillApi.post('/quotations', {
+          customerName: q.customer,
+          validUntil: q.validUntil,
+          discount: q.discount,
+          delivery: q.delivery,
+          lines: q.lines.map((l) => ({ sku: l.sku, qty: l.qty, unitPrice: l.unit })),
+        }).catch(() => {})
         return quote
       },
       setQuoteStatus: (id, st) => set((s) => ({ quotes: s.quotes.map((q) => (q.id === id ? { ...q, status: st, sentVia: st === 'sent' ? q.sentVia ?? 'whatsapp' : q.sentVia } : q)) })),
@@ -85,13 +93,27 @@ export const useSales = create<SalesState>()(
         set((s) => ({ quotes: s.quotes.map((x) => (x.id === id ? { ...x, status: 'converted', orderId: order.id } : x)) }))
         return order
       },
-      moveDeal: (id, stage) => set((s) => ({ deals: s.deals.map((d) => (d.id === id ? { ...d, stage, prob: { prospect: 10, contacted: 25, quoted: 50, negotiation: 75, won: 100, lost: 0 }[stage] } : d)) })),
-      addDeal: (d) => set((s) => ({ deals: [{ ...d, id: `DL-${400 + s.deals.length}` }, ...s.deals] })),
+      moveDeal: (id, stage) => {
+        set((s) => ({ deals: s.deals.map((d) => (d.id === id ? { ...d, stage, prob: { prospect: 10, contacted: 25, quoted: 50, negotiation: 75, won: 100, lost: 0 }[stage] } : d)) }))
+        if (/^[0-9a-f-]{36}$/i.test(id)) {
+          void sombillApi.patch(`/deals/${id}`, { stage }).catch(() => {})
+        }
+      },
+      addDeal: (d) => {
+        set((s) => ({ deals: [{ ...d, id: `DL-${400 + s.deals.length}` }, ...s.deals] }))
+        void sombillApi.post('/deals', { title: d.title, stage: d.stage, value: d.value, expectedClose: d.close }).catch(() => {})
+      },
       toggleFollowUp: (id) => set((s) => ({ followUps: s.followUps.map((f) => (f.id === id ? { ...f, done: !f.done } : f)) })),
       addFollowUp: (f) => set((s) => ({ followUps: [...s.followUps, { ...f, id: crypto.randomUUID(), done: false }] })),
-      sendWa: (l) => set((s) => ({ wa: [{ ...l, id: `WA-${9821 + s.wa.length}`, status: 'sent', time: now(), date: TODAY }, ...s.wa] })),
+      sendWa: (l) => {
+        set((s) => ({ wa: [{ ...l, id: `WA-${9821 + s.wa.length}`, status: 'sent', time: now(), date: TODAY }, ...s.wa] }))
+        void sombillApi.post('/whatsapp/send', { phone: l.phone, body: l.text }).catch(() => {})
+      },
       addCampaign: (c) => set((s) => ({ campaigns: [{ ...c, id: `CMP-${16 + s.campaigns.length}` }, ...s.campaigns] })),
-      addCustomer: (c) => set((s) => ({ customers: [c, ...s.customers] })),
+      addCustomer: (c) => {
+        set((s) => ({ customers: [c, ...s.customers] }))
+        void sombillApi.post('/customers', { name: c.name, phone: c.phone, city: c.city, type: 'wholesale', creditLimit: c.creditLimit }).catch(() => {})
+      },
       addNote: (id, text, by) => set((s) => ({ customers: s.customers.map((c) => (c.id === id ? { ...c, notes: [{ date: TODAY, text, by }, ...c.notes] } : c)) })),
       setCreditLimit: (id, limit) => set((s) => ({ customers: s.customers.map((c) => (c.id === id ? { ...c, creditLimit: limit } : c)) })),
     }),

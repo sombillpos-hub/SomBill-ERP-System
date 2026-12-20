@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { movements as seedMoves, products as seedProducts, purchases as seedPOs, transfers as seedTransfers, suppliers as seedSuppliers, type Movement, type MoveType, type PO, type Product, type Supplier, type Transfer } from '@inventory/data/mock'
 import { ME, SEED_COUNTS, TODAY, type CountSession } from '@inventory/data/inv'
+import { sombillApi } from '@/lib/sombill-api'
 
 const now = () => new Date().toTimeString().slice(0, 5)
 let seq = 500
@@ -70,7 +71,21 @@ export const useInv = create<InvState>((set, get) => ({
     ms.forEach((m) => { const r = apply(products, m); products = r.next; mvs.unshift(r.mv) })
     return { products, moves: [...mvs, ...s.moves] }
   }),
-  addProduct: (p) => set((s) => ({ products: [p, ...s.products] })),
+  addProduct: (p) => {
+    set((s) => ({ products: [p, ...s.products] }))
+    void sombillApi.post('/catalog/products', {
+      name: p.name,
+      sku: p.sku,
+      cost: p.cost,
+      price: p.price,
+      wholesale: p.wholesale,
+      cartonQty: p.cartonQty,
+      reorderLevel: p.reorder,
+      emoji: p.emoji,
+      sizes: p.sizes,
+      colors: p.colors,
+    }).catch(() => {})
+  },
   updateProduct: (id, patch) => set((s) => ({ products: s.products.map((p) => (p.id === id ? { ...p, ...patch } : p)) })),
   addTransfer: (t) => set((s) => ({ transfers: [t, ...s.transfers] })),
   setTransferStatus: (id, status) => {
@@ -102,7 +117,16 @@ export const useInv = create<InvState>((set, get) => ({
     const full = lines.every((l) => l.received >= l.qty)
     set((s) => ({ purchases: s.purchases.map((p) => (p.id === id ? { ...p, lines, status: full ? 'received' : 'partial' } : p)) }))
   },
-  addSupplier: (sp) => set((s) => ({ suppliers: [sp, ...s.suppliers] })),
+  addSupplier: (sp) => {
+    set((s) => ({ suppliers: [sp, ...s.suppliers] }))
+    void sombillApi.post('/suppliers', {
+      name: sp.name,
+      contact: sp.contact,
+      phone: sp.phone,
+      country: sp.country,
+      leadTimeDays: sp.leadDays,
+    }).catch(() => {})
+  },
   addCount: (c) => set((s) => ({ counts: [c, ...s.counts] })),
   setCountLine: (id, sku, counted) => set((s) => ({ counts: s.counts.map((c) => (c.id === id ? { ...c, status: c.status === 'scheduled' ? 'running' : c.status, lines: c.lines.map((l) => (l.sku === sku ? { ...l, counted } : l)) } : c)) })),
   setCountStatus: (id, status) => set((s) => ({ counts: s.counts.map((c) => (c.id === id ? { ...c, status } : c)) })),
