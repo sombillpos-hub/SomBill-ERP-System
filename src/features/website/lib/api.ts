@@ -10,9 +10,9 @@
 import { z } from 'zod'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { CATALOG, PLANS, CONTACT } from '@website/data/site'
+import { sombillApi } from '@/lib/sombill-api'
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
-const rid = (p: string) => `${p}_${Math.random().toString(36).slice(2, 10)}`
 
 /* ───────── schemas (shared with the forms) ───────── */
 export const BUSINESS_TYPES = ['retail', 'supermarket', 'fashion', 'shoes', 'electronics', 'wholesale', 'pharmacy', 'hardware', 'restaurant', 'other'] as const
@@ -45,28 +45,33 @@ export const tenantSchema = z.object({
 })
 export type TenantInput = z.infer<typeof tenantSchema>
 
-/* ───────── endpoints ───────── */
+/* ───────── endpoints (wired to live Fastify + Supabase PostgreSQL) ───────── */
 export async function getStoreInfo() {
-  await wait(250)
-  return { name: 'SomBill ERP', contact: CONTACT, plans: PLANS.map((p) => ({ key: p.key, name: p.name, price_monthly: p.price, price_yearly: Math.round(p.price * 12 * 0.8) })), trial_days: 14 }
+  try {
+    return await sombillApi.get<{
+      name: string
+      contact: typeof CONTACT
+      plans: Array<{ key: string; name: string; price_monthly: number; price_yearly: number }>
+      trial_days: number
+    }>('/public/store-info')
+  } catch {
+    return { name: 'SomBill ERP', contact: CONTACT, plans: PLANS.map((p) => ({ key: p.key, name: p.name, price_monthly: p.price, price_yearly: Math.round(p.price * 12 * 0.8) })), trial_days: 14 }
+  }
 }
 
 export async function postInquiry(input: Inquiry) {
   const data = inquirySchema.parse(input)
-  await wait(900)
-  return { id: rid('inq'), status: 'new' as const, notified: ['super_admin'], received_at: new Date().toISOString(), ...data }
+  return sombillApi.post<{ id: string; number: string; status: 'new'; notified: string[]; received_at: string }>('/public/inquiries', data)
 }
 
 export async function postTenant(input: TenantInput) {
   const data = tenantSchema.parse(input)
-  await wait(1600)
-  const slug = data.business_name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')
-  return {
-    organization: { id: rid('org'), name: data.business_name, slug, plan: data.plan, status: 'trialing' as const, trial_ends: new Date(Date.now() + 14 * 864e5).toISOString() },
-    branch: { id: rid('br'), name: `${data.city} — Main Branch`, is_main: true },
-    manager: { id: rid('usr'), name: data.owner_name, email: data.email, role: 'manager' as const },
-    login_url: `https://${slug}.sombill.so/login`,
-  }
+  return sombillApi.post<{
+    organization: { id: string; name: string; slug: string; plan: string; status: string; trial_ends: string }
+    branch: { id: string; name: string; is_main: boolean }
+    manager: { id: string; name: string; email: string; role: string }
+    login_url: string
+  }>('/public/tenants', data)
 }
 
 export async function getCatalog() { await wait(350); return CATALOG }

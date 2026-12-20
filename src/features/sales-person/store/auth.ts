@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { ME } from '@sales/data/sales'
+import { useSession } from '@/stores/session'
 
 export interface AuthUser { name: string; email: string; role: 'sales'; avatarHue: number; business: string }
 
@@ -17,7 +18,7 @@ export const useAuth = create<AuthState>()(
     (set) => ({
       user: { ...base, email: ME.email },
       login: (email) => set({ user: { ...base, email } }),
-      logout: () => set({ user: null }),
+      logout: () => { void useSession.getState().logout(); set({ user: null }) },
     }),
     { name: 'sombill-sales-auth' },
   ),

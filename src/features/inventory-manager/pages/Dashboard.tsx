@@ -14,11 +14,13 @@ import { ME, ZONES, weekly, daysCover, AGE_BUCKETS, ageBucket } from '@inventory
 import { branches, branchName, brokenSizeRun, categories, isDead, isLow, totalStock } from '@inventory/data/mock'
 import { useL } from '@inventory/i18n'
 import { cn, fmtUSD, fmtCompact, fmtNum } from '@inventory/lib/utils'
+import { useLiveStock } from '@/hooks/useLiveErp'
 
 export default function DashboardPage() {
   const L = useL()
   const nav = useNavigate()
   const branch = useUI((s) => s.branch)
+  const { data: liveStock } = useLiveStock()
   const { products, transfers, purchases, moves, counts } = useInv()
   const [moveOpen, setMoveOpen] = useState(false)
   const [zone, setZone] = useState('A')
@@ -63,6 +65,7 @@ export default function DashboardPage() {
             <div className="mb-3 flex flex-wrap items-center gap-2">
               <Badge tone="brand"><Sparkles className="size-3" />{ME.code} · {L('Maamulaha Bakhaarka', 'Inventory Manager')}</Badge>
               <Badge tone="success"><Warehouse className="size-3" />{branch === 'all' ? L('Shabakadda oo dhan', 'Whole network') : branchName(branch)}</Badge>
+              {liveStock && <Badge tone="success" dot>Supabase DB · {liveStock.total} SKUs</Badge>}
               <Badge tone="neutral"><CalendarDays className="size-3" />{new Date(2026, 11, 18).toLocaleDateString(L('so-SO', 'en-GB'), { weekday: 'long', day: 'numeric', month: 'long' })}</Badge>
             </div>
             <h1 className="font-display text-3xl font-bold tracking-tight md:text-[42px] md:leading-[1.05]">{L('Subax wanaagsan', 'Good morning')}, <span className="text-gradient">{ME.first}</span> 📦</h1>

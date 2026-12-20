@@ -13,11 +13,13 @@ import { useUI } from '@accountant/store/ui'
 import { ME, TODAY, monthlyPL, dailyCash, WALLETS, MONTHS_SO, typeTotal, shiftVariance, daysBetween } from '@accountant/data/acct'
 import { useL } from '@accountant/i18n'
 import { cn, fmtUSD, fmtCompact } from '@accountant/lib/utils'
+import { useLiveAccounts } from '@/hooks/useLiveErp'
 
 export default function DashboardPage() {
   const L = useL()
   const nav = useNavigate()
   const lang = useUI((s) => s.lang)
+  const { data: liveAccounts } = useLiveAccounts()
   const { accounts, journals, expenses, shifts, invoices, statement, close } = useAcct()
   const accName = useAccName()
   const [jOpen, setJOpen] = useState(false)
@@ -67,6 +69,7 @@ export default function DashboardPage() {
             <div className="mb-3 flex flex-wrap items-center gap-2">
               <Badge tone="brand"><Sparkles className="size-3" />{ME.code} · {L('Xisaabiye Sare', 'Senior Accountant')}</Badge>
               <Badge tone="success"><Clock className="size-3" />{L('Muddada furan', 'Open period')}: Dec 2026</Badge>
+              {liveAccounts && <Badge tone="success" dot>Supabase DB · {liveAccounts.total} accounts</Badge>}
               <Badge tone="neutral"><CalendarDays className="size-3" />{new Date(2026, 11, 18).toLocaleDateString(L('so-SO', 'en-GB'), { weekday: 'long', day: 'numeric', month: 'long' })}</Badge>
             </div>
             <h1 className="font-display text-3xl font-bold tracking-tight md:text-[42px] md:leading-[1.05]">{L('Subax wanaagsan', 'Good morning')}, <span className="text-gradient">{ME.first}</span> 📒</h1>

@@ -11,6 +11,8 @@ import { Badge, Button, Meter, PillTabs, StatusBadge, Avatar } from '@manager/co
 import { useL } from '@manager/i18n'
 import { useAuth } from '@manager/store/auth'
 import { useUI } from '@manager/store/ui'
+import { useSession } from '@/stores/session'
+import { useDashboardOverview } from '@/hooks/useLiveErp'
 import { approvals, branches, daily, heat, isDead, isLow, monthly, payMeta, products, sales, shopBranches, totalStock, type PayMethod } from '@manager/data/mock'
 import { cn, fmtCompact, fmtUSD } from '@manager/lib/utils'
 import logo from '@manager/assets/sombill-logo.jpeg'
@@ -21,12 +23,20 @@ export default function DashboardPage() {
   const L = useL()
   const nav = useNavigate()
   const user = useAuth((s) => s.user)
+  const sessionUser = useSession((s) => s.user)
+  const sessionOrg = useSession((s) => s.organization)
   const branch = useUI((s) => s.branch)
+  const { data: live } = useDashboardOverview(branch)
   const [range, setRange] = useState<'12m' | '30d'>('12m')
   const [pickBranch, setPickBranch] = useState('hq')
 
+  const displayName = sessionUser?.name ?? user?.name ?? 'Hodan'
+  const displayBusiness = sessionOrg?.name ?? user?.business ?? 'Hodan Fashion & Footwear'
   const scope = branch === 'all' ? 1 : (branches.find((b) => b.id === branch)?.revenue ?? 0) / 132270
   const today = daily[daily.length - 1]!
+  const todaySales = live?.today?.sales ?? today.total * scope
+  const todayOrders = live?.today?.orders ?? Math.round(today.orders * scope)
+  const pendingApprovalCount = live?.pendingApprovals ?? approvals.length
   const month = monthly[11]!
   const low = products.filter(isLow)
   const dead = products.filter(isDead)
@@ -52,24 +62,24 @@ export default function DashboardPage() {
         <div className="relative grid items-center gap-8 lg:grid-cols-[1.4fr_1fr]">
           <div>
             <div className="mb-3 flex flex-wrap items-center gap-2">
-              <Badge tone="brand"><Sparkles className="size-3" />{user?.business}</Badge>
-              <Badge tone="success" dot>{L('4 laamood way furan yihiin', '4 branches open')}</Badge>
-              <Badge tone="neutral"><CalendarDays className="size-3" />{new Date(2026, 11, 18).toLocaleDateString(L('so-SO', 'en-GB'), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</Badge>
+              <Badge tone="brand"><Sparkles className="size-3" />{displayBusiness}</Badge>
+              <Badge tone="success" dot>{live ? L('Supabase DB · Live', 'Supabase DB · Live') : L('4 laamood way furan yihiin', '4 branches open')}</Badge>
+              <Badge tone="neutral"><CalendarDays className="size-3" />{new Date().toLocaleDateString(L('so-SO', 'en-GB'), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</Badge>
             </div>
             <h1 className="font-display text-3xl font-bold tracking-tight md:text-[42px] md:leading-[1.05]">
-              {greet}, <span className="text-gradient">{user?.name.split(' ')[0]}</span> 👋
+              {greet}, <span className="text-gradient">{displayName.split(' ')[0]}</span> 👋
             </h1>
             <p className="mt-2 max-w-xl text-sm text-muted md:text-base">
-              {L(`Iibka maanta wuxuu ka sarreeyaa celceliska toddobaadka 12.4%. ${approvals.length} codsi ayaa sugaya ansixintaada, ${low.length} alaab ah stock-goodu wuu yaraaday.`, `Today's sales are 12.4% above the weekly average. ${approvals.length} requests are waiting for your approval and ${low.length} products are running low.`)}
+              {L(`Iibka maanta wuxuu ka sarreeyaa celceliska toddobaadka 12.4%. ${pendingApprovalCount} codsi ayaa sugaya ansixintaada, ${low.length} alaab ah stock-goodu wuu yaraaday.`, `Today's sales are 12.4% above the weekly average. ${pendingApprovalCount} requests are waiting for your approval and ${low.length} products are running low.`)}
             </p>
             <div className="mt-6 flex flex-wrap items-end gap-8">
               <div>
                 <div className="text-[11px] font-bold uppercase tracking-[.18em] text-muted">{L('Iibka maanta', "Today's sales")}</div>
-                <div className="mono text-5xl font-extrabold tracking-tight md:text-6xl"><AnimatedNumber value={today.total * scope} format={(n) => fmtUSD(n)} /></div>
+                <div className="mono text-5xl font-extrabold tracking-tight md:text-6xl"><AnimatedNumber value={todaySales} format={(n) => fmtUSD(n)} /></div>
               </div>
               <div className="flex gap-6 pb-2">
-                <div><div className="text-[10px] font-bold uppercase tracking-wider text-muted">{L('Dalabyo', 'Orders')}</div><div className="mono text-2xl font-bold">{Math.round(today.orders * scope)}</div></div>
-                <div><div className="text-[10px] font-bold uppercase tracking-wider text-muted">{L('Celcelis', 'Avg ticket')}</div><div className="mono text-2xl font-bold">{fmtUSD(today.total / today.orders, 2)}</div></div>
+                <div><div className="text-[10px] font-bold uppercase tracking-wider text-muted">{L('Dalabyo', 'Orders')}</div><div className="mono text-2xl font-bold">{todayOrders}</div></div>
+                <div><div className="text-[10px] font-bold uppercase tracking-wider text-muted">{L('Celcelis', 'Avg ticket')}</div><div className="mono text-2xl font-bold">{fmtUSD(todayOrders > 0 ? todaySales / todayOrders : 0, 2)}</div></div>
                 <div><div className="text-[10px] font-bold uppercase tracking-wider text-muted">{L('Faa\'iido', 'Gross margin')}</div><div className="mono text-2xl font-bold text-success">36.2%</div></div>
               </div>
             </div>

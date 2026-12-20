@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
+import { useSession } from '@/stores/session'
 
 export interface AuthUser { name: string; email: string; role: 'manager'; avatarHue: number; business: string }
 
@@ -16,7 +17,7 @@ export const useAuth = create<AuthState>()(
     (set) => ({
       user: { ...base, email: 'hodan@hodanfashion.so' },
       login: (email) => set({ user: { ...base, email } }),
-      logout: () => set({ user: null }),
+      logout: () => { void useSession.getState().logout(); set({ user: null }) },
     }),
     { name: 'sombill-mgr-auth' },
   ),

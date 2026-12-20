@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { toast } from 'sonner'
 import { ArrowLeftRight, BadgePercent, Check, CheckCircle2, CreditCard, HandCoins, RotateCcw, Tag, X, AlertTriangle, Clock, Undo2 } from 'lucide-react'
@@ -8,6 +8,7 @@ import { Dialog } from '@manager/components/ui/overlays'
 import { useL, useT } from '@manager/i18n'
 import { approvals as seed, branchName, employees, type Approval } from '@manager/data/mock'
 import { cn, fmtUSD } from '@manager/lib/utils'
+import { useLiveApprovals, useDecideApproval } from '@/hooks/useLiveErp'
 
 const KIND: Record<Approval['kind'], { icon: typeof Check; cls: string; so: string; en: string }> = {
   return: { icon: RotateCcw, cls: 'c-danger', so: 'Celin / Beddel', en: 'Return / Exchange' },
@@ -21,17 +22,53 @@ const KIND: Record<Approval['kind'], { icon: typeof Check; cls: string; so: stri
 export default function ApprovalsPage() {
   const L = useL()
   const t = useT()
+  const { data: liveApprovals } = useLiveApprovals()
+  const decideMutation = useDecideApproval()
   const [items, setItems] = useState(seed)
   const [done, setDone] = useState<(Approval & { decision: 'approved' | 'rejected' })[]>([])
   const [f, setF] = useState<'all' | Approval['kind']>('all')
   const [reject, setReject] = useState<Approval | null>(null)
+
+  useEffect(() => {
+    if (liveApprovals) {
+      const mapped: Approval[] = liveApprovals
+        .filter((a) => a.status === 'pending')
+        .map((a) => ({
+          id: a.id,
+          kind: a.kind,
+          title: a.title,
+          detail: a.detail,
+          by: a.requestedByName ?? 'Staff',
+          branch: a.branch ?? 'hq',
+          amount: Number(a.amount ?? 0),
+          urgent: Boolean(a.urgent),
+          time: new Date(a.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        }))
+      setItems(mapped)
+    }
+  }, [liveApprovals])
+
   const list = items.filter((a) => f === 'all' || a.kind === f)
 
   const decide = (a: Approval, decision: 'approved' | 'rejected') => {
     setItems((s) => s.filter((x) => x.id !== a.id))
     setDone((d) => [{ ...a, decision }, ...d])
+    if (liveApprovals?.some((x) => x.id === a.id)) {
+      decideMutation.mutate(
+        { id: a.id, decision },
+        {
+          onError: () => {
+            setItems((s) => [a, ...s])
+            setDone((d) => d.filter((x) => x.id !== a.id))
+            toast.error(L('Way fashilantay — isku day mar kale', 'Failed to save decision — please retry'))
+          },
+        }
+      )
+    }
     toast[decision === 'approved' ? 'success' : 'error'](`${decision === 'approved' ? L('La ansixiyay', 'Approved') : L('La diiday', 'Rejected')} · ${a.title}`, {
-      description: L(`${a.by} waxaa loo diray ogeysiis toos ah`, `${a.by} was notified in realtime`),
+      description: liveApprovals
+        ? L('Waxaa lagu keydiyay Supabase DB · ogeysiis toos ah waa la diray', 'Saved to Supabase DB · realtime notification sent')
+        : L(`${a.by} waxaa loo diray ogeysiis toos ah`, `${a.by} was notified in realtime`),
       action: { label: L('Dib u celi', 'Undo'), onClick: () => { setItems((s) => [a, ...s]); setDone((d) => d.filter((x) => x.id !== a.id)) } },
     })
   }

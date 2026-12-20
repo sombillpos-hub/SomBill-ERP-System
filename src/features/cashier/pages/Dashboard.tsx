@@ -13,12 +13,17 @@ import { ME, TODAY, hourlyToday, last14 } from '@cashier/data/cashier'
 import { payMeta, type PayMethod } from '@cashier/data/mock'
 import { useL } from '@cashier/i18n'
 import { cn, fmtUSD } from '@cashier/lib/utils'
+import { useSession } from '@/stores/session'
+import { useCashierDashboard } from '@/hooks/useLiveErp'
 
 const DAILY_GOAL = 1800
 
 export default function DashboardPage() {
   const L = useL()
   const nav = useNavigate()
+  const sessionUser = useSession((s) => s.user)
+  const { data: liveCashier } = useCashierDashboard()
+  const cashierFirst = sessionUser?.name?.split(' ')[0] ?? ME.first
   const { sales, shift, held, returns, customers } = usePos()
   const { print, node } = useReceiptPrinter()
   const today = sales.filter((s) => s.date === TODAY)
@@ -56,9 +61,10 @@ export default function DashboardPage() {
             <div className="mb-3 flex flex-wrap items-center gap-2">
               <Badge tone={shift ? 'success' : 'danger'} dot>{shift ? `${L('Shift furan', 'Shift open')} · ${shift.id} · ${shift.openedAt}` : L('Shift ma furna', 'No open shift')}</Badge>
               <Badge tone="brand"><Sparkles className="size-3" />Hodan HQ · {ME.terminal}</Badge>
-              <Badge tone="neutral"><CalendarDays className="size-3" />{new Date(2026, 11, 18).toLocaleDateString(L('so-SO', 'en-GB'), { weekday: 'long', day: 'numeric', month: 'long' })}</Badge>
+              {liveCashier && <Badge tone="success" dot>Supabase DB · Live</Badge>}
+              <Badge tone="neutral"><CalendarDays className="size-3" />{new Date().toLocaleDateString(L('so-SO', 'en-GB'), { weekday: 'long', day: 'numeric', month: 'long' })}</Badge>
             </div>
-            <h1 className="font-display text-3xl font-bold tracking-tight md:text-[42px] md:leading-[1.05]">{greet}, <span className="text-gradient">{ME.first}</span> 👋</h1>
+            <h1 className="font-display text-3xl font-bold tracking-tight md:text-[42px] md:leading-[1.05]">{greet}, <span className="text-gradient">{cashierFirst}</span> 👋</h1>
             <p className="mt-2 max-w-xl text-sm text-muted md:text-base">{L(`Waxaad maanta samaysay ${today.length} iib. ${goalPct}% hadafka maalinta ayaad gaadhay — ${fmtUSD(Math.max(0, DAILY_GOAL - total))} ayaa kuu dhiman.`, `You've rung up ${today.length} sales today. ${goalPct}% of your daily goal — ${fmtUSD(Math.max(0, DAILY_GOAL - total))} to go.`)}</p>
             <div className="mt-6 flex flex-wrap items-end gap-8">
               <div>

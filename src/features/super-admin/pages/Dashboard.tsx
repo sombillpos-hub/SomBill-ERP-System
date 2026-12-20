@@ -7,16 +7,20 @@ import { KpiCard, Card, CardHeader, IsoBars, Reactor, ChartTooltip, Tilt3D, Anim
 import { Avatar, Badge, Button, Meter, PillTabs, StatusBadge } from '@super-admin/components/ui/primitives'
 import { useT } from '@super-admin/i18n'
 import { useAuth } from '@super-admin/store/auth'
+import { useSession } from '@/stores/session'
+import { usePlatformOverview } from '@/hooks/useLiveErp'
 import { inquiries, invoices, liveFeedTemplates, mrrSeries, newTenantsSeries, planLabel, plans, regionBreakdown, services, sparkline, tenants } from '@super-admin/data/mock'
 import { notifIcon } from '@super-admin/components/layout/Topbar'
 import { cn, fmtCompact, fmtUSD } from '@super-admin/lib/utils'
 
 const PLAN_COLORS = { starter: '#FC8321', pro: '#E94312', enterprise: '#BC0007' }
 
-function Hero() {
+function Hero({ liveConnected }: { liveConnected: boolean }) {
   const t = useT()
   const nav = useNavigate()
-  const user = useAuth((s) => s.user)
+  const authUser = useAuth((s) => s.user)
+  const sessionUser = useSession((s) => s.user)
+  const userName = sessionUser?.name ?? authUser?.name ?? 'Admin'
   return (
     <Card beam className="relative col-span-12 overflow-hidden !p-0">
       <div className="absolute inset-0" style={{ background: 'radial-gradient(70% 120% at 85% 50%, rgba(233,67,18,.35), transparent 60%), radial-gradient(50% 90% at 0% 0%, rgba(188,0,7,.35), transparent 60%)' }} />
@@ -26,9 +30,12 @@ function Hero() {
       }} />
       <div className="relative grid items-center gap-6 p-6 md:grid-cols-[1fr_auto] md:p-8">
         <div>
-          <Badge tone="brand" className="mb-4"><Zap className="size-3" /> SomBill SaaS · Production · v4.12</Badge>
+          <div className="mb-4 flex flex-wrap items-center gap-2">
+            <Badge tone="brand"><Zap className="size-3" /> SomBill SaaS · Production · v4.12</Badge>
+            {liveConnected && <Badge tone="success" dot>Supabase PostgreSQL · Live</Badge>}
+          </div>
           <h1 className="font-display text-3xl font-bold leading-tight md:text-[44px]">
-            {t('d.greeting')}, <span className="shimmer-text">{user?.name.split(' ')[0]}</span> 👋
+            {t('d.greeting')}, <span className="shimmer-text">{userName.split(' ')[0]}</span> 👋
           </h1>
           <p className="mt-2 max-w-xl text-sm text-fg-2 md:text-base">{t('d.heroSub')}</p>
           <div className="mt-6 flex flex-wrap gap-3">
@@ -115,21 +122,32 @@ export default function DashboardPage() {
   const t = useT()
   const nav = useNavigate()
   const [range, setRange] = useState<'6m' | '12m'>('12m')
-  const totalMrr = mrrSeries[11]!.total
+  const { data: live } = usePlatformOverview()
+  const liveTenantTotal = live
+    ? Object.values(live.tenants).reduce((sum, n) => sum + Number(n || 0), 0)
+    : 487
+  const totalMrr = live?.mrr ?? mrrSeries[11]!.total
+  const totalArr = live?.arr ?? totalMrr * 12
   const chartData = range === '12m' ? mrrSeries : mrrSeries.slice(6)
-  const planMix = plans.map((p) => ({ name: p.name, value: p.subscribers, color: PLAN_COLORS[p.id] }))
+  const planMix = live?.plans?.length
+    ? live.plans.map((p) => ({
+        name: planLabel[p.plan as keyof typeof planLabel] ?? p.plan,
+        value: Number(p.n),
+        color: PLAN_COLORS[p.plan as keyof typeof PLAN_COLORS] ?? '#FC8321',
+      }))
+    : plans.map((p) => ({ name: p.name, value: p.subscribers, color: PLAN_COLORS[p.id] }))
   const totalSubs = planMix.reduce((a, b) => a + b.value, 0)
   const topTenants = [...tenants].filter((x) => x.status === 'active').sort((a, b) => b.gmv - a.gmv).slice(0, 6)
   const maxRegion = Math.max(...regionBreakdown.map((r) => r.tenants))
 
   return (
     <div className="grid grid-cols-12 gap-5">
-      <Hero />
+      <Hero liveConnected={Boolean(live)} />
 
       <div className="col-span-12 grid grid-cols-2 gap-5 md:grid-cols-3 2xl:grid-cols-6">
-        <KpiCard index={0} label={t('d.tenants')} value={487} delta={8.4} icon={<Building2 />} spark={sparkline(1)} />
+        <KpiCard index={0} label={t('d.tenants')} value={liveTenantTotal} delta={8.4} icon={<Building2 />} spark={sparkline(1)} />
         <KpiCard index={1} label={t('d.mrr')} value={totalMrr} format={(n) => fmtUSD(n)} delta={12.6} icon={<CircleDollarSign />} tone="c-success" spark={sparkline(2)} sparkColor="#22D39A" />
-        <KpiCard index={2} label={t('d.arr')} value={totalMrr * 12} format={(n) => `$${fmtCompact(n)}`} delta={12.6} icon={<TrendingUp />} tone="c-violet" spark={sparkline(3)} sparkColor="#A98BFF" />
+        <KpiCard index={2} label={t('d.arr')} value={totalArr} format={(n) => `$${fmtCompact(n)}`} delta={12.6} icon={<TrendingUp />} tone="c-violet" spark={sparkline(3)} sparkColor="#A98BFF" />
         <KpiCard index={3} label={t('d.activeSubs')} value={totalSubs} delta={5.1} icon={<Repeat />} tone="c-info" spark={sparkline(4)} sparkColor="#5B9BFF" />
         <KpiCard index={4} label={t('d.churn')} value={1.8} format={(n) => `${n.toFixed(1)}%`} delta={-0.4} icon={<TrendingDown />} tone="c-warning" spark={sparkline(5, 16, -1)} sparkColor="#FFB547" />
         <KpiCard index={5} label={t('d.health')} value={99.98} format={(n) => `${n.toFixed(2)}%`} delta={0.02} icon={<Server />} tone="c-danger" spark={sparkline(6)} sparkColor="#FF4D6A" />

@@ -12,12 +12,14 @@ import { useSales, orderTotals } from '@sales/store/sales'
 import { ME, TODAY, myMonthly, myDaily, team } from '@sales/data/sales'
 import { useL } from '@sales/i18n'
 import { cn, fmtUSD, fmtCompact } from '@sales/lib/utils'
+import { useSalesRepDashboard } from '@/hooks/useLiveErp'
 
 const kindIcon = { call: Phone, visit: MapPin, whatsapp: MessageCircle, collect: Wallet }
 
 export default function DashboardPage() {
   const L = useL()
   const nav = useNavigate()
+  const { data: liveSalesRep } = useSalesRepDashboard()
   const { orders, quotes, customers, followUps, toggleFollowUp } = useSales()
   const [builder, setBuilder] = useState<'order' | 'quote' | null>(null)
   const monthOrders = orders.filter((o) => o.date.slice(0, 7) === TODAY.slice(0, 7))
@@ -63,6 +65,7 @@ export default function DashboardPage() {
             <div className="mb-3 flex flex-wrap items-center gap-2">
               <Badge tone="brand"><Sparkles className="size-3" />{ME.code} · {L('Jumlo & CRM', 'Wholesale & CRM')}</Badge>
               <Badge tone="neutral"><MapPin className="size-3" />{ME.territory}</Badge>
+              {liveSalesRep && <Badge tone="success" dot>Supabase DB · Live</Badge>}
               <Badge tone="neutral"><CalendarDays className="size-3" />{new Date(2026, 11, 18).toLocaleDateString(L('so-SO', 'en-GB'), { weekday: 'long', day: 'numeric', month: 'long' })}</Badge>
             </div>
             <h1 className="font-display text-3xl font-bold tracking-tight md:text-[42px] md:leading-[1.05]">{greet}, <span className="text-gradient">{ME.first}</span> 🚀</h1>

@@ -1,6 +1,7 @@
 // Unified SomBill ERP Router — Website + Super Admin + remaining Role Dashboards.
 import { lazy, Suspense, type ReactNode } from 'react';
 import { createBrowserRouter, Navigate } from 'react-router';
+import { RequireAuth } from '@/components/auth/RequireAuth';
 import { WebsiteLayout } from '@website/components/layout/WebsiteLayout';
 import HomePage from '@website/pages/Home';
 
@@ -248,7 +249,11 @@ export const appRouter = createBrowserRouter([
   },
   {
     path: '/super-admin',
-    element: <PageLoader><SuperAdminShell /></PageLoader>,
+    element: (
+      <RequireAuth allowedRoles={['super_admin']}>
+        <PageLoader><SuperAdminShell /></PageLoader>
+      </RequireAuth>
+    ),
     children: [
       { index: true, element: <Navigate to="dashboard" replace /> },
       { path: 'dashboard', element: <PageLoader><SuperAdminDashboard /></PageLoader> },
@@ -268,7 +273,11 @@ export const appRouter = createBrowserRouter([
   },
   {
     path: '/manager',
-    element: <PageLoader><ManagerShell /></PageLoader>,
+    element: (
+      <RequireAuth allowedRoles={['owner', 'manager']}>
+        <PageLoader><ManagerShell /></PageLoader>
+      </RequireAuth>
+    ),
     children: [
       { index: true, element: <Navigate to="dashboard" replace /> },
       { path: 'dashboard', element: <PageLoader><ManagerDashboard /></PageLoader> },
@@ -305,7 +314,11 @@ export const appRouter = createBrowserRouter([
   },
   {
     path: '/cashier',
-    element: <PageLoader><CashierShell /></PageLoader>,
+    element: (
+      <RequireAuth allowedRoles={['cashier', 'owner', 'manager']}>
+        <PageLoader><CashierShell /></PageLoader>
+      </RequireAuth>
+    ),
     children: [
       { index: true, element: <Navigate to="pos" replace /> },
       { path: 'dashboard', element: <PageLoader><CashierDashboard /></PageLoader> },
@@ -324,7 +337,11 @@ export const appRouter = createBrowserRouter([
   },
   {
     path: '/accountant',
-    element: <PageLoader><AccountantShell /></PageLoader>,
+    element: (
+      <RequireAuth allowedRoles={['accountant', 'owner', 'manager']}>
+        <PageLoader><AccountantShell /></PageLoader>
+      </RequireAuth>
+    ),
     children: [
       { index: true, element: <Navigate to="dashboard" replace /> },
       { path: 'dashboard', element: <PageLoader><AccountantDashboard /></PageLoader> },
@@ -345,7 +362,11 @@ export const appRouter = createBrowserRouter([
   },
   {
     path: '/inventory',
-    element: <PageLoader><InventoryShell /></PageLoader>,
+    element: (
+      <RequireAuth allowedRoles={['inventory', 'owner', 'manager']}>
+        <PageLoader><InventoryShell /></PageLoader>
+      </RequireAuth>
+    ),
     children: [
       { index: true, element: <Navigate to="dashboard" replace /> },
       { path: 'dashboard', element: <PageLoader><InventoryDashboard /></PageLoader> },
@@ -365,7 +386,11 @@ export const appRouter = createBrowserRouter([
   },
   {
     path: '/sales',
-    element: <PageLoader><SalesShell /></PageLoader>,
+    element: (
+      <RequireAuth allowedRoles={['sales', 'owner', 'manager']}>
+        <PageLoader><SalesShell /></PageLoader>
+      </RequireAuth>
+    ),
     children: [
       { index: true, element: <Navigate to="dashboard" replace /> },
       { path: 'dashboard', element: <PageLoader><SalesDashboard /></PageLoader> },
