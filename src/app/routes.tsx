@@ -100,6 +100,24 @@ const AccountantNotifications = lazy(() => import('@accountant/pages/Notificatio
 const AccountantProfile = lazy(() => import('@accountant/pages/Profile'));
 const AccountantNotFound = lazy(() => import('@accountant/pages/NotFound'));
 
+// Inventory Manager lazy shell & pages (14 pages)
+const InventoryShell = lazy(() =>
+  import('@inventory/components/layout/AppShell').then((m) => ({ default: m.AppShell }))
+);
+const InventoryDashboard = lazy(() => import('@inventory/pages/Dashboard'));
+const InventoryProducts = lazy(() => import('@inventory/pages/Products'));
+const InventoryStock = lazy(() => import('@inventory/pages/Stock'));
+const InventoryTransfers = lazy(() => import('@inventory/pages/Transfers'));
+const InventoryStockCount = lazy(() => import('@inventory/pages/StockCount'));
+const InventoryWarehouse = lazy(() => import('@inventory/pages/Warehouse'));
+const InventoryPurchases = lazy(() => import('@inventory/pages/Purchases'));
+const InventorySuppliers = lazy(() => import('@inventory/pages/Suppliers'));
+const InventoryAlerts = lazy(() => import('@inventory/pages/Alerts'));
+const InventoryReports = lazy(() => import('@inventory/pages/Reports'));
+const InventoryNotifications = lazy(() => import('@inventory/pages/Notifications'));
+const InventoryProfile = lazy(() => import('@inventory/pages/Profile'));
+const InventoryNotFound = lazy(() => import('@inventory/pages/NotFound'));
+
 function PageLoader({ children }: { children: ReactNode }) {
   return (
     <Suspense
@@ -229,6 +247,26 @@ export const appRouter = createBrowserRouter([
       { path: 'notifications', element: <PageLoader><AccountantNotifications /></PageLoader> },
       { path: 'profile', element: <PageLoader><AccountantProfile /></PageLoader> },
       { path: '*', element: <PageLoader><AccountantNotFound /></PageLoader> },
+    ],
+  },
+  {
+    path: '/inventory',
+    element: <PageLoader><InventoryShell /></PageLoader>,
+    children: [
+      { index: true, element: <Navigate to="dashboard" replace /> },
+      { path: 'dashboard', element: <PageLoader><InventoryDashboard /></PageLoader> },
+      { path: 'products', element: <PageLoader><InventoryProducts /></PageLoader> },
+      { path: 'stock', element: <PageLoader><InventoryStock /></PageLoader> },
+      { path: 'transfers', element: <PageLoader><InventoryTransfers /></PageLoader> },
+      { path: 'stock-count', element: <PageLoader><InventoryStockCount /></PageLoader> },
+      { path: 'warehouse', element: <PageLoader><InventoryWarehouse /></PageLoader> },
+      { path: 'purchases', element: <PageLoader><InventoryPurchases /></PageLoader> },
+      { path: 'suppliers', element: <PageLoader><InventorySuppliers /></PageLoader> },
+      { path: 'alerts', element: <PageLoader><InventoryAlerts /></PageLoader> },
+      { path: 'reports', element: <PageLoader><InventoryReports /></PageLoader> },
+      { path: 'notifications', element: <PageLoader><InventoryNotifications /></PageLoader> },
+      { path: 'profile', element: <PageLoader><InventoryProfile /></PageLoader> },
+      { path: '*', element: <PageLoader><InventoryNotFound /></PageLoader> },
     ],
   },
 ]);

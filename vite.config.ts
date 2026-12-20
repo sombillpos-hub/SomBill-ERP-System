@@ -14,6 +14,7 @@ export default defineConfig({
       '@manager': path.resolve(__dirname, './src/features/manager'),
       '@cashier': path.resolve(__dirname, './src/features/cashier'),
       '@accountant': path.resolve(__dirname, './src/features/accountant'),
+      '@inventory': path.resolve(__dirname, './src/features/inventory-manager'),
     },
   },
   server: {
