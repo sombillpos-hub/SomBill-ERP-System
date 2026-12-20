@@ -28,7 +28,8 @@
       "@manager/*": ["./src/features/manager/*"],
       "@cashier/*": ["./src/features/cashier/*"],
       "@accountant/*": ["./src/features/accountant/*"],
-      "@inventory/*": ["./src/features/inventory-manager/*"]
+      "@inventory/*": ["./src/features/inventory-manager/*"],
+      "@sales/*": ["./src/features/sales-person/*"]
     }
   },
   "include": ["src", "shared", "api", "tests", "vite.config.ts", "vitest.config.ts", "playwright.config.ts"]

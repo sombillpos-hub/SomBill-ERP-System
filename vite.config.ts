@@ -15,6 +15,7 @@ export default defineConfig({
       '@cashier': path.resolve(__dirname, './src/features/cashier'),
       '@accountant': path.resolve(__dirname, './src/features/accountant'),
       '@inventory': path.resolve(__dirname, './src/features/inventory-manager'),
+      '@sales': path.resolve(__dirname, './src/features/sales-person'),
     },
   },
   server: {

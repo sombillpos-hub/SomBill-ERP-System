@@ -118,6 +118,23 @@ const InventoryNotifications = lazy(() => import('@inventory/pages/Notifications
 const InventoryProfile = lazy(() => import('@inventory/pages/Profile'));
 const InventoryNotFound = lazy(() => import('@inventory/pages/NotFound'));
 
+// Sales Person lazy shell & pages (13 pages)
+const SalesShell = lazy(() =>
+  import('@sales/components/layout/AppShell').then((m) => ({ default: m.AppShell }))
+);
+const SalesDashboard = lazy(() => import('@sales/pages/Dashboard'));
+const SalesWholesale = lazy(() => import('@sales/pages/Wholesale'));
+const SalesQuotations = lazy(() => import('@sales/pages/Quotations'));
+const SalesPipeline = lazy(() => import('@sales/pages/Pipeline'));
+const SalesHistory = lazy(() => import('@sales/pages/History'));
+const SalesCustomers = lazy(() => import('@sales/pages/Customers'));
+const SalesWhatsApp = lazy(() => import('@sales/pages/WhatsApp'));
+const SalesPriceList = lazy(() => import('@sales/pages/PriceList'));
+const SalesCommissions = lazy(() => import('@sales/pages/Commissions'));
+const SalesNotifications = lazy(() => import('@sales/pages/Notifications'));
+const SalesProfile = lazy(() => import('@sales/pages/Profile'));
+const SalesNotFound = lazy(() => import('@sales/pages/NotFound'));
+
 function PageLoader({ children }: { children: ReactNode }) {
   return (
     <Suspense
@@ -267,6 +284,25 @@ export const appRouter = createBrowserRouter([
       { path: 'notifications', element: <PageLoader><InventoryNotifications /></PageLoader> },
       { path: 'profile', element: <PageLoader><InventoryProfile /></PageLoader> },
       { path: '*', element: <PageLoader><InventoryNotFound /></PageLoader> },
+    ],
+  },
+  {
+    path: '/sales',
+    element: <PageLoader><SalesShell /></PageLoader>,
+    children: [
+      { index: true, element: <Navigate to="dashboard" replace /> },
+      { path: 'dashboard', element: <PageLoader><SalesDashboard /></PageLoader> },
+      { path: 'wholesale', element: <PageLoader><SalesWholesale /></PageLoader> },
+      { path: 'quotations', element: <PageLoader><SalesQuotations /></PageLoader> },
+      { path: 'pipeline', element: <PageLoader><SalesPipeline /></PageLoader> },
+      { path: 'history', element: <PageLoader><SalesHistory /></PageLoader> },
+      { path: 'customers', element: <PageLoader><SalesCustomers /></PageLoader> },
+      { path: 'whatsapp', element: <PageLoader><SalesWhatsApp /></PageLoader> },
+      { path: 'price-list', element: <PageLoader><SalesPriceList /></PageLoader> },
+      { path: 'commissions', element: <PageLoader><SalesCommissions /></PageLoader> },
+      { path: 'notifications', element: <PageLoader><SalesNotifications /></PageLoader> },
+      { path: 'profile', element: <PageLoader><SalesProfile /></PageLoader> },
+      { path: '*', element: <PageLoader><SalesNotFound /></PageLoader> },
     ],
   },
 ]);
