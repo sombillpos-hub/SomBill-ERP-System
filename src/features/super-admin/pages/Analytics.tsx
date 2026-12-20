@@ -7,6 +7,7 @@ import { Avatar, Meter, PillTabs } from '@super-admin/components/ui/primitives'
 import { cohort, dauSeries, deviceSplit, moduleUsage, sparkline, tenants } from '@super-admin/data/mock'
 import { useT } from '@super-admin/i18n'
 import { fmtCompact, fmtUSD } from '@super-admin/lib/utils'
+import { UniversalExportMenu } from '@/components/shared/ExportMenu'
 
 const api = Array.from({ length: 24 }, (_, i) => ({ h: `${String(i).padStart(2, '0')}h`, req: Math.round(40 + Math.sin((i - 6) / 3.6) * 34 + (i > 7 && i < 21 ? 40 : 0) + (i % 3) * 6) }))
 
@@ -16,7 +17,7 @@ export default function AnalyticsPage() {
   return (
     <div className="space-y-5">
       <PageHeader crumbs={['Super Admin', t('nav.monitoring'), t('a.title')]} title={t('a.title')} subtitle={t('a.sub')} icon={<BarChart3 />}
-        actions={<PillTabs id="an-range" value={range} onChange={setRange} items={[{ value: '7d', label: t('c.7d') }, { value: '30d', label: t('c.30d') }, { value: '90d', label: t('c.90d') }, { value: '12m', label: t('c.12m') }]} />} />
+        actions={<><PillTabs id="an-range" value={range} onChange={setRange} items={[{ value: '7d', label: t('c.7d') }, { value: '30d', label: t('c.30d') }, { value: '90d', label: t('c.90d') }, { value: '12m', label: t('c.12m') }]} /><UniversalExportMenu filename={`sombill-analytics-${range}`} size="md" title={`Platform Analytics (${range.toUpperCase()})`} getRows={() => dauSeries as unknown as Record<string, unknown>[]} /></>} />
 
       <div className="grid grid-cols-2 gap-5 xl:grid-cols-4">
         <KpiCard index={0} label={t('a.dau')} value={4382} delta={6.2} icon={<Users />} spark={sparkline(21)} />

@@ -76,7 +76,7 @@ export default function ExpensesPage() {
       </div>
 
       <div className="grid gap-5 xl:grid-cols-[1fr_340px]">
-        <DataTable data={list} columns={cols} onRowClick={setSel} pageSize={10} searchPlaceholder={L('Raadi kharash, iibiye…', 'Search expense, vendor…')}
+        <DataTable data={list} columns={cols} onRowClick={setSel} pageSize={10} exportName="accountant-expenses" searchPlaceholder={L('Raadi kharash, iibiye…', 'Search expense, vendor…')}
           toolbar={<PillTabs id="ef" size="sm" value={f} onChange={setF} items={[{ value: 'all', label: L('Dhammaan', 'All') }, { value: 'pending', label: L('Sugaya', 'Pending'), count: pending.length }, { value: 'receipts', label: L('Rasiidh', 'Receipts'), count: unver.length }, { value: 'approved', label: L('La ansixiyay', 'Approved') }, { value: 'rejected', label: L('La diiday', 'Rejected') }]} />} />
         <div className="space-y-5">
           <Card>

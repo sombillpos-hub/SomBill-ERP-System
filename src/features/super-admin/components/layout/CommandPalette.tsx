@@ -8,7 +8,7 @@ import { useUI } from '@super-admin/store/ui'
 import { useT } from '@super-admin/i18n'
 import { ALL_NAV } from './nav'
 import { tenants, auditLogs, planLabel } from '@super-admin/data/mock'
-import { downloadCSV } from '@super-admin/lib/utils'
+import { exportLuxuryExcel, recordsToExportTable } from '@/lib/export-engine'
 import { Kbd } from '@super-admin/components/ui/primitives'
 
 function Item({ onSelect, icon, label, hint, value }: { onSelect: () => void; icon: React.ReactNode; label: string; hint?: string; value?: string }) {
@@ -63,7 +63,7 @@ export function CommandPalette() {
                 <Item icon={<Layers />} label={t('cmd.newPlan')} onSelect={() => go('/super-admin/plans?new=1')} />
                 <Item icon={<SunMoon />} label={t('cmd.toggleTheme')} hint="⇧ T" onSelect={() => { toggleTheme(); setOpen(false) }} />
                 <Item icon={<Languages />} label={t('cmd.toggleLang')} hint="⇧ L" onSelect={() => { toggleLang(); setOpen(false) }} />
-                <Item icon={<Download />} label={t('cmd.export')} onSelect={() => { downloadCSV('audit-logs.csv', auditLogs as unknown as Record<string, unknown>[]); toast.success('audit-logs.csv'); setOpen(false) }} />
+                <Item icon={<Download />} label={t('cmd.export')} onSelect={() => { void exportLuxuryExcel(recordsToExportTable(auditLogs as unknown as Record<string, unknown>[], 'Platform Audit Logs'), 'sombill-audit-logs'); toast.success('sombill-audit-logs.xlsx'); setOpen(false) }} />
               </Command.Group>
               <Command.Group heading={t('cmd.pages')}>
                 {ALL_NAV.map((n) => (

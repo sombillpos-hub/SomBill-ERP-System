@@ -95,7 +95,7 @@ function InvoiceTab({ kind }: { kind: 'ar' | 'ap' }) {
         <AgingBar3D items={aging} />
       </Card>
       <div className="grid gap-5 xl:grid-cols-[1fr_320px]">
-        <DataTable data={list} columns={cols} pageSize={10} toolbar={<PillTabs id={`f-${kind}`} size="sm" value={f} onChange={setF} items={[{ value: 'open', label: L('Furan', 'Open') }, { value: 'overdue', label: L('Dib u dhac', 'Overdue') }, { value: 'paid', label: L('La bixiyay', 'Paid') }, { value: 'all', label: L('Dhammaan', 'All') }]} />} />
+        <DataTable data={list} columns={cols} pageSize={10} exportName={`accountant-${kind}-invoices`} toolbar={<PillTabs id={`f-${kind}`} size="sm" value={f} onChange={setF} items={[{ value: 'open', label: L('Furan', 'Open') }, { value: 'overdue', label: L('Dib u dhac', 'Overdue') }, { value: 'paid', label: L('La bixiyay', 'Paid') }, { value: 'all', label: L('Dhammaan', 'All') }]} />} />
         <div className="space-y-5">
           <Card>
             <CardHeader title={kind === 'ar' ? L('Kuwa ugu badan', 'Top debtors') : L('Alaab-qeybiyeyaasha ugu badan', 'Top creditors')} icon={kind === 'ar' ? <HandCoins /> : <Truck />} />

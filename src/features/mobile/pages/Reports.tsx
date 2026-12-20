@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis, CartesianGrid } from 'recharts'
-import { FileDown, Share2 } from 'lucide-react'
+import { Share2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { useL } from '@mobile/i18n'
 import { last30, payMix, topProducts } from '@mobile/data/mobile'
@@ -8,6 +8,7 @@ import { ChartTooltip } from '@mobile/components/three'
 import { Section, Segmented, Delta, money } from '@mobile/components/mobile/bits'
 import { Pie3D, Speedo } from '@mobile/components/mobile/viz'
 import { cn } from '@mobile/lib/utils'
+import { UniversalExportMenu } from '@/components/shared/ExportMenu'
 
 export default function ReportsPage() {
   const L = useL()
@@ -22,9 +23,25 @@ export default function ReportsPage() {
     <div>
       <div className="mb-3 flex items-end justify-between px-1">
         <div><h1 className="font-display text-[26px] font-black leading-tight tracking-tight">{L('Warbixinnada', 'Reports')}</h1><p className="text-sm text-muted">{L('Dhammaan laamaha', 'All branches')}</p></div>
-        <div className="flex gap-2">
-          <button onClick={() => toast.success(L('PDF waa la soo dejiyay', 'PDF downloaded'), { description: 'SomBill-P&L-Dec-2026.pdf' })} className="grid size-10 place-items-center rounded-2xl border border-line bg-surface-3 cursor-pointer" aria-label="PDF"><FileDown className="size-[18px]" /></button>
-          <button onClick={() => toast.success(L('Waxaa loo diray WhatsApp', 'Shared to WhatsApp'))} className="grid size-10 place-items-center rounded-2xl border border-line bg-surface-3 cursor-pointer" aria-label="share"><Share2 className="size-[18px]" /></button>
+        <div className="flex items-center gap-2">
+          <UniversalExportMenu
+            filename={`sombill-owner-pl-${p}d`}
+            label={L('Dhoofi', 'Export')}
+            size="sm"
+            getTable={() => ({
+              title: `Owner Executive P&L (${p} Days)`,
+              subtitle: `All branches · SomBill ERP`,
+              columns: ['Metric', 'Amount (USD)'],
+              rows: [
+                ['Gross Revenue', rev],
+                ['Cost of Goods Sold (COGS)', cogs],
+                ['Gross Profit', gp],
+                ['Operating Expenses', exp],
+              ],
+              totals: ['Net Profit', net],
+            })}
+          />
+          <button onClick={() => toast.success(L('Waxaa loo diray WhatsApp', 'Shared to WhatsApp'))} className="grid size-9 place-items-center rounded-xl border border-line bg-surface-3 cursor-pointer" aria-label="share"><Share2 className="size-4" /></button>
         </div>
       </div>
       <Segmented id="rp" value={p} onChange={setP} items={[{ v: '7', label: L('7 maalmood', '7 days') }, { v: '30', label: L('30 maalmood', '30 days') }]} />

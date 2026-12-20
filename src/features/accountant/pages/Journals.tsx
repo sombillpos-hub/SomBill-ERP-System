@@ -67,7 +67,7 @@ function JournalList() {
         <KpiCard index={3} label={L('Si toos ah (auto)', 'Automated')} value={Math.round((month.filter((j) => j.by === 'System').length / Math.max(1, month.length)) * 100)} format={(n) => `${Math.round(n)}%`} icon={<Cpu />} tone="c-info" foot={<span>POS · {L('iib', 'sales')} · COGS · {L('ururin', 'collections')}</span>} />
       </div>
       <div className="grid gap-5 xl:grid-cols-[1fr_300px]">
-        <DataTable data={list} columns={cols} onRowClick={setSel} pageSize={12} searchPlaceholder={L('Raadi ID, memo, tixraac…', 'Search ID, memo, reference…')}
+        <DataTable data={list} columns={cols} onRowClick={setSel} pageSize={12} exportName="accountant-journals" searchPlaceholder={L('Raadi ID, memo, tixraac…', 'Search ID, memo, reference…')}
           toolbar={<>
             <PillTabs id="js" size="sm" value={status} onChange={setStatus} items={[{ value: 'all', label: L('Dhammaan', 'All') }, { value: 'posted', label: L('La dhajiyay', 'Posted') }, { value: 'open', label: L('Furan', 'Open'), count: journals.filter((j) => j.status === 'draft' || j.status === 'pending_approval').length }, { value: 'reversed', label: L('La celiyay', 'Reversed') }]} />
             <ExportMenu size="sm" filename="journal-entries" table={() => ({ title: 'Journal Entries', subtitle: `${list.length} entries`, columns: ['ID', 'Date', 'Memo', 'Account', 'Debit', 'Credit', 'Status'], rows: list.flatMap((j) => j.lines.map((l, i) => [i ? '' : j.id, i ? '' : j.date, i ? '' : j.memo, `${l.account} ${name(l.account)}`, l.debit ? l.debit.toFixed(2) : '', l.credit ? l.credit.toFixed(2) : '', i ? '' : j.status])) })} />

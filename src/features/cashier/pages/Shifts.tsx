@@ -15,6 +15,7 @@ import { DENOMS_SOS, DENOMS_USD, ME, SOS_RATE, TODAY, type ShiftRec } from '@cas
 import { branchName } from '@cashier/data/mock'
 import { useL, useT } from '@cashier/i18n'
 import { cn, fmtUSD } from '@cashier/lib/utils'
+import { exportLuxuryPDF } from '@/lib/export-engine'
 
 type Counts = Record<string, number>
 const usdTotal = (c: Counts) => DENOMS_USD.reduce((a, d) => a + d * (c[`u${d}`] ?? 0), 0) + (c.coins ?? 0) + DENOMS_SOS.reduce((a, d) => a + (d * (c[`s${d}`] ?? 0)) / SOS_RATE, 0)
@@ -97,7 +98,7 @@ export default function ShiftsPage() {
   return (
     <div className="space-y-5">
       <PageHeader crumbs={['Cashier', t('g.ops'), t('nav.shifts')]} title={t('nav.shifts')} subtitle={L('Fur shift-ka adiga oo tiraya lacagta bilowga, kadibna xidh adiga oo tiraya khasnadda — farqi kasta waa la diiwaangeliyaa.', 'Open with a counted float, close with a counted drawer — every variance is recorded.')} icon={<Vault />}
-        actions={shift ? <><Button onClick={() => { setMove('payin'); setAmt(''); setNote('') }}><ArrowDownToLine />{L('Lacag geli', 'Pay-in')}</Button><Button onClick={() => { setMove('drop'); setAmt(''); setNote(L('U dir safe-ka', 'Safe drop')) }}><ArrowUpFromLine />Safe drop</Button><Button onClick={() => toast.success(L('X-Report waa la daabacay', 'X-Report printed'), { description: `${shift.id} · ${fmtUSD(d!.expected, 2)}` })}><FileText />X-Report</Button><Button variant="primary" onClick={() => { setCounts({}); setBlind(true); setCloseDlg(true) }}><Lock />{L('Xidh shift-ka', 'Close shift')}</Button></>
+        actions={shift ? <><Button onClick={() => { setMove('payin'); setAmt(''); setNote('') }}><ArrowDownToLine />{L('Lacag geli', 'Pay-in')}</Button><Button onClick={() => { setMove('drop'); setAmt(''); setNote(L('U dir safe-ka', 'Safe drop')) }}><ArrowUpFromLine />Safe drop</Button><Button onClick={() => { void exportLuxuryPDF({ title: `POS X-Report · ${shift.id}`, subtitle: `${shift.terminal} · Opened ${shift.openedAt}`, columns: ['Item', 'Amount (USD)'], rows: [['Opening Float', shift.opening], ['Cash Sales', d!.cash], ['Mobile Money Sales', d!.mobile], ['Credit Sales', d!.credit], ['Pay-ins', d!.payIns], ['Safe Drops', -d!.drops], ['Refunds', -shift.refunds]], totals: ['Expected Drawer Cash', d!.expected] }, `X-Report-${shift.id}`); toast.success(L('X-Report PDF waa la soo dejiyay', 'X-Report PDF downloaded'), { description: `${shift.id} · ${fmtUSD(d!.expected, 2)}` }) }}><FileText />X-Report</Button><Button variant="primary" onClick={() => { setCounts({}); setBlind(true); setCloseDlg(true) }}><Lock />{L('Xidh shift-ka', 'Close shift')}</Button></>
           : <Button variant="primary" size="lg" onClick={() => { setCounts({ u20: 5, u10: 3, u5: 4 }); setOpenDlg(true) }}><LockOpen />{L('Fur shift cusub', 'Open new shift')}</Button>} />
 
       {shift && d ? (
@@ -189,7 +190,7 @@ export default function ShiftsPage() {
       </Dialog>
 
       {/* Z report */}
-      <Dialog open={!!z} onOpenChange={(v) => !v && setZ(null)} icon={<FileText className="size-5" />} title={`Z-Report · ${z?.id ?? ''}`} description={z ? `${z.date} · ${z.openedAt}–${z.closedAt} · ${z.terminal}` : ''} footer={<Button variant="primary" onClick={() => { toast.success('Z-Report → printer'); setZ(null) }}><Printer />{L('Daabac', 'Print')}</Button>}>
+      <Dialog open={!!z} onOpenChange={(v) => !v && setZ(null)} icon={<FileText className="size-5" />} title={`Z-Report · ${z?.id ?? ''}`} description={z ? `${z.date} · ${z.openedAt}–${z.closedAt} · ${z.terminal}` : ''} footer={<Button variant="primary" onClick={() => { if (z) { void exportLuxuryPDF({ title: `POS Z-Report · ${z.id}`, subtitle: `${z.date} · ${z.openedAt}–${z.closedAt} · ${z.terminal}`, columns: ['Metric', 'Amount (USD)'], rows: [['Opening Float', z.opening], ['Cash Sales', z.cashSales], ['Mobile Money Sales', z.mobileSales], ['Credit Sales', z.creditSales], ['Refunds', -z.refunds], ['Safe Drops', -z.drops], ['Expected Cash', z.expected], ['Counted Cash', z.counted ?? 0]], totals: ['Variance', z.variance ?? 0] }, `Z-Report-${z.id}`) } toast.success('Z-Report PDF downloaded'); setZ(null) }}><Printer />{L('Daabac / PDF', 'Print / PDF')}</Button>}>
         {z && (
           <div className="receipt-paper mx-auto max-w-[320px] p-5 pb-8 font-mono text-[11px]">
             <div className="text-center font-black">Z-REPORT · END OF SHIFT</div>

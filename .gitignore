@@ -25,6 +25,7 @@ supabase/.temp/
 
 # Logs & OS files
 *.log
+*.7z
 npm-debug.log*
 .DS_Store
 Thumbs.db
