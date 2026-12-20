@@ -81,6 +81,25 @@ const CashierNotifications = lazy(() => import('@cashier/pages/Notifications'));
 const CashierProfile = lazy(() => import('@cashier/pages/Profile'));
 const CashierNotFound = lazy(() => import('@cashier/pages/NotFound'));
 
+// Accountant lazy shell & pages (15 pages)
+const AccountantShell = lazy(() =>
+  import('@accountant/components/layout/AppShell').then((m) => ({ default: m.AppShell }))
+);
+const AccountantDashboard = lazy(() => import('@accountant/pages/Dashboard'));
+const AccountantAccounts = lazy(() => import('@accountant/pages/Accounts'));
+const AccountantJournals = lazy(() => import('@accountant/pages/Journals'));
+const AccountantExpenses = lazy(() => import('@accountant/pages/Expenses'));
+const AccountantPayments = lazy(() => import('@accountant/pages/Payments'));
+const AccountantBanking = lazy(() => import('@accountant/pages/Banking'));
+const AccountantPayroll = lazy(() => import('@accountant/pages/Payroll'));
+const AccountantReports = lazy(() => import('@accountant/pages/Reports'));
+const AccountantBudgets = lazy(() => import('@accountant/pages/Budgets'));
+const AccountantTaxZakat = lazy(() => import('@accountant/pages/TaxZakat'));
+const AccountantPeriodClose = lazy(() => import('@accountant/pages/PeriodClose'));
+const AccountantNotifications = lazy(() => import('@accountant/pages/Notifications'));
+const AccountantProfile = lazy(() => import('@accountant/pages/Profile'));
+const AccountantNotFound = lazy(() => import('@accountant/pages/NotFound'));
+
 function PageLoader({ children }: { children: ReactNode }) {
   return (
     <Suspense
@@ -189,6 +208,27 @@ export const appRouter = createBrowserRouter([
       { path: 'notifications', element: <PageLoader><CashierNotifications /></PageLoader> },
       { path: 'profile', element: <PageLoader><CashierProfile /></PageLoader> },
       { path: '*', element: <PageLoader><CashierNotFound /></PageLoader> },
+    ],
+  },
+  {
+    path: '/accountant',
+    element: <PageLoader><AccountantShell /></PageLoader>,
+    children: [
+      { index: true, element: <Navigate to="dashboard" replace /> },
+      { path: 'dashboard', element: <PageLoader><AccountantDashboard /></PageLoader> },
+      { path: 'accounts', element: <PageLoader><AccountantAccounts /></PageLoader> },
+      { path: 'journals', element: <PageLoader><AccountantJournals /></PageLoader> },
+      { path: 'expenses', element: <PageLoader><AccountantExpenses /></PageLoader> },
+      { path: 'payments', element: <PageLoader><AccountantPayments /></PageLoader> },
+      { path: 'banking', element: <PageLoader><AccountantBanking /></PageLoader> },
+      { path: 'payroll', element: <PageLoader><AccountantPayroll /></PageLoader> },
+      { path: 'reports', element: <PageLoader><AccountantReports /></PageLoader> },
+      { path: 'budgets', element: <PageLoader><AccountantBudgets /></PageLoader> },
+      { path: 'tax-zakat', element: <PageLoader><AccountantTaxZakat /></PageLoader> },
+      { path: 'period-close', element: <PageLoader><AccountantPeriodClose /></PageLoader> },
+      { path: 'notifications', element: <PageLoader><AccountantNotifications /></PageLoader> },
+      { path: 'profile', element: <PageLoader><AccountantProfile /></PageLoader> },
+      { path: '*', element: <PageLoader><AccountantNotFound /></PageLoader> },
     ],
   },
 ]);

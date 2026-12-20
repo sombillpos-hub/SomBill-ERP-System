@@ -12,6 +12,7 @@ export default defineConfig({
       '@super-admin': path.resolve(__dirname, './src/features/super-admin'),
       '@manager': path.resolve(__dirname, './src/features/manager'),
       '@cashier': path.resolve(__dirname, './src/features/cashier'),
+      '@accountant': path.resolve(__dirname, './src/features/accountant'),
     },
   },
   test: {
