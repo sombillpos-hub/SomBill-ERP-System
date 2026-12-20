@@ -3,8 +3,12 @@ import { drizzle } from 'drizzle-orm/postgres-js'
 import { env } from '../env.js'
 import * as schema from './schema.js'
 
+const isSupabase = /supabase\.(co|com)/.test(env.DATABASE_URL)
+
 export const sql = postgres(env.DATABASE_URL, {
   max: 10,
+  ssl: isSupabase ? 'require' : undefined,
+  prepare: isSupabase ? false : undefined,
   onnotice: () => {},
   // raw `db.execute(sql\`…\`)` rows come back camelCased with numbers, same shape as query-builder rows
   transform: { column: { from: postgres.toCamel } },
