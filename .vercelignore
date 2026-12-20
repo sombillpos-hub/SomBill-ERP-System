@@ -1,16 +1,17 @@
-# Exclude non-runtime files from Vercel deployment uploads
-docs/
-design-references/
-tests/
-supabase/
-playwright-report/
-test-results/
-coverage/
-.github/
-Dockerfile
-docker-compose.yml
-nginx.conf
-.dockerignore
+# Exclude non-runtime root directories from Vercel deployment uploads
+# Leading '/' ensures nested folders like src/lib/supabase/ are NEVER ignored!
+/docs/
+/design-references/
+/tests/
+/supabase/
+/playwright-report/
+/test-results/
+/coverage/
+/.github/
+/Dockerfile
+/docker-compose.yml
+/nginx.conf
+/.dockerignore
 .env.local
 .env.*.local
 *.log
