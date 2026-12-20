@@ -104,10 +104,33 @@ export default function LoginPage() {
             <h1 className="font-display text-4xl font-black">{L('Soo gal SomBill ERP', 'Sign in to SomBill')}</h1>
             <p className="mt-1 text-sm text-muted">
               {L(
-                'Geli email-kaaga iyo furaha sirta ee ka diiwaangashan database-ka. Nidaamku si toos ah ayuu kuugu hagayaa dashboard-kaaga.',
-                'Enter your registered email and password. You will be routed automatically to your authorized workspace.',
+                'Dooro doorkaaga oo geli email-kaaga & furaha sirta ee ka diiwaangashan database-ka.',
+                'Select your role and sign in with your registered email and password.',
               )}
             </p>
+
+            <div className="mt-6 grid grid-cols-3 gap-2">
+              {ROLES.map((x) => (
+                <button
+                  key={x.key}
+                  type="button"
+                  onClick={() => setPreviewRole(x.key)}
+                  className={cn(
+                    'relative z-0 flex cursor-pointer flex-col items-center gap-1.5 rounded-2xl border px-2 py-3 text-[11px] font-bold transition',
+                    previewRole === x.key ? 'border-transparent text-white' : 'border-line bg-surface-3 text-muted hover:text-fg',
+                  )}
+                >
+                  {previewRole === x.key && (
+                    <motion.span
+                      layoutId="login-role"
+                      className="absolute inset-0 -z-10 rounded-2xl bg-brand-gradient shadow-[inset_0_1px_0_rgba(255,255,255,.3),0_3px_0_#7f0005]"
+                    />
+                  )}
+                  <x.icon className="size-5" />
+                  <span className="truncate">{x.title[lang]}</span>
+                </button>
+              ))}
+            </div>
 
             <form onSubmit={submit} className="mt-6 space-y-4">
               {mfa ? (
@@ -181,21 +204,6 @@ export default function LoginPage() {
         </motion.div>
 
         <div className="hidden lg:block">
-          <div className="mb-4 flex flex-wrap justify-center gap-1.5">
-            {ROLES.map((x) => (
-              <button
-                key={x.key}
-                type="button"
-                onClick={() => setPreviewRole(x.key)}
-                className={cn(
-                  'cursor-pointer rounded-xl border px-3 py-1.5 text-xs font-bold transition',
-                  previewRole === x.key ? 'border-transparent bg-brand-gradient text-white' : 'border-line bg-surface-3 text-muted hover:text-fg',
-                )}
-              >
-                {x.title[lang]}
-              </button>
-            ))}
-          </div>
           <AnimatePresence mode="wait">
             <motion.div
               key={previewRole}
@@ -206,7 +214,7 @@ export default function LoginPage() {
               style={{ transformPerspective: 1400 }}
             >
               <Tilt3D max={6}>
-                <BrowserFrame src={r.shot} url="app.sombill.so" alt={r.title.en} height={540} />
+                <BrowserFrame src={r.shot} url="app.sombill.so" alt={r.title.en} height={560} />
               </Tilt3D>
               <div className="mt-5 text-center">
                 <div className="font-display text-2xl font-bold">{r.title[lang]}</div>
