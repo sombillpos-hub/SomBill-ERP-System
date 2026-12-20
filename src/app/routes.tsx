@@ -64,6 +64,23 @@ const ManagerNotifications = lazy(() => import('@manager/pages/Notifications'));
 const ManagerProfile = lazy(() => import('@manager/pages/Profile'));
 const ManagerNotFound = lazy(() => import('@manager/pages/NotFound'));
 
+// Cashier lazy shell & pages (13 pages)
+const CashierShell = lazy(() =>
+  import('@cashier/components/layout/AppShell').then((m) => ({ default: m.AppShell }))
+);
+const CashierDashboard = lazy(() => import('@cashier/pages/Dashboard'));
+const CashierPos = lazy(() => import('@cashier/pages/Pos'));
+const CashierProducts = lazy(() => import('@cashier/pages/Products'));
+const CashierSalesHistory = lazy(() => import('@cashier/pages/SalesHistory'));
+const CashierReceipts = lazy(() => import('@cashier/pages/Receipts'));
+const CashierCustomers = lazy(() => import('@cashier/pages/Customers'));
+const CashierReturns = lazy(() => import('@cashier/pages/Returns'));
+const CashierShifts = lazy(() => import('@cashier/pages/Shifts'));
+const CashierCustomerDisplay = lazy(() => import('@cashier/pages/CustomerDisplay'));
+const CashierNotifications = lazy(() => import('@cashier/pages/Notifications'));
+const CashierProfile = lazy(() => import('@cashier/pages/Profile'));
+const CashierNotFound = lazy(() => import('@cashier/pages/NotFound'));
+
 function PageLoader({ children }: { children: ReactNode }) {
   return (
     <Suspense
@@ -149,6 +166,29 @@ export const appRouter = createBrowserRouter([
       { path: 'notifications', element: <PageLoader><ManagerNotifications /></PageLoader> },
       { path: 'profile', element: <PageLoader><ManagerProfile /></PageLoader> },
       { path: '*', element: <PageLoader><ManagerNotFound /></PageLoader> },
+    ],
+  },
+  {
+    path: '/cashier/customer-display/full',
+    element: <PageLoader><CashierCustomerDisplay full /></PageLoader>,
+  },
+  {
+    path: '/cashier',
+    element: <PageLoader><CashierShell /></PageLoader>,
+    children: [
+      { index: true, element: <Navigate to="pos" replace /> },
+      { path: 'dashboard', element: <PageLoader><CashierDashboard /></PageLoader> },
+      { path: 'pos', element: <PageLoader><CashierPos /></PageLoader> },
+      { path: 'products', element: <PageLoader><CashierProducts /></PageLoader> },
+      { path: 'sales-history', element: <PageLoader><CashierSalesHistory /></PageLoader> },
+      { path: 'receipts', element: <PageLoader><CashierReceipts /></PageLoader> },
+      { path: 'customers', element: <PageLoader><CashierCustomers /></PageLoader> },
+      { path: 'returns', element: <PageLoader><CashierReturns /></PageLoader> },
+      { path: 'shifts', element: <PageLoader><CashierShifts /></PageLoader> },
+      { path: 'customer-display', element: <PageLoader><CashierCustomerDisplay /></PageLoader> },
+      { path: 'notifications', element: <PageLoader><CashierNotifications /></PageLoader> },
+      { path: 'profile', element: <PageLoader><CashierProfile /></PageLoader> },
+      { path: '*', element: <PageLoader><CashierNotFound /></PageLoader> },
     ],
   },
 ]);

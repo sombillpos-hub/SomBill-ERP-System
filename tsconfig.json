@@ -25,7 +25,8 @@
       "@shared/*": ["./shared/*"],
       "@website/*": ["./src/features/website/*"],
       "@super-admin/*": ["./src/features/super-admin/*"],
-      "@manager/*": ["./src/features/manager/*"]
+      "@manager/*": ["./src/features/manager/*"],
+      "@cashier/*": ["./src/features/cashier/*"]
     }
   },
   "include": ["src", "shared", "api", "tests", "vite.config.ts", "vitest.config.ts", "playwright.config.ts"]
