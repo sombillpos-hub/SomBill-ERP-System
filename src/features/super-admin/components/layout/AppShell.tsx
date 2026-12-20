@@ -1,12 +1,11 @@
 import { useEffect } from 'react'
-import { Navigate, Outlet, useLocation } from 'react-router'
+import { Outlet, useLocation } from 'react-router'
 import { AnimatePresence, motion } from 'framer-motion'
 import { toast } from 'sonner'
 import { Sidebar } from './Sidebar'
 import { Topbar } from './Topbar'
 import { CommandPalette } from './CommandPalette'
 import { useNotifications } from '@super-admin/store/notifications'
-import { useAuth } from '@super-admin/store/auth'
 import { useUI } from '@super-admin/store/ui'
 import { liveFeedTemplates, tenants } from '@super-admin/data/mock'
 
@@ -38,7 +37,6 @@ function useRealtimeSimulation() {
 
 export function AppShell() {
   const loc = useLocation()
-  const user = useAuth((s) => s.user)
   const theme = useUI((s) => s.theme)
   const lang = useUI((s) => s.lang)
   useEffect(() => {
@@ -46,7 +44,7 @@ export function AppShell() {
     document.documentElement.lang = lang
   }, [theme, lang])
   useRealtimeSimulation()
-  if (!user) return <Navigate to="/login" replace />
+  // DEV MODE: auth redirect bypassed during development; re-enable with Supabase Auth.
   return (
     <div className="relative min-h-screen">
       <World />
