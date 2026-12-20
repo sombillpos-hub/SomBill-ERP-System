@@ -22,7 +22,8 @@
     "baseUrl": ".",
     "paths": {
       "@/*": ["./src/*"],
-      "@shared/*": ["./shared/*"]
+      "@shared/*": ["./shared/*"],
+      "@website/*": ["./src/features/website/*"]
     }
   },
   "include": ["src", "shared", "api", "tests", "vite.config.ts", "vitest.config.ts", "playwright.config.ts"]

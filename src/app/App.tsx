@@ -1,20 +1,49 @@
-// Root application component — minimal foundation shell ready for module development.
-import { AppProviders } from './providers';
+// Root SomBill ERP application component.
+import { useEffect } from 'react';
+import { RouterProvider } from 'react-router';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { Toaster } from 'sonner';
+import { useUI } from '@website/store/ui';
+import { ErrorBoundary } from '@/components/common/ErrorBoundary';
+import { queryClient } from '@/lib/query-client';
+import { appRouter } from './routes';
+
+function ThemeSync() {
+  const theme = useUI((s) => s.theme);
+  const lang = useUI((s) => s.lang);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', theme === 'dark');
+    document.documentElement.lang = lang;
+  }, [theme, lang]);
+
+  return null;
+}
 
 export function App() {
+  const theme = useUI((s) => s.theme);
+
   return (
-    <AppProviders>
-      <main className="flex min-h-screen items-center justify-center bg-slate-50 p-6 text-slate-900">
-        <div className="max-w-md rounded-xl border border-slate-200 bg-white p-8 text-center shadow-sm">
-          <h1 className="text-xl font-semibold tracking-tight">
-            SomBill ERP System
-          </h1>
-          <p className="mt-2 text-sm text-slate-600">
-            Multi-Tenant SaaS ERP foundation initialized and ready for feature development.
-          </p>
-        </div>
-      </main>
-    </AppProviders>
+    <ErrorBoundary fallbackTitle="SomBill ERP encountered an unexpected error">
+      <QueryClientProvider client={queryClient}>
+        <ThemeSync />
+        <RouterProvider router={appRouter} />
+        <Toaster
+          theme={theme}
+          position="bottom-left"
+          richColors
+          toastOptions={{
+            style: {
+              borderRadius: 16,
+              fontFamily: 'var(--font-sans)',
+              background: 'var(--surface-2)',
+              border: '1px solid var(--line-strong)',
+              color: 'var(--fg)',
+            },
+          }}
+        />
+      </QueryClientProvider>
+    </ErrorBoundary>
   );
 }
 

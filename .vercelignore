@@ -1,5 +1,6 @@
 # Exclude non-runtime files from Vercel deployment uploads
 docs/
+design-references/
 tests/
 supabase/
 playwright-report/
