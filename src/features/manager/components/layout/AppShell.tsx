@@ -1,0 +1,74 @@
+import { useEffect } from 'react'
+import { Outlet, useLocation } from 'react-router'
+import { AnimatePresence, motion } from 'framer-motion'
+import { toast } from 'sonner'
+import { Sidebar } from './Sidebar'
+import { Topbar } from './Topbar'
+import { CommandPalette } from './CommandPalette'
+import { useNotifications } from '@manager/store/notifications'
+import { useUI } from '@manager/store/ui'
+import { liveFeedTemplates, products, customers } from '@manager/data/mock'
+
+export function World() {
+  return (
+    <div className="world">
+      <div className="grid-floor" />
+      <div className="noise" />
+    </div>
+  )
+}
+
+/** Simulates Supabase Realtime: pushes a business event every ~40s */
+function useRealtimeSimulation() {
+  const push = useNotifications((s) => s.push)
+  useEffect(() => {
+    let i = 0
+    const id = window.setInterval(() => {
+      const tpl = liveFeedTemplates[i % liveFeedTemplates.length]!
+      const name = tpl.kind === 'stock' ? products[(i * 5) % products.length]!.name : customers[(i * 7) % customers.length]!.name
+      const body = tpl.text(name)
+      push({ kind: tpl.kind, title: tpl.title, body })
+      toast(body, { description: 'Supabase Realtime · just now' })
+      i++
+    }, 40000)
+    return () => window.clearInterval(id)
+  }, [push])
+}
+
+export function AppShell() {
+  const loc = useLocation()
+  const theme = useUI((s) => s.theme)
+  const lang = useUI((s) => s.lang)
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', theme === 'dark')
+    document.documentElement.lang = lang
+  }, [theme, lang])
+  useRealtimeSimulation()
+  // DEV MODE: auth redirect bypassed during development; re-enable with Supabase Auth.
+  return (
+    <div className="relative min-h-screen">
+      <World />
+      <div className="relative z-10 flex">
+        <Sidebar />
+        <div className="min-w-0 flex-1">
+          <Topbar />
+          <main className="px-3 pb-16 pt-6 sm:px-5 lg:pl-6 lg:pr-5">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={loc.pathname}
+                initial={{ opacity: 0, y: 18, rotateX: 4, filter: 'blur(6px)' }}
+                animate={{ opacity: 1, y: 0, rotateX: 0, filter: 'blur(0px)' }}
+                exit={{ opacity: 0, y: -10, filter: 'blur(4px)' }}
+                transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                style={{ transformPerspective: 1400, transformOrigin: 'top center' }}
+              >
+                <Outlet />
+              </motion.div>
+            </AnimatePresence>
+          </main>
+        </div>
+      </div>
+      <CommandPalette />
+    </div>
+  )
+}

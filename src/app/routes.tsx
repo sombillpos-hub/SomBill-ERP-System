@@ -33,6 +33,37 @@ const SuperAdminNotifications = lazy(() => import('@super-admin/pages/Notificati
 const SuperAdminProfile = lazy(() => import('@super-admin/pages/Profile'));
 const SuperAdminNotFound = lazy(() => import('@super-admin/pages/NotFound'));
 
+// Manager lazy shell & pages (27 pages)
+const ManagerShell = lazy(() =>
+  import('@manager/components/layout/AppShell').then((m) => ({ default: m.AppShell }))
+);
+const ManagerDashboard = lazy(() => import('@manager/pages/Dashboard'));
+const ManagerApprovals = lazy(() => import('@manager/pages/Approvals'));
+const ManagerProducts = lazy(() => import('@manager/pages/Products'));
+const ManagerCategories = lazy(() => import('@manager/pages/Categories'));
+const ManagerBrands = lazy(() => import('@manager/pages/Brands'));
+const ManagerInventory = lazy(() => import('@manager/pages/Inventory'));
+const ManagerTransfers = lazy(() => import('@manager/pages/Transfers'));
+const ManagerSuppliers = lazy(() => import('@manager/pages/Suppliers'));
+const ManagerPurchases = lazy(() => import('@manager/pages/Purchases'));
+const ManagerSales = lazy(() => import('@manager/pages/Sales'));
+const ManagerQuotations = lazy(() => import('@manager/pages/Quotations'));
+const ManagerCustomers = lazy(() => import('@manager/pages/Customers'));
+const ManagerPayments = lazy(() => import('@manager/pages/Payments'));
+const ManagerExpenses = lazy(() => import('@manager/pages/Expenses'));
+const ManagerAccounting = lazy(() => import('@manager/pages/Accounting'));
+const ManagerFinancial = lazy(() => import('@manager/pages/Financial'));
+const ManagerHrPayroll = lazy(() => import('@manager/pages/HrPayroll'));
+const ManagerWhatsApp = lazy(() => import('@manager/pages/WhatsApp'));
+const ManagerReports = lazy(() => import('@manager/pages/Reports'));
+const ManagerBranches = lazy(() => import('@manager/pages/Branches'));
+const ManagerEmployees = lazy(() => import('@manager/pages/Employees'));
+const ManagerActivity = lazy(() => import('@manager/pages/Activity'));
+const ManagerSettings = lazy(() => import('@manager/pages/Settings'));
+const ManagerNotifications = lazy(() => import('@manager/pages/Notifications'));
+const ManagerProfile = lazy(() => import('@manager/pages/Profile'));
+const ManagerNotFound = lazy(() => import('@manager/pages/NotFound'));
+
 function PageLoader({ children }: { children: ReactNode }) {
   return (
     <Suspense
@@ -85,6 +116,39 @@ export const appRouter = createBrowserRouter([
       { path: 'notifications', element: <PageLoader><SuperAdminNotifications /></PageLoader> },
       { path: 'profile', element: <PageLoader><SuperAdminProfile /></PageLoader> },
       { path: '*', element: <PageLoader><SuperAdminNotFound /></PageLoader> },
+    ],
+  },
+  {
+    path: '/manager',
+    element: <PageLoader><ManagerShell /></PageLoader>,
+    children: [
+      { index: true, element: <Navigate to="dashboard" replace /> },
+      { path: 'dashboard', element: <PageLoader><ManagerDashboard /></PageLoader> },
+      { path: 'approvals', element: <PageLoader><ManagerApprovals /></PageLoader> },
+      { path: 'products', element: <PageLoader><ManagerProducts /></PageLoader> },
+      { path: 'categories', element: <PageLoader><ManagerCategories /></PageLoader> },
+      { path: 'brands', element: <PageLoader><ManagerBrands /></PageLoader> },
+      { path: 'inventory', element: <PageLoader><ManagerInventory /></PageLoader> },
+      { path: 'stock-transfers', element: <PageLoader><ManagerTransfers /></PageLoader> },
+      { path: 'suppliers', element: <PageLoader><ManagerSuppliers /></PageLoader> },
+      { path: 'purchases', element: <PageLoader><ManagerPurchases /></PageLoader> },
+      { path: 'sales', element: <PageLoader><ManagerSales /></PageLoader> },
+      { path: 'quotations', element: <PageLoader><ManagerQuotations /></PageLoader> },
+      { path: 'customers', element: <PageLoader><ManagerCustomers /></PageLoader> },
+      { path: 'payments', element: <PageLoader><ManagerPayments /></PageLoader> },
+      { path: 'expenses', element: <PageLoader><ManagerExpenses /></PageLoader> },
+      { path: 'accounting', element: <PageLoader><ManagerAccounting /></PageLoader> },
+      { path: 'financial', element: <PageLoader><ManagerFinancial /></PageLoader> },
+      { path: 'hr-payroll', element: <PageLoader><ManagerHrPayroll /></PageLoader> },
+      { path: 'whatsapp', element: <PageLoader><ManagerWhatsApp /></PageLoader> },
+      { path: 'reports', element: <PageLoader><ManagerReports /></PageLoader> },
+      { path: 'branches', element: <PageLoader><ManagerBranches /></PageLoader> },
+      { path: 'employees', element: <PageLoader><ManagerEmployees /></PageLoader> },
+      { path: 'activity', element: <PageLoader><ManagerActivity /></PageLoader> },
+      { path: 'settings', element: <PageLoader><ManagerSettings /></PageLoader> },
+      { path: 'notifications', element: <PageLoader><ManagerNotifications /></PageLoader> },
+      { path: 'profile', element: <PageLoader><ManagerProfile /></PageLoader> },
+      { path: '*', element: <PageLoader><ManagerNotFound /></PageLoader> },
     ],
   },
 ]);

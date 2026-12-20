@@ -10,6 +10,7 @@ export default defineConfig({
       '@shared': path.resolve(__dirname, './shared'),
       '@website': path.resolve(__dirname, './src/features/website'),
       '@super-admin': path.resolve(__dirname, './src/features/super-admin'),
+      '@manager': path.resolve(__dirname, './src/features/manager'),
     },
   },
   test: {
