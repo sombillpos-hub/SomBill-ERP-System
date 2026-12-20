@@ -1,0 +1,67 @@
+import { toast } from 'sonner'
+import { Fingerprint, KeyRound, Laptop, LogOut, Smartphone, UserRound, ShieldCheck, Camera } from 'lucide-react'
+import { Card, CardHeader, PageHeader, Tilt3D } from '@super-admin/components/three'
+import { Avatar, Badge, Button, Field, Input, Select, Switch } from '@super-admin/components/ui/primitives'
+import { useAuth } from '@super-admin/store/auth'
+import { useUI } from '@super-admin/store/ui'
+import { useT } from '@super-admin/i18n'
+
+export default function ProfilePage() {
+  const t = useT()
+  const user = useAuth((s) => s.user)!
+  const { lang, setLang, theme, setTheme } = useUI()
+  return (
+    <div className="space-y-5">
+      <PageHeader crumbs={['Super Admin', t('nav.account'), t('pr.title')]} title={t('pr.title')} subtitle={t('pr.sub')} icon={<UserRound />} />
+      <div className="grid gap-5 xl:grid-cols-3">
+        <Tilt3D max={7}>
+          <div className="slab beam relative h-full overflow-hidden !p-0 text-center">
+            <div className="h-28 bg-brand-gradient" />
+            <div className="-mt-14 flex justify-center"><div className="relative"><Avatar name={user.name} hue={user.avatarHue} size={108} className="!rounded-[30px] ring-4 ring-bg" /><button className="absolute -bottom-1 -right-1 grid size-9 place-items-center rounded-xl btn-3d cursor-pointer"><Camera className="size-4" /></button></div></div>
+            <div className="p-6">
+              <h2 className="font-display text-2xl font-bold">{user.name}</h2>
+              <div className="mono text-sm text-muted">{user.email}</div>
+              <div className="mt-3 flex justify-center gap-2"><Badge tone="brand">{t('top.superAdmin')}</Badge><Badge tone="success" dot>2FA on</Badge></div>
+              <div className="mt-6 grid grid-cols-3 gap-2">
+                {[['487', 'Tenants'], ['1.2k', 'Actions / mo'], ['3y', 'Member']].map(([v, l]) => <div key={l} className="rounded-2xl bg-surface-3 p-3"><div className="mono text-lg font-bold">{v}</div><div className="text-[10px] text-muted">{l}</div></div>)}
+              </div>
+            </div>
+          </div>
+        </Tilt3D>
+        <Card className="xl:col-span-2">
+          <CardHeader title="Personal details" icon={<UserRound />} />
+          <div className="grid gap-4 md:grid-cols-2">
+            <Field label="Full name"><Input defaultValue={user.name} /></Field>
+            <Field label="Email"><Input defaultValue={user.email} /></Field>
+            <Field label="Phone"><Input defaultValue="+252 61 555 0101" className="mono" /></Field>
+            <Field label="Title"><Input defaultValue="Platform Owner & CEO" /></Field>
+            <Field label={t('top.language')}><Select value={lang} onChange={(e) => setLang(e.target.value as 'so' | 'en')}><option value="so">Soomaali</option><option value="en">English</option></Select></Field>
+            <Field label={t('top.theme')}><Select value={theme} onChange={(e) => setTheme(e.target.value as 'dark' | 'light')}><option value="dark">Dark</option><option value="light">Light</option></Select></Field>
+          </div>
+          <div className="mt-5 flex justify-end"><Button variant="primary" onClick={() => toast.success(t('st.saved'))}>{t('c.save')}</Button></div>
+        </Card>
+        <Card>
+          <CardHeader title="Security" icon={<ShieldCheck />} />
+          {[[Fingerprint, 'Passkey (Touch ID)', true], [Smartphone, 'Authenticator app', true], [KeyRound, 'Recovery codes', false]].map(([I, l, on]) => {
+            const Icon = I as typeof Fingerprint
+            return <div key={String(l)} className="flex items-center gap-3 border-b border-line py-3 last:border-0"><Icon className="size-4 text-accent" /><span className="flex-1 text-sm">{String(l)}</span><Switch defaultChecked={Boolean(on)} /></div>
+          })}
+          <Button className="mt-4 w-full" onClick={() => toast.success('Password reset link sent')}><KeyRound />Change password</Button>
+        </Card>
+        <Card className="xl:col-span-2">
+          <CardHeader title="Active sessions" icon={<Laptop />} action={<Button size="sm" variant="danger" onClick={() => toast.success('Other sessions signed out')}><LogOut />Sign out others</Button>} />
+          {[[Laptop, 'Chrome · Windows 11', 'Mogadishu · 197.220.84.12', 'This device'], [Smartphone, 'Safari · iPhone 16', 'Mogadishu · 41.78.73.4', '2h ago'], [Laptop, 'Edge · Windows', 'Nairobi · 102.68.1.9', '3d ago']].map(([I, d, loc, when]) => {
+            const Icon = I as typeof Laptop
+            return (
+              <div key={String(d)} className="flex items-center gap-4 border-b border-line py-3 last:border-0">
+                <div className="cube c-info size-10"><Icon className="size-5" /></div>
+                <div className="flex-1"><div className="text-sm font-semibold">{String(d)}</div><div className="mono text-xs text-muted">{String(loc)}</div></div>
+                {when === 'This device' ? <Badge tone="success" dot>{String(when)}</Badge> : <span className="text-xs text-muted">{String(when)}</span>}
+              </div>
+            )
+          })}
+        </Card>
+      </div>
+    </div>
+  )
+}

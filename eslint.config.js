@@ -26,6 +26,13 @@ export default tseslint.config(
     },
   },
   {
+    // TanStack Table officially uses ColumnDef<T, any>[] for heterogeneous column arrays.
+    files: ['src/features/**/components/ui/data-table.tsx', 'src/features/**/pages/**/*.tsx'],
+    rules: {
+      '@typescript-eslint/no-explicit-any': 'off',
+    },
+  },
+  {
     // Security guard: prevent frontend code from ever importing backend server modules or secrets.
     files: ['src/**/*.{ts,tsx}'],
     rules: {
