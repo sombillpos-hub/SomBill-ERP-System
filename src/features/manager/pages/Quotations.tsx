@@ -10,6 +10,7 @@ import { useL, useT } from '@manager/i18n'
 import { BUSINESS, customers, products, quotations as seed, type Quote } from '@manager/data/mock'
 import { cn, fmtUSD } from '@manager/lib/utils'
 import logo from '@manager/assets/sombill-logo.jpeg'
+import { exportLuxuryPDF } from '@/lib/export-engine'
 
 function Proforma({ q }: { q: Quote }) {
   const sub = q.lines.reduce((a, l) => a + l.qty * l.price, 0)
@@ -80,7 +81,7 @@ export default function QuotationsPage() {
                   <div className="text-xs text-muted">{q.items} {L('xabbo', 'units')} · {q.lines.length} SKU</div>
                   <div className="mt-4 flex gap-2" onClick={(e) => e.stopPropagation()}>
                     <Button size="sm" className="flex-1" onClick={() => { setData((d) => d.map((x) => x.id === q.id && x.status === 'draft' ? { ...x, status: 'sent' } : x)); toast.success(L('WhatsApp ayaa loo diray ✓', 'Sent via WhatsApp ✓')) }}><MessageCircle /></Button>
-                    <Button size="sm" className="flex-1" onClick={() => toast.success(`${q.id}.pdf`)}><FileDown /></Button>
+                    <Button size="sm" className="flex-1" onClick={() => { void exportLuxuryPDF({ title: `Quotation ${q.id}`, subtitle: `${q.customer} · Valid until ${q.validUntil}`, columns: ['Item', 'Qty', 'Unit Price', 'Total'], rows: q.lines.map((l) => [l.product, l.qty, l.price, l.qty * l.price]), totals: ['Total', q.lines.reduce((a, l) => a + l.qty, 0), '', q.total] }, q.id); toast.success(`${q.id}.pdf downloaded`) }}><FileDown /></Button>
                     {!['converted', 'expired'].includes(q.status) && <Button size="sm" variant="primary" className="flex-[2]" onClick={() => convert(q)}><Zap />{L('Iib ka dhig', 'Convert')}</Button>}
                   </div>
                 </div>
@@ -91,7 +92,7 @@ export default function QuotationsPage() {
       </div>
 
       <SideSheet open={!!open} onOpenChange={(v) => !v && setOpen(null)} width={640} title={open?.id ?? ''} subtitle={open?.customer}
-        footer={open && <><Button onClick={() => toast.success(`${open.id}.pdf`)}><FileDown />PDF</Button><Button onClick={() => toast.success(L('WhatsApp ayaa loo diray', 'Sent via WhatsApp'))}><MessageCircle />WhatsApp</Button>{!['converted', 'expired'].includes(open.status) && <Button variant="primary" onClick={() => convert(open)}><Zap />{L('Hal-guji iib', '1-click convert')}</Button>}</>}>
+        footer={open && <><Button onClick={() => { void exportLuxuryPDF({ title: `Quotation ${open.id}`, subtitle: `${open.customer} · Valid until ${open.validUntil}`, columns: ['Item', 'Qty', 'Unit Price', 'Total'], rows: open.lines.map((l) => [l.product, l.qty, l.price, l.qty * l.price]), totals: ['Total', open.lines.reduce((a, l) => a + l.qty, 0), '', open.total] }, open.id); toast.success(`${open.id}.pdf downloaded`) }}><FileDown />PDF</Button><Button onClick={() => toast.success(L('WhatsApp ayaa loo diray', 'Sent via WhatsApp'))}><MessageCircle />WhatsApp</Button>{!['converted', 'expired'].includes(open.status) && <Button variant="primary" onClick={() => convert(open)}><Zap />{L('Hal-guji iib', '1-click convert')}</Button>}</>}>
         {open && <div style={{ perspective: 1000 }}><motion.div initial={{ rotateX: 25, y: 30, opacity: 0 }} animate={{ rotateX: 0, y: 0, opacity: 1 }}><Proforma q={open} /></motion.div>
           <div className="mt-4 flex items-center gap-2 text-xs text-muted"><Eye className="size-4 text-accent" />{open.status === 'viewed' ? L('Macmiilku wuu eegay 2 jeer · 3h kahor', 'Customer viewed twice · 3h ago') : L('Weli lama furin', 'Not opened yet')}</div></div>}
       </SideSheet>

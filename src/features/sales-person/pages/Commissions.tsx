@@ -1,15 +1,16 @@
 import { useState } from 'react'
 import { motion } from 'framer-motion'
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis, Cell } from 'recharts'
-import { Trophy, Coins, Target, Rocket, Wallet, Medal, BadgePercent, Sparkles, CalendarCheck, Download } from 'lucide-react'
+import { Trophy, Coins, Target, Rocket, Wallet, Medal, BadgePercent, Sparkles, CalendarCheck } from 'lucide-react'
 import { PageHeader, Card, CardHeader, ChartTooltip, AnimatedNumber, RingGauge } from '@sales/components/three'
 import { Podium, Tank } from '@sales/components/three/extra'
 import { Coin3D, RaceBars } from '@sales/components/three/sales'
-import { Badge, Button, StatusBadge } from '@sales/components/ui/primitives'
+import { Badge, StatusBadge } from '@sales/components/ui/primitives'
 import { useSales, orderTotals } from '@sales/store/sales'
 import { ME, TODAY, COMMISSION_PLAN, myMonthly, payouts, team } from '@sales/data/sales'
 import { useL, useT } from '@sales/i18n'
-import { downloadCSV, fmtUSD } from '@sales/lib/utils'
+import { fmtUSD } from '@sales/lib/utils'
+import { UniversalExportMenu } from '@/components/shared/ExportMenu'
 
 export default function CommissionsPage() {
   const L = useL()
@@ -29,7 +30,7 @@ export default function CommissionsPage() {
     <div className="space-y-6">
       <PageHeader crumbs={['Sales', t('g.performance'), t('nav.commissions')]} title={t('nav.commissions')} icon={<Trophy />}
         subtitle={L('Hadafkaaga, komishanka la helay, bonus-ka iyo kaalintaada kooxda dhexdeeda.', 'Your targets, earned commission, accelerators and where you rank in the team.')}
-        actions={<Button onClick={() => downloadCSV('commission-statement.csv', payouts)}><Download />{L('Bayaan', 'Statement')}</Button>} />
+        actions={<UniversalExportMenu filename="commission-statement" label={L('Bayaan', 'Statement')} size="md" title="Sales Commission Statement" getRows={() => payouts as unknown as Record<string, unknown>[]} />} />
 
       <motion.section initial={{ opacity: 0, rotateX: -10 }} animate={{ opacity: 1, rotateX: 0 }} style={{ transformPerspective: 1400 }} className="slab beam relative overflow-hidden !rounded-[30px] p-6 md:p-8">
         <div className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(50% 100% at 85% 20%, rgba(252,131,33,.35), transparent 60%), radial-gradient(40% 80% at 0% 100%, rgba(34,211,154,.15), transparent 60%)' }} />

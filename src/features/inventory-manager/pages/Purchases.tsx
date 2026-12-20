@@ -16,6 +16,7 @@ import { ShipContainer, Conveyor } from '@inventory/components/three/inv'
 import { ScanDialog } from '@inventory/components/inv/ScanDialog'
 import { TODAY } from '@inventory/data/inv'
 import { cn, fmtUSD } from '@inventory/lib/utils'
+import { exportLuxuryPDF } from '@/lib/export-engine'
 
 const landed = (p: PO) => p.subtotal + p.shipping + p.transport + p.customs
 
@@ -145,7 +146,7 @@ export default function PurchasesPage() {
       <DataTable data={list} columns={cols} onRowClick={setOpen} exportName="purchase-orders" />
 
       <SideSheet open={!!open} onOpenChange={(v) => !v && setOpen(null)} width={680} title={open?.id ?? ''} subtitle={open ? `${open.supplier} · ${branchName(open.branch)}` : ''}
-        footer={open && <><Button onClick={() => toast.success('PO PDF downloaded')}><FileDown />PDF</Button>{!['received', 'cancelled', 'draft'].includes(open.status) && <Button variant="primary" onClick={receive}><PackageCheck />{L('Hel alaabta', 'Receive goods')}</Button>}</>}>
+        footer={open && <><Button onClick={() => { void exportLuxuryPDF({ title: `Purchase Order ${open.id}`, subtitle: `${open.supplier} · ${branchName(open.branch)} · ${open.date}`, columns: ['Product', 'Qty', 'Received', 'Unit Cost', 'Line Total'], rows: open.lines.map((l) => [l.product, l.qty, l.received, l.cost, l.qty * l.cost]), totals: ['Landed Total', open.lines.reduce((a, l) => a + l.qty, 0), open.lines.reduce((a, l) => a + l.received, 0), '', landed(open)] }, open.id); toast.success(`${open.id}.pdf downloaded`) }}><FileDown />PDF</Button>{!['received', 'cancelled', 'draft'].includes(open.status) && <Button variant="primary" onClick={receive}><PackageCheck />{L('Hel alaabta', 'Receive goods')}</Button>}</>}>
         {open && (
           <div className="space-y-5">
             <div className="flex flex-wrap items-center gap-2"><StatusBadge status={open.status} /><Badge>{L('Filasho', 'Expected')} {open.expected}</Badge>{!['received', 'cancelled', 'draft'].includes(open.status) && <Button size="sm" className="ml-auto" onClick={() => setScan(true)}><ScanLine />{L('Scan kartoon', 'Scan carton')}</Button>}</div>

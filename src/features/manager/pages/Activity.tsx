@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import { motion } from 'framer-motion'
-import { History, ShieldAlert, Info, AlertTriangle, Monitor, Download } from 'lucide-react'
+import { History, ShieldAlert, Info, AlertTriangle, Monitor } from 'lucide-react'
 import { KpiCard, PageHeader } from '@manager/components/three'
-import { Avatar, Badge, Button, Input, PillTabs } from '@manager/components/ui/primitives'
+import { Avatar, Badge, Input, PillTabs } from '@manager/components/ui/primitives'
 import { useL, useT } from '@manager/i18n'
 import { activity, employees, type Activity } from '@manager/data/mock'
-import { cn, downloadCSV } from '@manager/lib/utils'
+import { cn } from '@manager/lib/utils'
+import { UniversalExportMenu } from '@/components/shared/ExportMenu'
 
 const SEV = { info: { icon: Info, cls: 'c-info', tone: 'info' as const }, warning: { icon: AlertTriangle, cls: 'c-warning', tone: 'warning' as const }, critical: { icon: ShieldAlert, cls: 'c-danger', tone: 'danger' as const } }
 
@@ -21,7 +22,7 @@ export default function ActivityPage() {
     <div className="space-y-6">
       <PageHeader crumbs={['Manager', t('g.admin'), t('nav.activity')]} title={t('nav.activity')} icon={<History />}
         subtitle={L('Cid samaysay maxay, goorma iyo xagee — dhammaan laamaha.', 'Who did what, when and where — across every branch.')}
-        actions={<Button onClick={() => downloadCSV('activity-log.csv', list as unknown as Record<string, unknown>[])}><Download />CSV</Button>} />
+        actions={<UniversalExportMenu filename="activity-log" size="md" title="Manager Activity Log" getRows={() => list as unknown as Record<string, unknown>[]} />} />
       <div className="grid gap-4 sm:grid-cols-3">
         <KpiCard index={0} label={L('Dhacdooyin maanta', 'Events today')} value={activity.filter((a) => a.date === activity[0]!.date).length} icon={<History />} />
         <KpiCard index={1} label={L('Digniino', 'Warnings')} value={activity.filter((a) => a.severity === 'warning').length} tone="c-warning" icon={<AlertTriangle />} />

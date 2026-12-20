@@ -9,7 +9,7 @@ import { useAcct } from '@accountant/store/acct'
 import { useUI } from '@accountant/store/ui'
 import { useL } from '@accountant/i18n'
 import { cn, fmtUSD } from '@accountant/lib/utils'
-import { exportCSV, exportExcel, exportPDF, type ReportTable } from '@accountant/lib/export'
+import { exportCSV, exportExcel, exportJSON, exportPDF, printReport, type ReportTable } from '@accountant/lib/export'
 import { SOURCE_META, TYPE_META, TODAY, ME, isBalanced, type Journal, type JLine, type Acc } from '@accountant/data/acct'
 import { branches } from '@accountant/data/mock'
 
@@ -19,23 +19,27 @@ export function Money({ v, className, sign, digits = 2 }: { v: number; className
 
 export function ExportMenu({ table, filename, size = 'md' }: { table: () => ReportTable; filename: string; size?: 'sm' | 'md' }) {
   const L = useL()
-  const run = async (kind: 'pdf' | 'xlsx' | 'csv') => {
+  const run = async (kind: 'pdf' | 'xlsx' | 'csv' | 'json' | 'print') => {
     const t = table()
     const id = toast.loading(L('Waa la diyaarinayaa…', 'Preparing…'))
     try {
       if (kind === 'pdf') await exportPDF(t, filename)
       else if (kind === 'xlsx') await exportExcel(t, filename)
-      else exportCSV(t, filename)
-      toast.success(`${filename}.${kind}`, { id, description: L('Waa la soo dejiyay', 'Downloaded') })
+      else if (kind === 'csv') exportCSV(t, filename)
+      else if (kind === 'json') exportJSON(t, filename)
+      else printReport(t)
+      toast.success(kind === 'print' ? L('Daabacaad diyaar ah', 'Print preview opened') : `${filename}.${kind}`, { id, description: L('Waa la soo dejiyay', 'Downloaded') })
     } catch (e) { toast.error(String(e), { id }) }
   }
   return (
     <Dropdown>
       <DropdownTrigger asChild><Button size={size} variant="secondary"><Download />{L('Dhoofi', 'Export')}</Button></DropdownTrigger>
       <DropdownContent>
-        <DropdownItem onSelect={() => run('pdf')}><FileText className="text-danger" />PDF <span className="ml-auto text-[10px] text-muted">jsPDF</span></DropdownItem>
-        <DropdownItem onSelect={() => run('xlsx')}><FileSpreadsheet className="text-success" />Excel (.xlsx) <span className="ml-auto text-[10px] text-muted">exceljs</span></DropdownItem>
-        <DropdownItem onSelect={() => run('csv')}><FileDown className="text-info" />CSV <span className="ml-auto text-[10px] text-muted">papaparse</span></DropdownItem>
+        <DropdownItem onSelect={() => run('pdf')}><FileText className="text-danger" />Executive PDF <span className="ml-auto text-[10px] text-muted">.pdf</span></DropdownItem>
+        <DropdownItem onSelect={() => run('xlsx')}><FileSpreadsheet className="text-success" />Excel Workbook <span className="ml-auto text-[10px] text-muted">.xlsx</span></DropdownItem>
+        <DropdownItem onSelect={() => run('csv')}><FileDown className="text-info" />CSV Spreadsheet <span className="ml-auto text-[10px] text-muted">.csv</span></DropdownItem>
+        <DropdownItem onSelect={() => run('json')}><FileDown className="text-violet" />JSON Data <span className="ml-auto text-[10px] text-muted">.json</span></DropdownItem>
+        <DropdownItem onSelect={() => run('print')}><FileText className="text-muted" />{L('Daabac', 'Print Report')} <span className="ml-auto text-[10px] text-muted">Ctrl+P</span></DropdownItem>
       </DropdownContent>
     </Dropdown>
   )

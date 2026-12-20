@@ -1,13 +1,14 @@
 import { useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { toast } from 'sonner'
-import { BookOpen, ChevronRight, Plus, Scale, Trash2, Bot, User, FileSpreadsheet, Library, ListTree } from 'lucide-react'
+import { BookOpen, ChevronRight, Plus, Scale, Trash2, Bot, User, Library, ListTree } from 'lucide-react'
 import { Card, PageHeader, Tilt3D } from '@manager/components/three'
 import { Badge, Button, Field, Input, PillTabs, Select } from '@manager/components/ui/primitives'
 import { SideSheet } from '@manager/components/ui/overlays'
 import { useL, useT } from '@manager/i18n'
 import { accounts, journals as seed, type AccType, type Journal } from '@manager/data/mock'
 import { cn, fmtUSD } from '@manager/lib/utils'
+import { UniversalExportMenu } from '@/components/shared/ExportMenu'
 
 const TYPE: Record<AccType, { so: string; en: string; cls: string; color: string }> = {
   asset: { so: 'Hantida', en: 'Assets', cls: 'c-success', color: '#22D39A' },
@@ -44,7 +45,7 @@ export default function AccountingPage() {
     <div className="space-y-6">
       <PageHeader crumbs={['Manager', t('g.finance'), t('nav.accounting')]} title={t('nav.accounting')} icon={<BookOpen />}
         subtitle={L('Jaantuska xisaabaadka (Chart of Accounts), Journal Entries (double-entry) iyo General Ledger.', 'Chart of accounts, double-entry journal entries and the general ledger.')}
-        actions={<><Button onClick={() => toast.success('trial-balance.xlsx')}><FileSpreadsheet />Trial balance</Button><Button variant="primary" onClick={() => setCreating(true)}><Plus />{L('Journal cusub', 'New journal entry')}</Button></>} />
+        actions={<><UniversalExportMenu filename="trial-balance" label="Trial balance" size="md" getTable={() => ({ title: 'Trial Balance', subtitle: 'SomBill ERP · General Ledger', columns: ['Code', 'Account', 'Type', 'Balance (USD)'], rows: accounts.map((a) => [a.code, a.name, a.type, a.balance]), totals: ['', 'Total Balance', '', accounts.reduce((s, a) => s + a.balance, 0)] })} /><Button variant="primary" onClick={() => setCreating(true)}><Plus />{L('Journal cusub', 'New journal entry')}</Button></>} />
 
       <div className="grid gap-4 sm:grid-cols-3 2xl:grid-cols-5" style={{ perspective: 1200 }}>
         {roots.map((a, i) => { const m = TYPE[a.type]; return (

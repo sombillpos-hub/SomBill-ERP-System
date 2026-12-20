@@ -3,10 +3,11 @@ import {
   flexRender, getCoreRowModel, getFilteredRowModel, getPaginationRowModel, getSortedRowModel, useReactTable,
   type ColumnDef, type SortingState, type RowSelectionState,
 } from '@tanstack/react-table'
-import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, ChevronsUpDown, Download, Search } from 'lucide-react'
+import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, ChevronsUpDown, Search } from 'lucide-react'
 import { motion } from 'framer-motion'
-import { cn, downloadCSV } from '@accountant/lib/utils'
+import { cn } from '@accountant/lib/utils'
 import { Button, Input } from './primitives'
+import { UniversalExportMenu } from '@/components/shared/ExportMenu'
 import { useT } from '@accountant/i18n'
 
 export function DataTable<T extends object>({
@@ -68,9 +69,7 @@ export function DataTable<T extends object>({
           </motion.div>
         )}
         {exportName && (
-          <Button size="sm" variant="secondary" onClick={() => downloadCSV(`${exportName}.csv`, table.getFilteredRowModel().rows.map((r) => r.original as Record<string, unknown>))}>
-            <Download /> CSV
-          </Button>
+          <UniversalExportMenu filename={exportName} getRows={() => table.getFilteredRowModel().rows.map((r) => r.original as Record<string, unknown>)} />
         )}
       </div>
       <div className="overflow-x-auto">

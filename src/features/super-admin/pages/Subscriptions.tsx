@@ -11,6 +11,8 @@ import { agingBuckets, invoices as seed, paymentMethods, planLabel, sparkline, t
 import { useT } from '@super-admin/i18n'
 import { fmtUSD } from '@super-admin/lib/utils'
 import logo from '@super-admin/assets/sombill-logo.jpeg'
+import { UniversalExportMenu } from '@/components/shared/ExportMenu'
+import { exportLuxuryPDF } from '@/lib/export-engine'
 
 export default function SubscriptionsPage() {
   const t = useT()
@@ -47,7 +49,7 @@ export default function SubscriptionsPage() {
   return (
     <div className="space-y-5">
       <PageHeader crumbs={['Super Admin', t('nav.tenants'), t('s.title')]} title={t('s.title')} subtitle={t('s.sub')} icon={<CreditCard />}
-        actions={<><Button><Download />{t('c.export')}</Button><Button variant="primary" onClick={() => setPayOpen(true)}><Plus />{t('s.recordPayment')}</Button></>} />
+        actions={<><UniversalExportMenu filename="sombill-subscriptions" label={t('c.export')} size="md" getRows={() => rows as unknown as Record<string, unknown>[]} title="SomBill Subscriptions & Invoices" /><Button variant="primary" onClick={() => setPayOpen(true)}><Plus />{t('s.recordPayment')}</Button></>} />
 
       <div className="grid grid-cols-2 gap-5 xl:grid-cols-4">
         <KpiCard index={0} label={t('s.collected')} value={collected} format={(n) => fmtUSD(n)} delta={9.2} icon={<Wallet />} tone="c-success" spark={sparkline(11)} sparkColor="#22D39A" />
@@ -144,7 +146,7 @@ export default function SubscriptionsPage() {
       )}
 
       <SideSheet open={!!preview} onOpenChange={(v) => !v && setPreview(null)} title={preview?.id} subtitle={preview?.tenant} width={560}
-        footer={<><Button onClick={() => window.print()}><Printer />Print</Button><Button><Download />PDF</Button>{preview?.status !== 'paid' && <Button variant="primary" onClick={() => { setData((d) => d.map((x) => (x.id === preview!.id ? { ...x, status: 'paid' } : x))); setPreview(null); toast.success('Marked as paid') }}><Wallet />Mark paid</Button>}</>}>
+        footer={<><Button onClick={() => window.print()}><Printer />Print</Button><Button onClick={() => { if (!preview) return; void exportLuxuryPDF({ title: `Subscription Invoice ${preview.id}`, subtitle: `${preview.tenant} · ${planLabel[preview.plan]} · Status: ${preview.status.toUpperCase()}`, columns: ['Invoice ID', 'Organization', 'Plan', 'Amount (USD)', 'Issued', 'Due Date', 'Status'], rows: [[preview.id, preview.tenant, planLabel[preview.plan], preview.amount, preview.issued, preview.due, preview.status]], totals: ['Total Due', '', '', preview.amount, '', '', ''] }, preview.id) }}><Download />PDF</Button>{preview?.status !== 'paid' && <Button variant="primary" onClick={() => { setData((d) => d.map((x) => (x.id === preview!.id ? { ...x, status: 'paid' } : x))); setPreview(null); toast.success('Marked as paid') }}><Wallet />Mark paid</Button>}</>}>
         {preview && (
           <div className="rounded-3xl bg-white p-6 text-[#1C0F0C] shadow-2xl">
             <div className="flex items-start justify-between">

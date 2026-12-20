@@ -1,13 +1,13 @@
 import { useState } from 'react'
 import { motion } from 'framer-motion'
 import { Bar, BarChart, CartesianGrid, Cell, ComposedChart, Line, ResponsiveContainer, Tooltip, XAxis, YAxis, Area } from 'recharts'
-import { LineChart, TrendingUp, Droplets, Scale, FileDown, PiggyBank, ArrowDownLeft, ArrowUpRight } from 'lucide-react'
+import { LineChart, TrendingUp, Droplets, Scale, PiggyBank, ArrowDownLeft, ArrowUpRight } from 'lucide-react'
 import { Card, CardHeader, ChartTooltip, KpiCard, PageHeader, RingGauge } from '@manager/components/three'
-import { Button, PillTabs } from '@manager/components/ui/primitives'
+import { PillTabs } from '@manager/components/ui/primitives'
 import { useL, useT } from '@manager/i18n'
 import { accounts, customers, monthly, suppliers } from '@manager/data/mock'
 import { cn, fmtCompact, fmtUSD } from '@manager/lib/utils'
-import { toast } from 'sonner'
+import { UniversalExportMenu } from '@/components/shared/ExportMenu'
 
 export default function FinancialPage() {
   const L = useL()
@@ -47,7 +47,7 @@ export default function FinancialPage() {
     <div className="space-y-6">
       <PageHeader crumbs={['Manager', t('g.finance'), t('nav.financial')]} title={t('nav.financial')} icon={<LineChart />}
         subtitle={L('Faa\'iido & Khasaare (P&L), socodka lacagta, iyo deymaha (Receivables vs Payables).', 'Profit & loss, cash flow and receivables vs payables.')}
-        actions={<><PillTabs id="per" value={period} onChange={setPeriod} items={[{ value: 'month', label: L('Bishan', 'Month') }, { value: 'q4', label: 'Q4' }, { value: 'ytd', label: 'YTD' }]} /><Button onClick={() => toast.success('P&L.pdf')}><FileDown />PDF</Button></>} />
+        actions={<><PillTabs id="per" value={period} onChange={setPeriod} items={[{ value: 'month', label: L('Bishan', 'Month') }, { value: 'q4', label: 'Q4' }, { value: 'ytd', label: 'YTD' }]} /><UniversalExportMenu filename={`financial-pl-${period}`} size="md" title={`Profit & Loss Statement (${period.toUpperCase()})`} getRows={() => slice as unknown as Record<string, unknown>[]} /></>} />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <KpiCard index={0} label={L('Dakhli', 'Revenue')} value={rev} format={(n) => fmtUSD(n)} icon={<TrendingUp />} delta={14.2} />

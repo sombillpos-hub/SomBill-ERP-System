@@ -6,8 +6,8 @@ import { Card, CardHeader, PageHeader, Tilt3D } from '@manager/components/three'
 import { Badge, Button, Field, Input, PillTabs, Select, Switch } from '@manager/components/ui/primitives'
 import { Dialog } from '@manager/components/ui/overlays'
 import { useL, useT } from '@manager/i18n'
-import { downloadCSV } from '@manager/lib/utils'
 import { expenses, monthly, products, purchases, sales, totalStock, shopBranches } from '@manager/data/mock'
+import { recordsToExportTable, runLuxuryExport } from '@/lib/export-engine'
 
 type Fmt = 'pdf' | 'xlsx' | 'csv'
 const REPORTS = [
@@ -31,13 +31,17 @@ export default function ReportsPage() {
   const [sched, setSched] = useState<(typeof REPORTS)[number] | null>(null)
   const list = REPORTS.filter((r) => g === 'all' || r.group === g)
 
-  const exp = (r: (typeof REPORTS)[number], f: Fmt) => {
+  const exp = async (r: (typeof REPORTS)[number], f: Fmt) => {
     setBusy(`${r.id}-${f}`)
-    setTimeout(() => {
+    try {
+      const table = recordsToExportTable(r.rows() as unknown as Record<string, unknown>[], r.en, `${r.group.toUpperCase()} Report · SomBill ERP`)
+      await runLuxuryExport(f, table, r.id)
+      toast.success(`${r.id}.${f}`, { description: L('Warbixinta waa la soo dejiyay', 'Executive report downloaded') })
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Export failed')
+    } finally {
       setBusy(null)
-      if (f === 'csv') downloadCSV(`${r.id}.csv`, r.rows() as unknown as Record<string, unknown>[])
-      toast.success(`${r.id}.${f}`, { description: L('Warbixinta waa diyaar', 'Report ready') })
-    }, 900)
+    }
   }
 
   return (

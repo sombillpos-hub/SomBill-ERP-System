@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
 import type { ColumnDef } from '@tanstack/react-table'
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { History, Banknote, Coins, Boxes, Receipt, TrendingUp, Package, Download } from 'lucide-react'
+import { History, Banknote, Coins, Boxes, Receipt, TrendingUp, Package } from 'lucide-react'
 import { PageHeader, KpiCard, Card, CardHeader, ChartTooltip, IsoBars } from '@sales/components/three'
 import { Donut3D } from '@sales/components/three/extra'
 import { DataTable } from '@sales/components/ui/data-table'
@@ -14,7 +14,8 @@ import { useSales } from '@sales/store/sales'
 import { dayStr, myMonthly, type WOrder } from '@sales/data/sales'
 import { payMeta, type PayMethod } from '@sales/data/mock'
 import { useL, useT } from '@sales/i18n'
-import { downloadCSV, fmtUSD } from '@sales/lib/utils'
+import { fmtUSD } from '@sales/lib/utils'
+import { UniversalExportMenu } from '@/components/shared/ExportMenu'
 
 export default function HistoryPage() {
   const L = useL()
@@ -62,7 +63,7 @@ export default function HistoryPage() {
     <div className="space-y-6">
       <PageHeader crumbs={['Sales', t('g.selling'), t('nav.history')]} title={t('nav.history')} icon={<History />}
         subtitle={L('Kaliya iibkaaga — dalabyada, lacagaha la ururiyay iyo komishanka mid kasta.', 'Only your sales — orders, collections and the commission on each.')}
-        actions={<><PillTabs id="hr" size="sm" value={range} onChange={setRange} items={[{ value: '7', label: '7D' }, { value: '30', label: '30D' }, { value: '90', label: '90D' }, { value: 'all', label: t('c.all') }]} /><Button onClick={() => downloadCSV('my-sales.csv', list.map((o) => ({ id: o.id, date: o.date, customer: o.customer, total: o.total, paid: o.paid, method: o.method, status: o.status, commission: o.commission })))}><Download />CSV</Button></>} />
+        actions={<><PillTabs id="hr" size="sm" value={range} onChange={setRange} items={[{ value: '7', label: '7D' }, { value: '30', label: '30D' }, { value: '90', label: '90D' }, { value: 'all', label: t('c.all') }]} /><UniversalExportMenu filename="my-sales-history" title="Sales Rep Order History" getRows={() => list.map((o) => ({ id: o.id, date: o.date, customer: o.customer, total: o.total, paid: o.paid, method: o.method, status: o.status, commission: o.commission }))} /></>} />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <KpiCard index={0} label={L('Iibka guud', 'Total sales')} value={total} format={(n) => fmtUSD(n)} icon={<Banknote />} delta={9.4} />
