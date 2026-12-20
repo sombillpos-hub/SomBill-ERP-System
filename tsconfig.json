@@ -30,7 +30,10 @@
       "@accountant/*": ["./src/features/accountant/*"],
       "@inventory/*": ["./src/features/inventory-manager/*"],
       "@sales/*": ["./src/features/sales-person/*"],
-      "@onboarding/*": ["./src/features/onboarding/*"]
+      "@onboarding/*": ["./src/features/onboarding/*"],
+      "@store/*": ["./src/features/store/*"],
+      "@mobile/*": ["./src/features/mobile/*"],
+      "@templates/*": ["./src/features/templates/*"]
     }
   },
   "include": ["src", "shared", "api", "tests", "vite.config.ts", "vitest.config.ts", "playwright.config.ts"]

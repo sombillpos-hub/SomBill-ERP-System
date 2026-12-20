@@ -1,0 +1,124 @@
+/** Super Admin (SomBill platform) API: tenants, plans, subscription billing, inquiries, audit. */
+import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
+import { z } from 'zod'
+import { and, desc, eq, ilike, or, sql, count, sum } from 'drizzle-orm'
+import { db } from '../db/index.js'
+import { activityLogs, branches, inquiries, organizations, plans, products, subscriptionInvoices, users } from '../db/schema.js'
+import { notFound } from '../lib/errors.js'
+import { logActivity } from '../lib/notify.js'
+import { provisionOrganization } from '../lib/provision.js'
+import { paginate } from '../lib/util.js'
+import { superAdmin } from '../plugins/auth.js'
+
+const page = { page: z.coerce.number().optional(), pageSize: z.coerce.number().optional() }
+
+export const platformRoutes: FastifyPluginAsyncZod = async (app) => {
+  app.addHook('onRequest', app.authenticate)
+  app.addHook('preHandler', superAdmin)
+  const T = { tags: ['Platform'] }
+
+  app.get('/overview', { schema: { ...T, summary: 'Super Admin dashboard KPIs: tenants, MRR/ARR, plans mix, signups, inquiries.' } }, async () => {
+    const byStatus = await db.select({ status: organizations.status, n: count() }).from(organizations).groupBy(organizations.status)
+    const byPlan = await db.select({ plan: organizations.planId, n: count(), mrr: sum(organizations.mrr) }).from(organizations).groupBy(organizations.planId)
+    const signups = await db.select({ month: sql<string>`to_char(${organizations.createdAt}, 'YYYY-MM')`, n: count() }).from(organizations).groupBy(sql`1`).orderBy(sql`1`)
+    const inv = await db.select({ status: subscriptionInvoices.status, n: count(), amount: sum(subscriptionInvoices.amount) }).from(subscriptionInvoices).groupBy(subscriptionInvoices.status)
+    const leads = await db.select({ stage: inquiries.stage, n: count() }).from(inquiries).groupBy(inquiries.stage)
+    const mrr = byPlan.reduce((a, p) => a + Number(p.mrr ?? 0), 0)
+    return { tenants: Object.fromEntries(byStatus.map((s) => [s.status, s.n])), mrr, arr: mrr * 12, plans: byPlan.map((p) => ({ ...p, mrr: Number(p.mrr ?? 0) })), signups, invoices: inv.map((i) => ({ ...i, amount: Number(i.amount ?? 0) })), inquiries: Object.fromEntries(leads.map((l) => [l.stage, l.n])) }
+  })
+
+  app.get('/tenants', { schema: { ...T, summary: 'List tenants.', querystring: z.object({ q: z.string().optional(), status: z.enum(['active', 'trial', 'suspended', 'pending']).optional(), plan: z.string().optional(), ...page }) } }, async (req) => {
+    const { limit, offset, ...pg } = paginate(req.query)
+    const where = and(
+      req.query.q ? or(ilike(organizations.name, `%${req.query.q}%`), ilike(organizations.code, `%${req.query.q}%`), ilike(organizations.city, `%${req.query.q}%`)) : undefined,
+      req.query.status ? eq(organizations.status, req.query.status) : undefined, req.query.plan ? eq(organizations.planId, req.query.plan) : undefined,
+    )
+    const [{ total }] = (await db.select({ total: count() }).from(organizations).where(where)) as [{ total: number }]
+    const rows = await db.select({
+      org: organizations,
+      users: sql<number>`(select count(*)::int from ${users} where ${users.orgId} = ${organizations.id})`,
+      branches: sql<number>`(select count(*)::int from ${branches} where ${branches.orgId} = ${organizations.id})`,
+      products: sql<number>`(select count(*)::int from ${products} where ${products.orgId} = ${organizations.id})`,
+    }).from(organizations).where(where).orderBy(desc(organizations.createdAt)).limit(limit).offset(offset)
+    return {
+      ...pg, total, items: rows.map(({ org, ...c }) => {
+        const stats = (org.settings.stats ?? {}) as Record<string, number>
+        return { ...org, users: c.users > 1 ? c.users : stats.users ?? c.users, branches: c.branches > 1 ? c.branches : stats.branches ?? c.branches, products: c.products || stats.products || 0 }
+      }),
+    }
+  })
+
+  app.get('/tenants/:id', { schema: { ...T, summary: 'Tenant detail with owner, branches and billing history.', params: z.object({ id: z.string().uuid() }) } }, async (req) => {
+    const org = await db.query.organizations.findFirst({ where: eq(organizations.id, req.params.id) })
+    if (!org) throw notFound('Tenant')
+    const owner = await db.select({ id: users.id, name: users.name, email: users.email, phone: users.phone, lastLoginAt: users.lastLoginAt }).from(users).where(and(eq(users.orgId, org.id), eq(users.role, 'owner'))).limit(1)
+    const brs = await db.select().from(branches).where(eq(branches.orgId, org.id))
+    const bills = await db.select().from(subscriptionInvoices).where(eq(subscriptionInvoices.orgId, org.id)).orderBy(desc(subscriptionInvoices.issuedOn))
+    return { ...org, owner: owner[0] ?? null, branches: brs, invoices: bills }
+  })
+
+  app.post('/tenants', { schema: { ...T, summary: 'Create a tenant manually (sales-assisted onboarding).', body: z.object({
+    name: z.string().min(2), industry: z.string().default('Retail'), city: z.string(), plan: z.enum(['starter', 'pro', 'enterprise']),
+    ownerName: z.string(), ownerEmail: z.string().email(), ownerPhone: z.string(), tempPassword: z.string().min(8), status: z.enum(['trial', 'active']).default('trial'),
+  }) } }, async (req, reply) => {
+    const b = req.body
+    const out = await db.transaction((tx) => provisionOrganization(tx, { name: b.name, industry: b.industry, city: b.city, planId: b.plan, status: b.status, owner: { name: b.ownerName, email: b.ownerEmail, phone: b.ownerPhone, password: b.tempPassword } }))
+    await logActivity(db, { orgId: null, userId: req.auth.userId, action: 'tenant.created', module: 'Tenants', target: out.organization.name })
+    reply.code(201)
+    return out.organization
+  })
+
+  app.patch('/tenants/:id', { schema: { ...T, summary: 'Change plan / status (activate, suspend, reactivate).', params: z.object({ id: z.string().uuid() }), body: z.object({ status: z.enum(['active', 'trial', 'suspended', 'pending']).optional(), planId: z.enum(['starter', 'pro', 'enterprise']).optional(), health: z.number().int().min(0).max(100).optional() }) } }, async (req) => {
+    const patch: Partial<typeof organizations.$inferInsert> = { ...req.body }
+    if (req.body.planId || req.body.status) {
+      const cur = await db.query.organizations.findFirst({ where: eq(organizations.id, req.params.id) })
+      if (!cur) throw notFound('Tenant')
+      const plan = await db.query.plans.findFirst({ where: eq(plans.id, req.body.planId ?? cur.planId) })
+      const status = req.body.status ?? cur.status
+      patch.mrr = status === 'active' ? (cur.billingCycle === 'yearly' ? Math.round(plan!.yearly / 12) : plan!.monthly) : 0
+    }
+    const [row] = await db.update(organizations).set(patch).where(eq(organizations.id, req.params.id)).returning()
+    if (!row) throw notFound('Tenant')
+    await logActivity(db, { orgId: null, userId: req.auth.userId, action: `tenant.${req.body.status === 'suspended' ? 'suspended' : 'updated'}`, module: 'Tenants', target: row.name, severity: req.body.status === 'suspended' ? 'critical' : 'info', meta: req.body })
+    return row
+  })
+
+  app.get('/plans', { schema: { ...T, summary: 'Subscription plans with subscriber counts.' } }, async () => {
+    const rows = await db.select({ plan: plans, subscribers: sql<number>`(select count(*)::int from ${organizations} where ${organizations.planId} = ${plans.id})` }).from(plans).orderBy(plans.monthly)
+    return rows.map((r) => ({ ...r.plan, subscribers: r.subscribers }))
+  })
+  app.patch('/plans/:id', { schema: { ...T, summary: 'Edit a plan.', params: z.object({ id: z.string() }), body: z.object({ name: z.string().optional(), tagline: z.string().optional(), monthly: z.number().optional(), yearly: z.number().optional(), features: z.array(z.string()).optional(), active: z.boolean().optional() }) } }, async (req) => {
+    const [row] = await db.update(plans).set(req.body).where(eq(plans.id, req.params.id)).returning()
+    if (!row) throw notFound('Plan')
+    return row
+  })
+
+  app.get('/invoices', { schema: { ...T, summary: 'Subscription invoices.', querystring: z.object({ status: z.string().optional(), orgId: z.string().uuid().optional(), ...page }) } }, async (req) => {
+    const { limit, offset, ...pg } = paginate(req.query)
+    const where = and(req.query.status ? eq(subscriptionInvoices.status, req.query.status) : undefined, req.query.orgId ? eq(subscriptionInvoices.orgId, req.query.orgId) : undefined)
+    const items = await db.select({ inv: subscriptionInvoices, tenant: organizations.name }).from(subscriptionInvoices).innerJoin(organizations, eq(organizations.id, subscriptionInvoices.orgId)).where(where).orderBy(desc(subscriptionInvoices.issuedOn)).limit(limit).offset(offset)
+    return { ...pg, items: items.map((i) => ({ ...i.inv, tenant: i.tenant })) }
+  })
+  app.patch('/invoices/:id', { schema: { ...T, summary: 'Mark invoice paid / refunded.', params: z.object({ id: z.string().uuid() }), body: z.object({ status: z.enum(['paid', 'pending', 'overdue', 'refunded']), method: z.string().optional() }) } }, async (req) => {
+    const [row] = await db.update(subscriptionInvoices).set(req.body).where(eq(subscriptionInvoices.id, req.params.id)).returning()
+    if (!row) throw notFound('Invoice')
+    return row
+  })
+
+  app.get('/inquiries', { schema: { ...T, summary: 'Website leads (kanban).', querystring: z.object({ stage: z.string().optional() }) } }, async (req) =>
+    db.select().from(inquiries).where(req.query.stage ? eq(inquiries.stage, req.query.stage) : undefined).orderBy(desc(inquiries.createdAt)))
+  app.patch('/inquiries/:id', { schema: { ...T, summary: 'Move a lead between stages.', params: z.object({ id: z.string().uuid() }), body: z.object({ stage: z.enum(['new', 'contacted', 'demo', 'won', 'lost']), value: z.number().optional() }) } }, async (req) => {
+    const [row] = await db.update(inquiries).set(req.body).where(eq(inquiries.id, req.params.id)).returning()
+    if (!row) throw notFound('Inquiry')
+    return row
+  })
+
+  app.get('/audit', { schema: { ...T, summary: 'Platform-wide audit log.', querystring: z.object({ severity: z.string().optional(), orgId: z.string().uuid().optional(), ...page }) } }, async (req) => {
+    const { limit, offset, ...pg } = paginate(req.query)
+    const items = await db.select({ log: activityLogs, user: users.name, tenant: organizations.name }).from(activityLogs)
+      .leftJoin(users, eq(users.id, activityLogs.userId)).leftJoin(organizations, eq(organizations.id, activityLogs.orgId))
+      .where(and(req.query.severity ? eq(activityLogs.severity, req.query.severity) : undefined, req.query.orgId ? eq(activityLogs.orgId, req.query.orgId) : undefined))
+      .orderBy(desc(activityLogs.createdAt)).limit(limit).offset(offset)
+    return { ...pg, items: items.map((i) => ({ ...i.log, user: i.user, tenant: i.tenant })) }
+  })
+}

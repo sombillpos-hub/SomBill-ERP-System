@@ -2,6 +2,7 @@
 # Leading '/' ensures nested folders like src/lib/supabase/ are NEVER ignored!
 /docs/
 /design-references/
+/backend/
 /tests/
 /supabase/
 /playwright-report/

@@ -1,0 +1,48 @@
+# docker compose up -d          → Postgres + API on http://localhost:4000 (docs: /docs)
+# docker compose run --rm seed  → load the Hodan Fashion demo tenant + platform data
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: sombill
+      POSTGRES_PASSWORD: sombill
+      POSTGRES_DB: sombill
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sombill"]
+      interval: 5s
+      retries: 10
+
+  api:
+    build: .
+    restart: unless-stopped
+    depends_on: { db: { condition: service_healthy } }
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      DATABASE_URL: postgres://sombill:sombill@db:5432/sombill
+      JWT_SECRET: ${JWT_SECRET:-please-change-this-secret-to-48-random-characters}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173,http://localhost:4173}
+      OTP_PROVIDER: console
+      OTP_ECHO: "false"
+    ports: ["4000:4000"]
+
+  seed:
+    build: .
+    profiles: ["tools"]
+    depends_on: { db: { condition: service_healthy } }
+    environment:
+      DATABASE_URL: postgres://sombill:sombill@db:5432/sombill
+      JWT_SECRET: seed-only-secret-not-used-for-tokens-000000
+    command: ["npx", "tsx", "seed/index.ts", "--reset"]
+
+  adminer:
+    image: adminer
+    profiles: ["tools"]
+    ports: ["8080:8080"]
+    depends_on: [db]
+
+volumes:
+  pgdata:

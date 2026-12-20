@@ -153,6 +153,65 @@ const OnboardingGoLive = lazy(() => import('@onboarding/pages/GoLive'));
 const OnboardingLaunched = lazy(() => import('@onboarding/pages/Launched'));
 const OnboardingJoin = lazy(() => import('@onboarding/pages/Join'));
 
+// Public Tenant Online Storefront lazy shell & pages (11 pages)
+const StoreShell = lazy(() =>
+  import('@store/components/store/Shell').then((m) => ({ default: m.StoreShell }))
+);
+const StoreHome = lazy(() => import('@store/pages/Home'));
+const StoreShop = lazy(() => import('@store/pages/Shop'));
+const StoreProduct = lazy(() => import('@store/pages/Product'));
+const StoreCart = lazy(() => import('@store/pages/Cart'));
+const StoreCheckout = lazy(() => import('@store/pages/Checkout'));
+const StoreTrack = lazy(() => import('@store/pages/Track'));
+const StoreOrder = lazy(() =>
+  import('@store/pages/Track').then((m) => ({ default: m.OrderPage }))
+);
+const StoreAccount = lazy(() => import('@store/pages/Account'));
+const StoreLogin = lazy(() =>
+  import('@store/pages/Account').then((m) => ({ default: m.LoginPage }))
+);
+const StoreWishlist = lazy(() =>
+  import('@store/pages/Account').then((m) => ({ default: m.WishlistPage }))
+);
+const StoreBranches = lazy(() => import('@store/pages/Stores'));
+const StoreNotFound = lazy(() => import('@store/pages/NotFound'));
+
+// Owner Mobile App (PWA) lazy shell & pages (10 pages)
+const MobileDeviceShell = lazy(async () => {
+  const [{ Device }, { Outlet }] = await Promise.all([
+    import('@mobile/components/mobile/Shell'),
+    import('react-router'),
+  ]);
+  return {
+    default: function MobileRoot() {
+      return (
+        <Device>
+          <Outlet />
+        </Device>
+      );
+    },
+  };
+});
+const MobileAppShell = lazy(() =>
+  import('@mobile/components/mobile/Shell').then((m) => ({ default: m.AppShell }))
+);
+const MobileHome = lazy(() => import('@mobile/pages/Home'));
+const MobileBranches = lazy(() => import('@mobile/pages/Branches'));
+const MobileApprovals = lazy(() => import('@mobile/pages/Approvals'));
+const MobileCash = lazy(() => import('@mobile/pages/Cash'));
+const MobileStock = lazy(() => import('@mobile/pages/Stock'));
+const MobileAlerts = lazy(() => import('@mobile/pages/Alerts'));
+const MobileReports = lazy(() => import('@mobile/pages/Reports'));
+const MobileNotifications = lazy(() => import('@mobile/pages/Notifications'));
+const MobileProfile = lazy(() => import('@mobile/pages/Profile'));
+const MobileLogin = lazy(() => import('@mobile/pages/Login'));
+
+// Print Studio & Document Templates lazy shell & pages (3 routes + 12 templates)
+const TemplatesShell = lazy(() => import('@templates/components/Shell'));
+const TemplatesGallery = lazy(() => import('@templates/pages/Gallery'));
+const TemplatesStudio = lazy(() => import('@templates/pages/Studio'));
+const TemplatesPrintView = lazy(() => import('@templates/pages/PrintView'));
+
 function PageLoader({ children }: { children: ReactNode }) {
   return (
     <Suspense
@@ -351,5 +410,58 @@ export const appRouter = createBrowserRouter([
   {
     path: '/join/:code',
     element: <PageLoader><OnboardingJoin /></PageLoader>,
+  },
+  {
+    path: '/store',
+    element: <PageLoader><StoreShell /></PageLoader>,
+    children: [
+      { index: true, element: <PageLoader><StoreHome /></PageLoader> },
+      { path: 'shop', element: <PageLoader><StoreShop /></PageLoader> },
+      { path: 'p/:slug', element: <PageLoader><StoreProduct /></PageLoader> },
+      { path: 'cart', element: <PageLoader><StoreCart /></PageLoader> },
+      { path: 'checkout', element: <PageLoader><StoreCheckout /></PageLoader> },
+      { path: 'track', element: <PageLoader><StoreTrack /></PageLoader> },
+      { path: 'order/:id', element: <PageLoader><StoreOrder /></PageLoader> },
+      { path: 'account', element: <PageLoader><StoreAccount /></PageLoader> },
+      { path: 'login', element: <PageLoader><StoreLogin /></PageLoader> },
+      { path: 'wishlist', element: <PageLoader><StoreWishlist /></PageLoader> },
+      { path: 'stores', element: <PageLoader><StoreBranches /></PageLoader> },
+      { path: '*', element: <PageLoader><StoreNotFound /></PageLoader> },
+    ],
+  },
+  {
+    path: '/mobile',
+    element: <PageLoader><MobileDeviceShell /></PageLoader>,
+    children: [
+      { path: 'login', element: <PageLoader><MobileLogin /></PageLoader> },
+      {
+        element: <PageLoader><MobileAppShell /></PageLoader>,
+        children: [
+          { index: true, element: <PageLoader><MobileHome /></PageLoader> },
+          { path: 'branches', element: <PageLoader><MobileBranches /></PageLoader> },
+          { path: 'approvals', element: <PageLoader><MobileApprovals /></PageLoader> },
+          { path: 'cash', element: <PageLoader><MobileCash /></PageLoader> },
+          { path: 'stock', element: <PageLoader><MobileStock /></PageLoader> },
+          { path: 'alerts', element: <PageLoader><MobileAlerts /></PageLoader> },
+          { path: 'reports', element: <PageLoader><MobileReports /></PageLoader> },
+          { path: 'notifications', element: <PageLoader><MobileNotifications /></PageLoader> },
+          { path: 'profile', element: <PageLoader><MobileProfile /></PageLoader> },
+        ],
+      },
+      { path: '*', element: <Navigate to="/mobile" replace /> },
+    ],
+  },
+  {
+    path: '/templates/print/:id',
+    element: <PageLoader><TemplatesPrintView /></PageLoader>,
+  },
+  {
+    path: '/templates',
+    element: <PageLoader><TemplatesShell /></PageLoader>,
+    children: [
+      { index: true, element: <PageLoader><TemplatesGallery /></PageLoader> },
+      { path: 't/:id', element: <PageLoader><TemplatesStudio /></PageLoader> },
+      { path: '*', element: <Navigate to="/templates" replace /> },
+    ],
   },
 ]);

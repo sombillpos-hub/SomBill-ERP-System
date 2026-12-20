@@ -16,6 +16,9 @@ export default defineConfig({
       '@inventory': path.resolve(__dirname, './src/features/inventory-manager'),
       '@sales': path.resolve(__dirname, './src/features/sales-person'),
       '@onboarding': path.resolve(__dirname, './src/features/onboarding'),
+      '@store': path.resolve(__dirname, './src/features/store'),
+      '@mobile': path.resolve(__dirname, './src/features/mobile'),
+      '@templates': path.resolve(__dirname, './src/features/templates'),
     },
   },
   test: {
