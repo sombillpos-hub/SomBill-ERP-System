@@ -13,13 +13,16 @@ import { ME, TODAY, myMonthly, myDaily, team } from '@sales/data/sales'
 import { useL } from '@sales/i18n'
 import { cn, fmtUSD, fmtCompact } from '@sales/lib/utils'
 import { useSalesRepDashboard } from '@/hooks/useLiveErp'
+import { useSession } from '@/stores/session'
 
 const kindIcon = { call: Phone, visit: MapPin, whatsapp: MessageCircle, collect: Wallet }
 
 export default function DashboardPage() {
   const L = useL()
   const nav = useNavigate()
+  const sessionUser = useSession((s) => s.user)
   const { data: liveSalesRep } = useSalesRepDashboard()
+  const repName = sessionUser?.name ?? ''
   const { orders, quotes, customers, followUps, toggleFollowUp } = useSales()
   const [builder, setBuilder] = useState<'order' | 'quote' | null>(null)
   const monthOrders = orders.filter((o) => o.date.slice(0, 7) === TODAY.slice(0, 7))
@@ -51,8 +54,8 @@ export default function DashboardPage() {
     return [...mp.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([id, v]) => ({ c: customers.find((x) => x.id === id)!, v }))
   }, [monthOrders, customers])
 
-  const hour = 10
-  const greet = hour < 12 ? L('Subax wanaagsan', 'Good morning') : L('Galab wanaagsan', 'Good afternoon')
+  const hour = new Date().getHours()
+  const greet = hour < 12 ? L('Subax wanaagsan', 'Good morning') : hour < 17 ? L('Galab wanaagsan', 'Good afternoon') : L('Habeen wanaagsan', 'Good evening')
   const spark = (k: 'sales' | 'quotes') => myDaily.slice(-14).map((x, i) => ({ i, v: x[k] }))
 
   return (
@@ -68,7 +71,7 @@ export default function DashboardPage() {
               {liveSalesRep && <Badge tone="success" dot>Supabase DB · Live</Badge>}
               <Badge tone="neutral"><CalendarDays className="size-3" />{new Date(2026, 11, 18).toLocaleDateString(L('so-SO', 'en-GB'), { weekday: 'long', day: 'numeric', month: 'long' })}</Badge>
             </div>
-            <h1 className="font-display text-3xl font-bold tracking-tight md:text-[42px] md:leading-[1.05]">{greet}, <span className="text-gradient">{ME.first}</span> 🚀</h1>
+            <h1 className="font-display text-3xl font-bold tracking-tight md:text-[42px] md:leading-[1.05]">{greet}{repName ? <>, <span className="text-gradient">{repName}</span></> : null} 🚀</h1>
             <p className="mt-2 max-w-xl text-sm text-muted md:text-base">{L(`Bishan waxaad gaadhay ${pct}% hadafka. ${daysLeft} maalmood ayaa haray — maalintii ${fmtUSD(needPerDay)} ayaad u baahan tahay si aad u furto bonus-ka +2%.`, `You're at ${pct}% of this month's target. ${daysLeft} days left — ${fmtUSD(needPerDay)}/day unlocks the +2% accelerator.`)}</p>
             <div className="mt-6 flex flex-wrap items-end gap-8">
               <div>

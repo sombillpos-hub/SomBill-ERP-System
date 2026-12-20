@@ -20,7 +20,9 @@ function Hero({ liveConnected }: { liveConnected: boolean }) {
   const nav = useNavigate()
   const authUser = useAuth((s) => s.user)
   const sessionUser = useSession((s) => s.user)
-  const userName = sessionUser?.name ?? authUser?.name ?? 'Admin'
+  const userName = sessionUser?.name ?? authUser?.name ?? ''
+  const hour = new Date().getHours()
+  const greet = hour < 12 ? t('d.greeting') : hour < 17 ? 'Good afternoon' : 'Good evening'
   return (
     <Card beam className="relative col-span-12 overflow-hidden !p-0">
       <div className="absolute inset-0" style={{ background: 'radial-gradient(70% 120% at 85% 50%, rgba(233,67,18,.35), transparent 60%), radial-gradient(50% 90% at 0% 0%, rgba(188,0,7,.35), transparent 60%)' }} />
@@ -35,7 +37,7 @@ function Hero({ liveConnected }: { liveConnected: boolean }) {
             {liveConnected && <Badge tone="success" dot>Supabase PostgreSQL · Live</Badge>}
           </div>
           <h1 className="font-display text-3xl font-bold leading-tight md:text-[44px]">
-            {t('d.greeting')}, <span className="shimmer-text">{userName.split(' ')[0]}</span> 👋
+            {greet}{userName ? <>, <span className="shimmer-text">{userName}</span></> : null} 👋
           </h1>
           <p className="mt-2 max-w-xl text-sm text-fg-2 md:text-base">{t('d.heroSub')}</p>
           <div className="mt-6 flex flex-wrap gap-3">

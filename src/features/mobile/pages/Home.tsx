@@ -5,7 +5,8 @@ import { Receipt, TrendingUp, Undo2, UserPlus, Siren, ChevronRight, Stamp, Walle
 import { useL } from '@mobile/i18n'
 import { useUI } from '@mobile/store/ui'
 import { useApp } from '@mobile/store/app'
-import { branches, hourly, branchById, KIND_META, wallets, OWNER } from '@mobile/data/mobile'
+import { branches, hourly, branchById, KIND_META, wallets } from '@mobile/data/mobile'
+import { useSession } from '@/stores/session'
 import { AnimatedNumber, Tilt3D, Spark } from '@mobile/components/three'
 import { Section, SeeAll, Delta, money } from '@mobile/components/mobile/bits'
 import { PulseChart, RaceBars, CoinOrb } from '@mobile/components/mobile/viz'
@@ -28,6 +29,8 @@ export function useScope() {
 export default function HomePage() {
   const L = useL()
   const nav = useNavigate()
+  const sessionUser = useSession((s) => s.user)
+  const displayName = sessionUser?.name?.trim() || sessionUser?.email?.split('@')[0] || 'User'
   const s = useScope()
   const pending = useApp((x) => x.pending)
   const alerts = useApp((x) => x.alerts)
@@ -43,7 +46,7 @@ export default function HomePage() {
   return (
     <div>
       <div className="mb-3 px-1">
-        <p className="text-sm text-muted">{greet}, <span className="font-semibold text-fg-2">{OWNER.name.split(' ')[0]}</span> 👋</p>
+        <p className="text-sm text-muted">{greet}, <span className="font-semibold text-fg-2">{displayName}</span> 👋</p>
         <h1 className="font-display text-[26px] font-black leading-tight tracking-tight">{L('Iibka maanta', 'Today’s sales')}</h1>
       </div>
 

@@ -14,12 +14,17 @@ import { ME, TODAY, monthlyPL, dailyCash, WALLETS, MONTHS_SO, typeTotal, shiftVa
 import { useL } from '@accountant/i18n'
 import { cn, fmtUSD, fmtCompact } from '@accountant/lib/utils'
 import { useLiveAccounts } from '@/hooks/useLiveErp'
+import { useSession } from '@/stores/session'
 
 export default function DashboardPage() {
   const L = useL()
   const nav = useNavigate()
   const lang = useUI((s) => s.lang)
+  const sessionUser = useSession((s) => s.user)
   const { data: liveAccounts } = useLiveAccounts()
+  const acctName = sessionUser?.name ?? ''
+  const hour = new Date().getHours()
+  const greet = hour < 12 ? L('Subax wanaagsan', 'Good morning') : hour < 17 ? L('Galab wanaagsan', 'Good afternoon') : L('Habeen wanaagsan', 'Good evening')
   const { accounts, journals, expenses, shifts, invoices, statement, close } = useAcct()
   const accName = useAccName()
   const [jOpen, setJOpen] = useState(false)
@@ -72,7 +77,7 @@ export default function DashboardPage() {
               {liveAccounts && <Badge tone="success" dot>Supabase DB · {liveAccounts.total} accounts</Badge>}
               <Badge tone="neutral"><CalendarDays className="size-3" />{new Date(2026, 11, 18).toLocaleDateString(L('so-SO', 'en-GB'), { weekday: 'long', day: 'numeric', month: 'long' })}</Badge>
             </div>
-            <h1 className="font-display text-3xl font-bold tracking-tight md:text-[42px] md:leading-[1.05]">{L('Subax wanaagsan', 'Good morning')}, <span className="text-gradient">{ME.first}</span> 📒</h1>
+            <h1 className="font-display text-3xl font-bold tracking-tight md:text-[42px] md:leading-[1.05]">{greet}{acctName ? <>, <span className="text-gradient">{acctName}</span></> : null} 📒</h1>
             <p className="mt-2 max-w-xl text-sm text-muted md:text-base">{L(`Buugaagtu waa isku dheelitiran yihiin. Xiritaanka Disembar: ${closeDone}/${close.length} hawl ayaa dhammaatay — ${queue.reduce((a, q) => a + q.n, 0)} shay ayaa ku sugaya.`, `Your books are in balance. December close: ${closeDone}/${close.length} tasks done — ${queue.reduce((a, q) => a + q.n, 0)} items are waiting on you.`)}</p>
             <div className="mt-6 flex flex-wrap items-end gap-8">
               <div>

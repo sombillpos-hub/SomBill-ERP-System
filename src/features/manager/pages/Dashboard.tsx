@@ -30,8 +30,8 @@ export default function DashboardPage() {
   const [range, setRange] = useState<'12m' | '30d'>('12m')
   const [pickBranch, setPickBranch] = useState('hq')
 
-  const displayName = sessionUser?.name ?? user?.name ?? 'Hodan'
-  const displayBusiness = sessionOrg?.name ?? user?.business ?? 'Hodan Fashion & Footwear'
+  const displayName = sessionUser?.name ?? user?.name ?? ''
+  const displayBusiness = sessionOrg?.name ?? user?.business ?? 'SomBill ERP'
   const scope = branch === 'all' ? 1 : (branches.find((b) => b.id === branch)?.revenue ?? 0) / 132270
   const today = daily[daily.length - 1]!
   const todaySales = live?.today?.sales ?? today.total * scope
@@ -67,7 +67,7 @@ export default function DashboardPage() {
               <Badge tone="neutral"><CalendarDays className="size-3" />{new Date().toLocaleDateString(L('so-SO', 'en-GB'), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</Badge>
             </div>
             <h1 className="font-display text-3xl font-bold tracking-tight md:text-[42px] md:leading-[1.05]">
-              {greet}, <span className="text-gradient">{displayName.split(' ')[0]}</span> 👋
+              {greet}{displayName ? <>, <span className="text-gradient">{displayName}</span></> : null} 👋
             </h1>
             <p className="mt-2 max-w-xl text-sm text-muted md:text-base">
               {L(`Iibka maanta wuxuu ka sarreeyaa celceliska toddobaadka 12.4%. ${pendingApprovalCount} codsi ayaa sugaya ansixintaada, ${low.length} alaab ah stock-goodu wuu yaraaday.`, `Today's sales are 12.4% above the weekly average. ${pendingApprovalCount} requests are waiting for your approval and ${low.length} products are running low.`)}

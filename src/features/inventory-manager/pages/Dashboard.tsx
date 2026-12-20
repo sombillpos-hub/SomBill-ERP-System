@@ -15,12 +15,17 @@ import { branches, branchName, brokenSizeRun, categories, isDead, isLow, totalSt
 import { useL } from '@inventory/i18n'
 import { cn, fmtUSD, fmtCompact, fmtNum } from '@inventory/lib/utils'
 import { useLiveStock } from '@/hooks/useLiveErp'
+import { useSession } from '@/stores/session'
 
 export default function DashboardPage() {
   const L = useL()
   const nav = useNavigate()
   const branch = useUI((s) => s.branch)
+  const sessionUser = useSession((s) => s.user)
   const { data: liveStock } = useLiveStock()
+  const invName = sessionUser?.name ?? ''
+  const hour = new Date().getHours()
+  const greet = hour < 12 ? L('Subax wanaagsan', 'Good morning') : hour < 17 ? L('Galab wanaagsan', 'Good afternoon') : L('Habeen wanaagsan', 'Good evening')
   const { products, transfers, purchases, moves, counts } = useInv()
   const [moveOpen, setMoveOpen] = useState(false)
   const [zone, setZone] = useState('A')
@@ -68,7 +73,7 @@ export default function DashboardPage() {
               {liveStock && <Badge tone="success" dot>Supabase DB · {liveStock.total} SKUs</Badge>}
               <Badge tone="neutral"><CalendarDays className="size-3" />{new Date(2026, 11, 18).toLocaleDateString(L('so-SO', 'en-GB'), { weekday: 'long', day: 'numeric', month: 'long' })}</Badge>
             </div>
-            <h1 className="font-display text-3xl font-bold tracking-tight md:text-[42px] md:leading-[1.05]">{L('Subax wanaagsan', 'Good morning')}, <span className="text-gradient">{ME.first}</span> 📦</h1>
+            <h1 className="font-display text-3xl font-bold tracking-tight md:text-[42px] md:leading-[1.05]">{greet}{invName ? <>, <span className="text-gradient">{invName}</span></> : null} 📦</h1>
             <p className="mt-2 max-w-xl text-sm text-muted md:text-base">{L(`Bakhaarku waa ${Math.round((ZONES.reduce((a, x) => a + x.used, 0) / ZONES.reduce((a, x) => a + x.capacity, 0)) * 100)}% buuxa. ${inTransit.length} gaadiid ayaa jidka ku jira, ${inbound.length} PO ayaa imanaya — ${queue.reduce((a, q) => a + q.n, 0)} shay ayaa ku sugaya maanta.`, `The warehouse is ${Math.round((ZONES.reduce((a, x) => a + x.used, 0) / ZONES.reduce((a, x) => a + x.capacity, 0)) * 100)}% full. ${inTransit.length} shipments on the road, ${inbound.length} POs inbound — ${queue.reduce((a, q) => a + q.n, 0)} items need you today.`)}</p>
             <div className="mt-6 flex flex-wrap items-end gap-8">
               <div>
