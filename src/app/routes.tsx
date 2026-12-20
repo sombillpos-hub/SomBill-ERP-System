@@ -456,7 +456,11 @@ export const appRouter = createBrowserRouter([
   },
   {
     path: '/mobile',
-    element: <PageLoader><MobileDeviceShell /></PageLoader>,
+    element: (
+      <RequireAuth allowedRoles={['owner', 'manager', 'super_admin']}>
+        <PageLoader><MobileDeviceShell /></PageLoader>
+      </RequireAuth>
+    ),
     children: [
       { path: 'login', element: <PageLoader><MobileLogin /></PageLoader> },
       {

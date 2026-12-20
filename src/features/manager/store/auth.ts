@@ -1,5 +1,3 @@
-import { create } from 'zustand'
-import { persist } from 'zustand/middleware'
 import { useSession } from '@/stores/session'
 
 export interface AuthUser { name: string; email: string; role: 'manager'; avatarHue: number; business: string }
@@ -10,15 +8,22 @@ interface AuthState {
   logout: () => void
 }
 
-const base = { name: 'Hodan Abdi Farah', role: 'manager' as const, avatarHue: 18, business: 'Hodan Fashion & Footwear' }
-
-export const useAuth = create<AuthState>()(
-  persist(
-    (set) => ({
-      user: { ...base, email: 'hodan@hodanfashion.so' },
-      login: (email) => set({ user: { ...base, email } }),
-      logout: () => { void useSession.getState().logout(); set({ user: null }) },
-    }),
-    { name: 'sombill-mgr-auth' },
-  ),
-)
+export function useAuth<T = AuthState>(selector?: (s: AuthState) => T): T {
+  const sessionUser = useSession((s) => s.user)
+  const sessionOrg = useSession((s) => s.organization)
+  const sessionLogout = useSession((s) => s.logout)
+  const state: AuthState = {
+    user: sessionUser
+      ? {
+          name: sessionUser.name,
+          email: sessionUser.email,
+          role: 'manager',
+          avatarHue: sessionUser.hue ?? 18,
+          business: sessionOrg?.name ?? 'SomBill ERP',
+        }
+      : null,
+    login: () => {},
+    logout: () => { void sessionLogout() },
+  }
+  return selector ? selector(state) : (state as unknown as T)
+}
