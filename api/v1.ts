@@ -1,8 +1,8 @@
-// Single Vercel Serverless catch-all function hosting the entire SomBill Fastify 5 API (/api/v1/*).
-// Counts as ONLY 1 Serverless Function on Vercel Hobby (total = 2 with /api/health).
+// Single Vercel Serverless Function hosting the entire SomBill Fastify 5 API (/api/v1/*).
+// Routed via vercel.json rewrite: /api/v1/(.*) -> /api/v1
 import type { IncomingMessage, ServerResponse } from 'node:http';
 // @ts-expect-error Pre-bundled ESM Fastify app built from backend/src/app.ts via `npm run build:api`
-import { buildApp } from '../_server/app.mjs';
+import { buildApp } from './_server/app.mjs';
 
 interface FastifyAppLike {
   ready(): Promise<void>;
