@@ -7,6 +7,7 @@ export const so: Dict = {
   'nav.organizations': 'Shirkadaha (Tenants)',
   'nav.plans': 'Xirmooyinka',
   'nav.subscriptions': 'Rukhsadaha & Biilasha',
+  'nav.billingConsole': 'Dakhliga SaaS & Dunning',
   'nav.inquiries': 'Codsiyada Website-ka',
   'nav.monitoring': 'La-socod & Maamul',
   'nav.analytics': 'Falanqaynta Platform-ka',

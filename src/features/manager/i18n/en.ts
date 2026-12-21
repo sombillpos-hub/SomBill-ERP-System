@@ -30,6 +30,7 @@ export const en = {
   'nav.branches': 'Branches',
   'nav.employees': 'Staff & Permissions',
   'nav.activity': 'Activity Log',
+  'nav.billing': 'Subscription & Billing',
   'nav.settings': 'Settings',
   'nav.notifications': 'Notifications',
   'nav.profile': 'My Profile',

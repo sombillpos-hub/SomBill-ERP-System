@@ -6,6 +6,7 @@ export const en = {
   'nav.organizations': 'Organizations',
   'nav.plans': 'Subscription Plans',
   'nav.subscriptions': 'Subscriptions & Billing',
+  'nav.billingConsole': 'SaaS Revenue & Dunning',
   'nav.inquiries': 'Website Inquiries',
   'nav.monitoring': 'Monitoring & Control',
   'nav.analytics': 'Platform Analytics',

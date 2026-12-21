@@ -30,6 +30,7 @@ export const so: Dict = {
   'nav.branches': 'Laamaha',
   'nav.employees': 'Shaqaalaha & Ogolaanshaha',
   'nav.activity': 'Diiwaanka Dhaqdhaqaaqa',
+  'nav.billing': 'Rukunka & Biilasha',
   'nav.settings': 'Dejinta',
   'nav.notifications': 'Ogeysiisyada',
   'nav.profile': 'Profile-kayga',

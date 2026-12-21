@@ -1,4 +1,5 @@
 /** Organization settings, branches, staff (users + permissions), activity log. */
+import { assertWithinLimit } from '../lib/billing.js'
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
 import { z } from 'zod'
 import { and, desc, eq, ilike, or, sql } from 'drizzle-orm'
@@ -45,7 +46,8 @@ export const orgRoutes: FastifyPluginAsyncZod = async (app) => {
       from branches b where b.org_id = ${req.auth.orgId} order by b.is_warehouse, b.opened_on nulls last`)
   })
   const branchBody = z.object({ code: z.string().regex(/^[a-z0-9-]{2,20}$/), name: z.string().min(2), city: z.string().optional(), phone: z.string().optional(), isWarehouse: z.boolean().default(false), monthlyTarget: z.number().min(0).default(0), status: z.enum(['open', 'closed']).default('open') })
-  app.post('/branches', { preHandler: can('branches'), schema: { ...T, summary: 'Create branch / warehouse.', body: branchBody } }, async (req, reply) => {
+  app.post('/branches', { preHandler: can('branches'), schema: { ...T, summary: 'Create branch / warehouse. 402 plan_limit when the plan + add-ons allow no more branches.', body: branchBody } }, async (req, reply) => {
+    await assertWithinLimit(db, req.auth.orgId, 'branches')
     const [row] = await db.insert(branches).values({ ...req.body, orgId: req.auth.orgId, openedOn: new Date().toISOString().slice(0, 10) }).returning()
     reply.code(201)
     return row
@@ -76,6 +78,7 @@ export const orgRoutes: FastifyPluginAsyncZod = async (app) => {
   app.post('/staff', { preHandler: can('staff'), schema: { ...T, summary: 'Add employee (optionally with password and/or POS PIN).', body: staffBody } }, async (req, reply) => {
     const { password, pin, ...b } = req.body
     if (b.role === 'owner' && req.auth.role !== 'owner') throw badRequest('owner_only', 'Only the owner can add another owner')
+    if (b.status !== 'disabled') await assertWithinLimit(db, req.auth.orgId, 'users')
     const [row] = await db.insert(users).values({
       ...b, email: b.email?.toLowerCase(), orgId: req.auth.orgId, passwordHash: password ? await hashSecret(password) : null, pinHash: pin ? await hashSecret(pin) : null,
       joinedOn: new Date().toISOString().slice(0, 10), status: b.status ?? (password || pin ? 'active' : 'invited'),

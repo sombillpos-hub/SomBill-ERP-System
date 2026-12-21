@@ -1,4 +1,5 @@
 /** Categories, brands, products & variants, barcode lookup. */
+import { assertWithinLimit } from '../lib/billing.js'
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
 import type { FastifyRequest } from 'fastify'
 import { z } from 'zod'
@@ -97,6 +98,7 @@ export const catalogRoutes: FastifyPluginAsyncZod = async (app) => {
 
   app.post('/products', { preHandler: can('products'), schema: { ...T, summary: 'Create product + variant matrix (sizes × colours → SKUs).', body: productBody } }, async (req, reply) => {
     const { sizes, colors, ...b } = req.body
+    await assertWithinLimit(db, req.auth.orgId, 'products')
     const out = await db.transaction(async (tx) => {
       const code = await nextNumber(tx, req.auth.orgId, 'product')
       const sku = b.sku ?? `SB-${code.replace('P-', '')}`

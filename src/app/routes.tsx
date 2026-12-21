@@ -205,6 +205,27 @@ const TemplatesGallery = lazy(() => import('@templates/pages/Gallery'));
 const TemplatesStudio = lazy(() => import('@templates/pages/Studio'));
 const TemplatesPrintView = lazy(() => import('@templates/pages/PrintView'));
 
+// Subscription & Billing Portal (Owner + Super Admin Billing Console)
+const BillingAppShell = lazy(() =>
+  import('@billing/components/layout/AppShell').then((m) => ({ default: m.AppShell }))
+);
+const BillingOverview = lazy(() => import('@billing/pages/owner/Overview'));
+const BillingPlans = lazy(() => import('@billing/pages/owner/Plans'));
+const BillingLicenses = lazy(() => import('@billing/pages/owner/Licenses'));
+const BillingAddons = lazy(() => import('@billing/pages/owner/Addons'));
+const BillingUsage = lazy(() => import('@billing/pages/owner/Usage'));
+const BillingInvoices = lazy(() => import('@billing/pages/owner/Invoices'));
+const BillingMethods = lazy(() => import('@billing/pages/owner/Methods'));
+const BillingProfile = lazy(() => import('@billing/pages/owner/Profile'));
+const BillingNotifications = lazy(() => import('@billing/pages/shared/Notifications'));
+const BillingSuspended = lazy(() => import('@billing/pages/shared/Suspended'));
+const BillingNotFound = lazy(() => import('@billing/pages/shared/NotFound'));
+const BillingAdminRevenue = lazy(() => import('@billing/pages/admin/Revenue'));
+const BillingAdminSubscriptions = lazy(() => import('@billing/pages/admin/Subscriptions'));
+const BillingAdminDunning = lazy(() => import('@billing/pages/admin/Dunning'));
+const BillingAdminCoupons = lazy(() => import('@billing/pages/admin/Coupons'));
+const BillingAdminSettings = lazy(() => import('@billing/pages/admin/Settings'));
+
 function PageLoader({ children }: { children: ReactNode }) {
   return (
     <Suspense
@@ -473,6 +494,48 @@ export const appRouter = createBrowserRouter([
       { index: true, element: <PageLoader><TemplatesGallery /></PageLoader> },
       { path: 't/:id', element: <PageLoader><TemplatesStudio /></PageLoader> },
       { path: '*', element: <Navigate to="/templates" replace /> },
+    ],
+  },
+  {
+    path: '/suspended',
+    element: <PageLoader><BillingSuspended /></PageLoader>,
+  },
+  {
+    path: '/billing/admin',
+    element: (
+      <RequireAuth allowedRoles={['super_admin']}>
+        <PageLoader><BillingAppShell role="super_admin" /></PageLoader>
+      </RequireAuth>
+    ),
+    children: [
+      { index: true, element: <Navigate to="revenue" replace /> },
+      { path: 'revenue', element: <PageLoader><BillingAdminRevenue /></PageLoader> },
+      { path: 'subscriptions', element: <PageLoader><BillingAdminSubscriptions /></PageLoader> },
+      { path: 'dunning', element: <PageLoader><BillingAdminDunning /></PageLoader> },
+      { path: 'coupons', element: <PageLoader><BillingAdminCoupons /></PageLoader> },
+      { path: 'settings', element: <PageLoader><BillingAdminSettings /></PageLoader> },
+      { path: 'notifications', element: <PageLoader><BillingNotifications /></PageLoader> },
+      { path: '*', element: <PageLoader><BillingNotFound /></PageLoader> },
+    ],
+  },
+  {
+    path: '/billing',
+    element: (
+      <RequireAuth allowedRoles={['owner', 'manager', 'super_admin']}>
+        <PageLoader><BillingAppShell role="owner" /></PageLoader>
+      </RequireAuth>
+    ),
+    children: [
+      { index: true, element: <PageLoader><BillingOverview /></PageLoader> },
+      { path: 'plans', element: <PageLoader><BillingPlans /></PageLoader> },
+      { path: 'licenses', element: <PageLoader><BillingLicenses /></PageLoader> },
+      { path: 'addons', element: <PageLoader><BillingAddons /></PageLoader> },
+      { path: 'usage', element: <PageLoader><BillingUsage /></PageLoader> },
+      { path: 'invoices', element: <PageLoader><BillingInvoices /></PageLoader> },
+      { path: 'payment-methods', element: <PageLoader><BillingMethods /></PageLoader> },
+      { path: 'notifications', element: <PageLoader><BillingNotifications /></PageLoader> },
+      { path: 'profile', element: <PageLoader><BillingProfile /></PageLoader> },
+      { path: '*', element: <PageLoader><BillingNotFound /></PageLoader> },
     ],
   },
 ]);

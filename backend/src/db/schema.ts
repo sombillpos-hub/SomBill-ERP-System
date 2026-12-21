@@ -73,12 +73,21 @@ export const subscriptionInvoices = pgTable('subscription_invoices', {
   number: text('number').notNull().unique(),
   planId: text('plan_id').notNull().references(() => plans.id),
   amount: money('amount'),
-  status: text('status').notNull(), // paid | pending | overdue | refunded
+  status: text('status').notNull(), // paid | pending | open | failed | overdue | refunded | void
   method: text('method'),
   cycle: text('cycle').notNull().default('Monthly'),
   issuedOn: date('issued_on').notNull(),
   dueOn: date('due_on').notNull(),
-})
+  // ── billing module (2026-12-21) ──
+  lines: jsonb('lines').$type<{ en: string; so: string; qty: number; unit: number; amount: number }[]>().notNull().default([]),
+  subtotal: money('subtotal'),
+  credit: money('credit'),
+  periodStart: date('period_start'),
+  periodEnd: date('period_end'),
+  kind: text('kind').notNull().default('renewal'), // renewal | upgrade | addon | first | manual
+  ref: text('ref'),
+  paidAt: timestamp('paid_at', { withTimezone: true }),
+}, (t) => [index('sub_inv_org').on(t.orgId, t.issuedOn)])
 
 export const inquiries = pgTable('inquiries', {
   id: id(),
@@ -484,4 +493,100 @@ export const whatsappMessages = pgTable('whatsapp_messages', {
   toName: text('to_name').notNull(), phone: text('phone').notNull(), template: text('template').notNull(), body: text('body').notNull(),
   status: text('status').notNull().default('queued'), // queued | sent | delivered | read | failed
   ref: text('ref'), providerId: text('provider_id'), createdBy: uuid('created_by').references(() => users.id), createdAt: createdAt(),
+})
+
+
+/* ───────────────────────── subscription & billing (SaaS) ───────────────────────── */
+export const subStatusEnum = pgEnum('sub_status', ['trialing', 'active', 'past_due', 'suspended', 'canceled'])
+
+/** One row per tenant: the live subscription state machine. */
+export const subscriptions = pgTable('subscriptions', {
+  id: id(), orgId: uuid('org_id').notNull().unique().references(() => organizations.id, { onDelete: 'cascade' }),
+  planId: text('plan_id').notNull().references(() => plans.id),
+  cycle: text('cycle').notNull().default('monthly'), // monthly | yearly
+  status: subStatusEnum('status').notNull().default('trialing'),
+  currentPeriodStart: date('current_period_start').notNull(),
+  currentPeriodEnd: date('current_period_end').notNull(), // renewal date (exclusive)
+  trialEndsAt: date('trial_ends_at'),
+  cancelAtPeriodEnd: boolean('cancel_at_period_end').notNull().default(false),
+  scheduledPlanId: text('scheduled_plan_id').references(() => plans.id),
+  scheduledCycle: text('scheduled_cycle'),
+  autopay: boolean('autopay').notNull().default(true),
+  credit: money('credit'),
+  couponCode: text('coupon_code'),
+  pastDueSince: date('past_due_since'),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+})
+
+/** Add-on catalogue (platform-wide). `grants` raise plan limits per unit. */
+export const addons = pgTable('addons', {
+  id: text('id').primaryKey(), // branch | users5 | wa1000 | storage10 | ai | offline | support
+  name: text('name').notNull(), nameSo: text('name_so').notNull(),
+  price: money('price'), per: text('per').notNull().default('month'), // month | once
+  grants: jsonb('grants').$type<Partial<Record<'branches' | 'users' | 'products' | 'storageGb' | 'whatsapp' | 'terminals', number>>>().notNull().default({}),
+  active: boolean('active').notNull().default(true),
+})
+
+export const subscriptionAddons = pgTable('subscription_addons', {
+  orgId: orgId(), addonId: text('addon_id').notNull().references(() => addons.id),
+  qty: integer('qty').notNull().default(1), createdAt: createdAt(),
+}, (t) => [primaryKey({ columns: [t.orgId, t.addonId] })])
+
+/** Per-branch license keys; devices (POS terminals) pair against a license. */
+export const branchLicenses = pgTable('branch_licenses', {
+  id: id(), orgId: orgId(),
+  key: text('key').notNull().unique(),
+  branchId: uuid('branch_id').references(() => branches.id, { onDelete: 'set null' }),
+  source: text('source').notNull().default('plan'), // plan | addon
+  status: text('status').notNull().default('active'), // active | unassigned | suspended
+  seats: integer('seats').notNull().default(3),
+  activatedOn: date('activated_on'), createdAt: createdAt(),
+}, (t) => [index('lic_org').on(t.orgId)])
+
+export const licenseDevices = pgTable('license_devices', {
+  id: id(), orgId: orgId(), licenseId: uuid('license_id').notNull().references(() => branchLicenses.id, { onDelete: 'cascade' }),
+  name: text('name').notNull(), kind: text('kind').notNull().default('pos'), // pos | tablet | phone
+  fingerprint: text('fingerprint'), pairedAt: timestamp('paired_at', { withTimezone: true }).notNull().defaultNow(), lastSeenAt: timestamp('last_seen_at', { withTimezone: true }),
+})
+
+export const pairingCodes = pgTable('pairing_codes', {
+  code: text('code').primaryKey(), orgId: orgId(), licenseId: uuid('license_id').notNull().references(() => branchLicenses.id, { onDelete: 'cascade' }),
+  expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(), usedAt: timestamp('used_at', { withTimezone: true }),
+})
+
+/** Saved payment methods for paying SomBill (mobile wallets, card token, bank). */
+export const billingMethods = pgTable('billing_methods', {
+  id: id(), orgId: orgId(),
+  kind: text('kind').notNull(), // evc | zaad | edahab | sahal | card | bank
+  label: text('label').notNull(), msisdn: text('msisdn'), holder: text('holder'), expiry: text('expiry'),
+  providerToken: text('provider_token'), isDefault: boolean('is_default').notNull().default(false), verified: boolean('verified').notNull().default(false),
+  createdAt: createdAt(),
+})
+
+/** Every attempt to collect money for a subscription invoice (USSD push, card, bank). */
+export const billingPayments = pgTable('billing_payments', {
+  id: id(), orgId: orgId(), invoiceId: uuid('invoice_id').notNull().references(() => subscriptionInvoices.id, { onDelete: 'cascade' }),
+  methodId: uuid('method_id').references(() => billingMethods.id, { onDelete: 'set null' }),
+  kind: text('kind').notNull(), msisdn: text('msisdn'), amount: money('amount'),
+  status: text('status').notNull().default('pending'), // pending | succeeded | failed
+  provider: text('provider').notNull(), providerRef: text('provider_ref'), failureCode: text('failure_code'), failureMessage: text('failure_message'),
+  createdAt: createdAt(), settledAt: timestamp('settled_at', { withTimezone: true }),
+}, (t) => [index('bpay_invoice').on(t.invoiceId)])
+
+/** Collections workflow for unpaid invoices. */
+export const dunningCases = pgTable('dunning_cases', {
+  id: id(), orgId: orgId(), invoiceId: uuid('invoice_id').notNull().unique().references(() => subscriptionInvoices.id, { onDelete: 'cascade' }),
+  stage: text('stage').notNull().default('retry1'), // retry1 | retry2 | final | suspended | recovered
+  attempts: integer('attempts').notNull().default(1), nextRetryOn: date('next_retry_on'), lastError: text('last_error'),
+  openedOn: date('opened_on').notNull(), closedAt: timestamp('closed_at', { withTimezone: true }),
+})
+
+export const coupons = pgTable('coupons', {
+  code: text('code').primaryKey(), name: text('name').notNull(), nameSo: text('name_so'),
+  kind: text('kind').notNull(), // percent | amount | trial
+  value: numeric('value', { precision: 10, scale: 2, mode: 'number' }).notNull(),
+  duration: text('duration').notNull().default('once'), months: integer('months'),
+  plans: jsonb('plans').$type<string[]>().notNull().default([]),
+  maxRedemptions: integer('max_redemptions'), redeemed: integer('redeemed').notNull().default(0),
+  expiresOn: date('expires_on'), active: boolean('active').notNull().default(true), createdAt: createdAt(),
 })

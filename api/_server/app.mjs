@@ -17681,20 +17681,20 @@ var require_compile = __commonJS({
     var util_1 = require_util();
     var validate_1 = require_validate();
     var SchemaEnv = class {
-      constructor(env2) {
+      constructor(env3) {
         var _a3;
         this.refs = {};
         this.dynamicAnchors = {};
         let schema2;
-        if (typeof env2.schema == "object")
-          schema2 = env2.schema;
-        this.schema = env2.schema;
-        this.schemaId = env2.schemaId;
-        this.root = env2.root || this;
-        this.baseId = (_a3 = env2.baseId) !== null && _a3 !== void 0 ? _a3 : (0, resolve_1.normalizeId)(schema2 === null || schema2 === void 0 ? void 0 : schema2[env2.schemaId || "$id"]);
-        this.schemaPath = env2.schemaPath;
-        this.localRefs = env2.localRefs;
-        this.meta = env2.meta;
+        if (typeof env3.schema == "object")
+          schema2 = env3.schema;
+        this.schema = env3.schema;
+        this.schemaId = env3.schemaId;
+        this.root = env3.root || this;
+        this.baseId = (_a3 = env3.baseId) !== null && _a3 !== void 0 ? _a3 : (0, resolve_1.normalizeId)(schema2 === null || schema2 === void 0 ? void 0 : schema2[env3.schemaId || "$id"]);
+        this.schemaPath = env3.schemaPath;
+        this.localRefs = env3.localRefs;
+        this.meta = env3.meta;
         this.$async = schema2 === null || schema2 === void 0 ? void 0 : schema2.$async;
         this.refs = {};
       }
@@ -17878,15 +17878,15 @@ var require_compile = __commonJS({
           baseId = (0, resolve_1.resolveUrl)(this.opts.uriResolver, baseId, schId);
         }
       }
-      let env2;
+      let env3;
       if (typeof schema2 != "boolean" && schema2.$ref && !(0, util_1.schemaHasRulesButRef)(schema2, this.RULES)) {
         const $ref = (0, resolve_1.resolveUrl)(this.opts.uriResolver, baseId, schema2.$ref);
-        env2 = resolveSchema2.call(this, root, $ref);
+        env3 = resolveSchema2.call(this, root, $ref);
       }
       const { schemaId } = this.opts;
-      env2 = env2 || new SchemaEnv({ schema: schema2, schemaId, root, baseId });
-      if (env2.schema !== env2.root.schema)
-        return env2;
+      env3 = env3 || new SchemaEnv({ schema: schema2, schemaId, root, baseId });
+      if (env3.schema !== env3.root.schema)
+        return env3;
       return void 0;
     }
   }
@@ -19740,8 +19740,8 @@ var require_ref = __commonJS({
       schemaType: "string",
       code(cxt) {
         const { gen, schema: $ref, it } = cxt;
-        const { baseId, schemaEnv: env2, validateName, opts, self } = it;
-        const { root } = env2;
+        const { baseId, schemaEnv: env3, validateName, opts, self } = it;
+        const { root } = env3;
         if (($ref === "#" || $ref === "#/") && baseId === root.baseId)
           return callRootRef();
         const schOrEnv = compile_1.resolveRef.call(self, root, baseId, $ref);
@@ -19751,8 +19751,8 @@ var require_ref = __commonJS({
           return callValidate(schOrEnv);
         return inlineRefSchema(schOrEnv);
         function callRootRef() {
-          if (env2 === root)
-            return callRef(cxt, validateName, env2, env2.$async);
+          if (env3 === root)
+            return callRef(cxt, validateName, env3, env3.$async);
           const rootName = gen.scopeValue("root", { ref: root });
           return callRef(cxt, (0, codegen_1._)`${rootName}.validate`, root, root.$async);
         }
@@ -19782,14 +19782,14 @@ var require_ref = __commonJS({
     exports.getValidate = getValidate;
     function callRef(cxt, v, sch, $async) {
       const { gen, it } = cxt;
-      const { allErrors, schemaEnv: env2, opts } = it;
+      const { allErrors, schemaEnv: env3, opts } = it;
       const passCxt = opts.passContext ? names_1.default.this : codegen_1.nil;
       if ($async)
         callAsyncRef();
       else
         callSyncRef();
       function callAsyncRef() {
-        if (!env2.$async)
+        if (!env3.$async)
           throw new Error("async schema referenced by sync schema");
         const valid = gen.let("valid");
         gen.try(() => {
@@ -37637,7 +37637,7 @@ var require_parse_url = __commonJS({
 var require_form_data = __commonJS({
   "backend/node_modules/light-my-request/lib/form-data.js"(exports, module) {
     "use strict";
-    var { randomUUID } = __require("node:crypto");
+    var { randomUUID: randomUUID2 } = __require("node:crypto");
     var { Readable } = __require("node:stream");
     var textEncoder;
     function isFormDataLike(payload) {
@@ -37645,7 +37645,7 @@ var require_form_data = __commonJS({
     }
     function formDataToStream(formdata) {
       textEncoder = textEncoder ?? new TextEncoder();
-      const boundary = `----formdata-${randomUUID()}`;
+      const boundary = `----formdata-${randomUUID2()}`;
       const prefix = `--${boundary}\r
 Content-Disposition: form-data`;
       const escape3 = (str) => str.replace(/\n/g, "%0A").replace(/\r/g, "%0D").replace(/"/g, "%22");
@@ -53279,7 +53279,7 @@ var require_ms = __commonJS({
 // backend/node_modules/debug/src/common.js
 var require_common2 = __commonJS({
   "backend/node_modules/debug/src/common.js"(exports, module) {
-    function setup(env2) {
+    function setup(env3) {
       createDebug.debug = createDebug;
       createDebug.default = createDebug;
       createDebug.coerce = coerce;
@@ -53288,8 +53288,8 @@ var require_common2 = __commonJS({
       createDebug.enabled = enabled;
       createDebug.humanize = require_ms();
       createDebug.destroy = destroy;
-      Object.keys(env2).forEach((key) => {
-        createDebug[key] = env2[key];
+      Object.keys(env3).forEach((key) => {
+        createDebug[key] = env3[key];
       });
       createDebug.names = [];
       createDebug.skips = [];
@@ -53643,20 +53643,20 @@ var require_supports_color = __commonJS({
     var os2 = __require("os");
     var tty = __require("tty");
     var hasFlag = require_has_flag();
-    var { env: env2 } = process;
+    var { env: env3 } = process;
     var forceColor;
     if (hasFlag("no-color") || hasFlag("no-colors") || hasFlag("color=false") || hasFlag("color=never")) {
       forceColor = 0;
     } else if (hasFlag("color") || hasFlag("colors") || hasFlag("color=true") || hasFlag("color=always")) {
       forceColor = 1;
     }
-    if ("FORCE_COLOR" in env2) {
-      if (env2.FORCE_COLOR === "true") {
+    if ("FORCE_COLOR" in env3) {
+      if (env3.FORCE_COLOR === "true") {
         forceColor = 1;
-      } else if (env2.FORCE_COLOR === "false") {
+      } else if (env3.FORCE_COLOR === "false") {
         forceColor = 0;
       } else {
-        forceColor = env2.FORCE_COLOR.length === 0 ? 1 : Math.min(parseInt(env2.FORCE_COLOR, 10), 3);
+        forceColor = env3.FORCE_COLOR.length === 0 ? 1 : Math.min(parseInt(env3.FORCE_COLOR, 10), 3);
       }
     }
     function translateLevel(level) {
@@ -53684,7 +53684,7 @@ var require_supports_color = __commonJS({
         return 0;
       }
       const min = forceColor || 0;
-      if (env2.TERM === "dumb") {
+      if (env3.TERM === "dumb") {
         return min;
       }
       if (process.platform === "win32") {
@@ -53694,34 +53694,34 @@ var require_supports_color = __commonJS({
         }
         return 1;
       }
-      if ("CI" in env2) {
-        if (["TRAVIS", "CIRCLECI", "APPVEYOR", "GITLAB_CI", "GITHUB_ACTIONS", "BUILDKITE"].some((sign) => sign in env2) || env2.CI_NAME === "codeship") {
+      if ("CI" in env3) {
+        if (["TRAVIS", "CIRCLECI", "APPVEYOR", "GITLAB_CI", "GITHUB_ACTIONS", "BUILDKITE"].some((sign) => sign in env3) || env3.CI_NAME === "codeship") {
           return 1;
         }
         return min;
       }
-      if ("TEAMCITY_VERSION" in env2) {
-        return /^(9\.(0*[1-9]\d*)\.|\d{2,}\.)/.test(env2.TEAMCITY_VERSION) ? 1 : 0;
+      if ("TEAMCITY_VERSION" in env3) {
+        return /^(9\.(0*[1-9]\d*)\.|\d{2,}\.)/.test(env3.TEAMCITY_VERSION) ? 1 : 0;
       }
-      if (env2.COLORTERM === "truecolor") {
+      if (env3.COLORTERM === "truecolor") {
         return 3;
       }
-      if ("TERM_PROGRAM" in env2) {
-        const version3 = parseInt((env2.TERM_PROGRAM_VERSION || "").split(".")[0], 10);
-        switch (env2.TERM_PROGRAM) {
+      if ("TERM_PROGRAM" in env3) {
+        const version3 = parseInt((env3.TERM_PROGRAM_VERSION || "").split(".")[0], 10);
+        switch (env3.TERM_PROGRAM) {
           case "iTerm.app":
             return version3 >= 3 ? 3 : 2;
           case "Apple_Terminal":
             return 2;
         }
       }
-      if (/-256(color)?$/i.test(env2.TERM)) {
+      if (/-256(color)?$/i.test(env3.TERM)) {
         return 2;
       }
-      if (/^screen|^xterm|^vt100|^vt220|^rxvt|color|ansi|cygwin|linux/i.test(env2.TERM)) {
+      if (/^screen|^xterm|^vt100|^vt220|^rxvt|color|ansi|cygwin|linux/i.test(env3.TERM)) {
         return 1;
       }
-      if ("COLORTERM" in env2) {
+      if ("COLORTERM" in env3) {
         return 1;
       }
       return min;
@@ -55706,18 +55706,18 @@ var require_dist6 = __commonJS({
       }
     };
     var R = j((Z, N) => {
-      function T(e) {
+      function T2(e) {
         return typeof e == "string" ? !["false", "0", "no", "off", ""].includes(e.toLowerCase()) : !!e;
       }
       function U(e = process.env) {
         let n = {};
         for (let t of ["ENCODING", "PATH", "QUIET", "DEBUG", "OVERRIDE", "FAST"]) {
           let r = e[`DOTENV_${t}`] != null ? e[`DOTENV_${t}`] : e[`DOTENV_CONFIG_${t}`];
-          r != null && (n[t.toLowerCase()] = t === "ENCODING" || t === "PATH" ? r : T(r));
+          r != null && (n[t.toLowerCase()] = t === "ENCODING" || t === "PATH" ? r : T2(r));
         }
         return n;
       }
-      N.exports = { parseBoolean: T, optionsFromEnv: U };
+      N.exports = { parseBoolean: T2, optionsFromEnv: U };
     });
     var P = j((ee, b2) => {
       var F = __require("fs"), _ = __require("path"), B = __require("os"), { URL: L, fileURLToPath: Q } = __require("url"), { parseBoolean: $, optionsFromEnv: I } = R(), G = /(?:^|^)\s*(?:export\s+)?([\w.-]+)(?:\s*=\s*?|:\s+?)(\s*'(?:\\'|[^'])*'|\s*"(?:\\"|[^"])*"|\s*`(?:\\`|[^`])*`|[^#\r\n]+)?\s*(?:#.*)?(?:$|$)/mg, y = new Uint8Array(256);
@@ -61146,10 +61146,10 @@ var require_crypto = __commonJS({
     "use strict";
     var asn = require_asn1();
     var {
-      createHmac,
+      createHmac: createHmac2,
       createVerify,
       createSign,
-      timingSafeEqual: timingSafeEqual2,
+      timingSafeEqual: timingSafeEqual3,
       createPublicKey,
       constants: {
         RSA_PKCS1_PSS_PADDING,
@@ -61416,7 +61416,7 @@ var require_crypto = __commonJS({
         let options;
         switch (type) {
           case "HS":
-            raw = createHmac(alg, key).update(input2).digest("base64");
+            raw = createHmac2(alg, key).update(input2).digest("base64");
             break;
           case "ES":
             raw = derToJose(directSign(alg, Buffer.from(input2, "utf-8"), key), algorithm).toString("base64");
@@ -61449,7 +61449,7 @@ var require_crypto = __commonJS({
         signature = Buffer.from(signature, "base64");
         if (type === "HS") {
           try {
-            return timingSafeEqual2(createHmac(alg, key).update(input2).digest(), signature);
+            return timingSafeEqual3(createHmac2(alg, key).update(input2).digest(), signature);
           } catch {
             return false;
           }
@@ -83606,6 +83606,11 @@ var can = (...perms) => async (req, _rep) => {
   if (req.auth.role === "owner" || perms.length === 0) return;
   if (!perms.some((p) => req.auth.perms.includes(p))) throw forbidden(`Requires permission: ${perms.join(" or ")}`);
 };
+var roles = (...rs) => async (req) => {
+  ensureAuth(req);
+  if (!req.auth.orgId) throw forbidden("Tenant account required");
+  if (req.auth.role !== "owner" && !rs.includes(req.auth.role)) throw forbidden(`Requires role: ${rs.join(" or ")}`);
+};
 var superAdmin = async (req) => {
   ensureAuth(req);
   if (req.auth.role !== "super_admin") throw forbidden("Super admin only");
@@ -88959,7 +88964,7 @@ function Postgres(a, b2) {
 function parseOptions(a, b2) {
   if (a && a.shared)
     return a;
-  const env2 = process.env, o = (!a || typeof a === "string" ? b2 : a) || {}, { url: url2, multihost } = parseUrl(a), query = [...url2.searchParams].reduce((a2, [b3, c]) => (a2[b3] = c, a2), {}), host = o.hostname || o.host || multihost || url2.hostname || env2.PGHOST || "localhost", port = o.port || url2.port || env2.PGPORT || 5432, user = o.user || o.username || url2.username || env2.PGUSERNAME || env2.PGUSER || osUsername();
+  const env3 = process.env, o = (!a || typeof a === "string" ? b2 : a) || {}, { url: url2, multihost } = parseUrl(a), query = [...url2.searchParams].reduce((a2, [b3, c]) => (a2[b3] = c, a2), {}), host = o.hostname || o.host || multihost || url2.hostname || env3.PGHOST || "localhost", port = o.port || url2.port || env3.PGPORT || 5432, user = o.user || o.username || url2.username || env3.PGUSERNAME || env3.PGUSER || osUsername();
   o.no_prepare && (o.prepare = false);
   query.sslmode && (query.ssl = query.sslmode, delete query.sslmode);
   "timeout" in o && (console.log("The timeout option is deprecated, use idle_timeout instead"), o.idle_timeout = o.timeout);
@@ -88985,24 +88990,24 @@ function parseOptions(a, b2) {
     host: Array.isArray(host) ? host : host.split(",").map((x) => x.split(":")[0]),
     port: Array.isArray(port) ? port : host.split(",").map((x) => parseInt(x.split(":")[1] || port)),
     path: o.path || host.indexOf("/") > -1 && host + "/.s.PGSQL." + port,
-    database: o.database || o.db || (url2.pathname || "").slice(1) || env2.PGDATABASE || user,
+    database: o.database || o.db || (url2.pathname || "").slice(1) || env3.PGDATABASE || user,
     user,
-    pass: o.pass || o.password || url2.password || env2.PGPASSWORD || "",
+    pass: o.pass || o.password || url2.password || env3.PGPASSWORD || "",
     ...Object.entries(defaults).reduce(
       (acc, [k, d]) => {
-        const value = k in o ? o[k] : k in query ? query[k] === "disable" || query[k] === "false" ? false : query[k] : env2["PG" + k.toUpperCase()] || d;
+        const value = k in o ? o[k] : k in query ? query[k] === "disable" || query[k] === "false" ? false : query[k] : env3["PG" + k.toUpperCase()] || d;
         acc[k] = typeof value === "string" && ints.includes(k) ? +value : value;
         return acc;
       },
       {}
     ),
     connection: {
-      application_name: env2.PGAPPNAME || "postgres.js",
+      application_name: env3.PGAPPNAME || "postgres.js",
       ...o.connection,
       ...Object.entries(query).reduce((acc, [k, v]) => (k in defaults || (acc[k] = v), acc), {})
     },
     types: o.types || {},
-    target_session_attrs: tsa(o, url2, env2),
+    target_session_attrs: tsa(o, url2, env3),
     onnotice: o.onnotice,
     onnotify: o.onnotify,
     onclose: o.onclose,
@@ -89014,8 +89019,8 @@ function parseOptions(a, b2) {
     ...mergeUserTypes(o.types)
   };
 }
-function tsa(o, url2, env2) {
-  const x = o.target_session_attrs || url2.searchParams.get("target_session_attrs") || env2.PGTARGETSESSIONATTRS;
+function tsa(o, url2, env3) {
+  const x = o.target_session_attrs || url2.searchParams.get("target_session_attrs") || env3.PGTARGETSESSIONATTRS;
   if (!x || ["read-write", "read-only", "primary", "standby", "prefer-standby"].includes(x))
     return x;
   throw new Error("target_session_attrs " + x + " is not supported");
@@ -92773,26 +92778,34 @@ __export(schema_exports, {
   accTypeEnum: () => accTypeEnum,
   accounts: () => accounts,
   activityLogs: () => activityLogs,
+  addons: () => addons,
   approvalKindEnum: () => approvalKindEnum,
   approvalStatusEnum: () => approvalStatusEnum,
   approvals: () => approvals,
+  billingMethods: () => billingMethods,
+  billingPayments: () => billingPayments,
   bins: () => bins,
+  branchLicenses: () => branchLicenses,
   branches: () => branches,
   brands: () => brands,
   categories: () => categories,
+  coupons: () => coupons,
   customers: () => customers,
   deals: () => deals,
   docSequences: () => docSequences,
+  dunningCases: () => dunningCases,
   expenses: () => expenses,
   inquiries: () => inquiries,
   invoices: () => invoices,
   journalLines: () => journalLines,
   journals: () => journals,
+  licenseDevices: () => licenseDevices,
   moveTypeEnum: () => moveTypeEnum,
   notifications: () => notifications,
   orgStatusEnum: () => orgStatusEnum,
   organizations: () => organizations,
   otpCodes: () => otpCodes,
+  pairingCodes: () => pairingCodes,
   payMethodEnum: () => payMethodEnum,
   payments: () => payments,
   payrollRuns: () => payrollRuns,
@@ -92812,7 +92825,10 @@ __export(schema_exports, {
   stockCounts: () => stockCounts,
   stockLevels: () => stockLevels,
   stockMovements: () => stockMovements,
+  subStatusEnum: () => subStatusEnum,
+  subscriptionAddons: () => subscriptionAddons,
   subscriptionInvoices: () => subscriptionInvoices,
+  subscriptions: () => subscriptions,
   suppliers: () => suppliers,
   transferLines: () => transferLines,
   transfers: () => transfers,
@@ -92879,12 +92895,22 @@ var subscriptionInvoices = pgTable("subscription_invoices", {
   planId: text("plan_id").notNull().references(() => plans.id),
   amount: money("amount"),
   status: text("status").notNull(),
-  // paid | pending | overdue | refunded
+  // paid | pending | open | failed | overdue | refunded | void
   method: text("method"),
   cycle: text("cycle").notNull().default("Monthly"),
   issuedOn: date5("issued_on").notNull(),
-  dueOn: date5("due_on").notNull()
-});
+  dueOn: date5("due_on").notNull(),
+  // ── billing module (2026-12-21) ──
+  lines: jsonb("lines").$type().notNull().default([]),
+  subtotal: money("subtotal"),
+  credit: money("credit"),
+  periodStart: date5("period_start"),
+  periodEnd: date5("period_end"),
+  kind: text("kind").notNull().default("renewal"),
+  // renewal | upgrade | addon | first | manual
+  ref: text("ref"),
+  paidAt: timestamp("paid_at", { withTimezone: true })
+}, (t) => [index("sub_inv_org").on(t.orgId, t.issuedOn)]);
 var inquiries = pgTable("inquiries", {
   id: id(),
   number: text("number").notNull().unique(),
@@ -93487,6 +93513,134 @@ var whatsappMessages = pgTable("whatsapp_messages", {
   createdBy: uuid3("created_by").references(() => users.id),
   createdAt: createdAt()
 });
+var subStatusEnum = pgEnum("sub_status", ["trialing", "active", "past_due", "suspended", "canceled"]);
+var subscriptions = pgTable("subscriptions", {
+  id: id(),
+  orgId: uuid3("org_id").notNull().unique().references(() => organizations.id, { onDelete: "cascade" }),
+  planId: text("plan_id").notNull().references(() => plans.id),
+  cycle: text("cycle").notNull().default("monthly"),
+  // monthly | yearly
+  status: subStatusEnum("status").notNull().default("trialing"),
+  currentPeriodStart: date5("current_period_start").notNull(),
+  currentPeriodEnd: date5("current_period_end").notNull(),
+  // renewal date (exclusive)
+  trialEndsAt: date5("trial_ends_at"),
+  cancelAtPeriodEnd: boolean4("cancel_at_period_end").notNull().default(false),
+  scheduledPlanId: text("scheduled_plan_id").references(() => plans.id),
+  scheduledCycle: text("scheduled_cycle"),
+  autopay: boolean4("autopay").notNull().default(true),
+  credit: money("credit"),
+  couponCode: text("coupon_code"),
+  pastDueSince: date5("past_due_since"),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow()
+});
+var addons = pgTable("addons", {
+  id: text("id").primaryKey(),
+  // branch | users5 | wa1000 | storage10 | ai | offline | support
+  name: text("name").notNull(),
+  nameSo: text("name_so").notNull(),
+  price: money("price"),
+  per: text("per").notNull().default("month"),
+  // month | once
+  grants: jsonb("grants").$type().notNull().default({}),
+  active: boolean4("active").notNull().default(true)
+});
+var subscriptionAddons = pgTable("subscription_addons", {
+  orgId: orgId(),
+  addonId: text("addon_id").notNull().references(() => addons.id),
+  qty: integer2("qty").notNull().default(1),
+  createdAt: createdAt()
+}, (t) => [primaryKey({ columns: [t.orgId, t.addonId] })]);
+var branchLicenses = pgTable("branch_licenses", {
+  id: id(),
+  orgId: orgId(),
+  key: text("key").notNull().unique(),
+  branchId: uuid3("branch_id").references(() => branches.id, { onDelete: "set null" }),
+  source: text("source").notNull().default("plan"),
+  // plan | addon
+  status: text("status").notNull().default("active"),
+  // active | unassigned | suspended
+  seats: integer2("seats").notNull().default(3),
+  activatedOn: date5("activated_on"),
+  createdAt: createdAt()
+}, (t) => [index("lic_org").on(t.orgId)]);
+var licenseDevices = pgTable("license_devices", {
+  id: id(),
+  orgId: orgId(),
+  licenseId: uuid3("license_id").notNull().references(() => branchLicenses.id, { onDelete: "cascade" }),
+  name: text("name").notNull(),
+  kind: text("kind").notNull().default("pos"),
+  // pos | tablet | phone
+  fingerprint: text("fingerprint"),
+  pairedAt: timestamp("paired_at", { withTimezone: true }).notNull().defaultNow(),
+  lastSeenAt: timestamp("last_seen_at", { withTimezone: true })
+});
+var pairingCodes = pgTable("pairing_codes", {
+  code: text("code").primaryKey(),
+  orgId: orgId(),
+  licenseId: uuid3("license_id").notNull().references(() => branchLicenses.id, { onDelete: "cascade" }),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  usedAt: timestamp("used_at", { withTimezone: true })
+});
+var billingMethods = pgTable("billing_methods", {
+  id: id(),
+  orgId: orgId(),
+  kind: text("kind").notNull(),
+  // evc | zaad | edahab | sahal | card | bank
+  label: text("label").notNull(),
+  msisdn: text("msisdn"),
+  holder: text("holder"),
+  expiry: text("expiry"),
+  providerToken: text("provider_token"),
+  isDefault: boolean4("is_default").notNull().default(false),
+  verified: boolean4("verified").notNull().default(false),
+  createdAt: createdAt()
+});
+var billingPayments = pgTable("billing_payments", {
+  id: id(),
+  orgId: orgId(),
+  invoiceId: uuid3("invoice_id").notNull().references(() => subscriptionInvoices.id, { onDelete: "cascade" }),
+  methodId: uuid3("method_id").references(() => billingMethods.id, { onDelete: "set null" }),
+  kind: text("kind").notNull(),
+  msisdn: text("msisdn"),
+  amount: money("amount"),
+  status: text("status").notNull().default("pending"),
+  // pending | succeeded | failed
+  provider: text("provider").notNull(),
+  providerRef: text("provider_ref"),
+  failureCode: text("failure_code"),
+  failureMessage: text("failure_message"),
+  createdAt: createdAt(),
+  settledAt: timestamp("settled_at", { withTimezone: true })
+}, (t) => [index("bpay_invoice").on(t.invoiceId)]);
+var dunningCases = pgTable("dunning_cases", {
+  id: id(),
+  orgId: orgId(),
+  invoiceId: uuid3("invoice_id").notNull().unique().references(() => subscriptionInvoices.id, { onDelete: "cascade" }),
+  stage: text("stage").notNull().default("retry1"),
+  // retry1 | retry2 | final | suspended | recovered
+  attempts: integer2("attempts").notNull().default(1),
+  nextRetryOn: date5("next_retry_on"),
+  lastError: text("last_error"),
+  openedOn: date5("opened_on").notNull(),
+  closedAt: timestamp("closed_at", { withTimezone: true })
+});
+var coupons = pgTable("coupons", {
+  code: text("code").primaryKey(),
+  name: text("name").notNull(),
+  nameSo: text("name_so"),
+  kind: text("kind").notNull(),
+  // percent | amount | trial
+  value: numeric("value", { precision: 10, scale: 2, mode: "number" }).notNull(),
+  duration: text("duration").notNull().default("once"),
+  months: integer2("months"),
+  plans: jsonb("plans").$type().notNull().default([]),
+  maxRedemptions: integer2("max_redemptions"),
+  redeemed: integer2("redeemed").notNull().default(0),
+  expiresOn: date5("expires_on"),
+  active: boolean4("active").notNull().default(true),
+  createdAt: createdAt()
+});
 
 // backend/src/db/index.ts
 var isSupabase = /supabase\.(co|com)/.test(env.DATABASE_URL);
@@ -93832,22 +93986,22 @@ async function aging(orgId2, kind) {
 }
 var accountingRoutes = async (app) => {
   app.addHook("onRequest", app.authenticate);
-  const T = { tags: ["Accounting"] };
+  const T2 = { tags: ["Accounting"] };
   const acct = can("accounting");
   const reports = can("accounting", "reports");
-  app.get("/accounting/accounts", { preHandler: reports, schema: { ...T, summary: "Chart of accounts with live balances (groups rolled up).", querystring: external_exports.object({ asOf: external_exports.string().optional() }) } }, async (req) => accountBalances(db, req.auth.orgId, { to: req.query.asOf }));
+  app.get("/accounting/accounts", { preHandler: reports, schema: { ...T2, summary: "Chart of accounts with live balances (groups rolled up).", querystring: external_exports.object({ asOf: external_exports.string().optional() }) } }, async (req) => accountBalances(db, req.auth.orgId, { to: req.query.asOf }));
   const accBody = external_exports.object({ code: external_exports.string().regex(/^\d{4}$/), name: external_exports.string(), nameSo: external_exports.string().optional(), type: external_exports.enum(["asset", "liability", "equity", "revenue", "expense"]), parentCode: external_exports.string().optional(), isGroup: external_exports.boolean().default(false), contra: external_exports.boolean().default(false), description: external_exports.string().optional() });
-  app.post("/accounting/accounts", { preHandler: acct, schema: { ...T, summary: "Add account.", body: accBody } }, async (req, reply) => {
+  app.post("/accounting/accounts", { preHandler: acct, schema: { ...T2, summary: "Add account.", body: accBody } }, async (req, reply) => {
     const [row] = await db.insert(accounts).values({ ...req.body, orgId: req.auth.orgId }).returning();
     reply.code(201);
     return row;
   });
-  app.patch("/accounting/accounts/:id", { preHandler: acct, schema: { ...T, summary: "Rename / deactivate account (system accounts cannot change type).", params: uuidP, body: accBody.pick({ name: true, nameSo: true, description: true }).partial().extend({ active: external_exports.boolean().optional() }) } }, async (req) => {
+  app.patch("/accounting/accounts/:id", { preHandler: acct, schema: { ...T2, summary: "Rename / deactivate account (system accounts cannot change type).", params: uuidP, body: accBody.pick({ name: true, nameSo: true, description: true }).partial().extend({ active: external_exports.boolean().optional() }) } }, async (req) => {
     const [row] = await db.update(accounts).set(req.body).where(and(eq(accounts.id, req.params.id), eq(accounts.orgId, req.auth.orgId))).returning();
     if (!row) throw notFound("Account");
     return row;
   });
-  app.get("/accounting/journals", { preHandler: reports, schema: { ...T, summary: "Journal entries with lines.", querystring: external_exports.object({ source: external_exports.string().optional(), status: external_exports.string().optional(), q: external_exports.string().optional(), ...range.shape, ...page }) } }, async (req) => {
+  app.get("/accounting/journals", { preHandler: reports, schema: { ...T2, summary: "Journal entries with lines.", querystring: external_exports.object({ source: external_exports.string().optional(), status: external_exports.string().optional(), q: external_exports.string().optional(), ...range.shape, ...page }) } }, async (req) => {
     const { limit, offset, ...pg } = paginate(req.query);
     const q = req.query;
     const rows = await db.select({ j: journals, by: users.name }).from(journals).leftJoin(users, eq(users.id, journals.createdBy)).where(and(
@@ -93861,12 +94015,12 @@ var accountingRoutes = async (app) => {
     const lines = await journalsWithLines(rows.map((r) => r.j.id));
     return { ...pg, items: rows.map((r) => ({ ...r.j, by: r.by ?? "System", auto: r.j.source !== "manual", lines: lines.get(r.j.id) ?? [] })) };
   });
-  app.get("/accounting/journals/:id", { preHandler: reports, schema: { ...T, summary: "Journal detail.", params: uuidP } }, async (req) => {
+  app.get("/accounting/journals/:id", { preHandler: reports, schema: { ...T2, summary: "Journal detail.", params: uuidP } }, async (req) => {
     const j = await db.query.journals.findFirst({ where: and(eq(journals.id, req.params.id), eq(journals.orgId, req.auth.orgId)) });
     if (!j) throw notFound("Journal");
     return { ...j, lines: (await journalsWithLines([j.id])).get(j.id) ?? [] };
   });
-  app.post("/accounting/journals", { preHandler: acct, schema: { ...T, summary: "Manual journal (must balance). Above your journal limit it waits for approval; drafts are allowed.", body: external_exports.object({ date: external_exports.string().optional(), memo: external_exports.string().min(2), ref: external_exports.string().optional(), draft: external_exports.boolean().default(false), lines: external_exports.array(jLine).min(2) }) } }, async (req, reply) => {
+  app.post("/accounting/journals", { preHandler: acct, schema: { ...T2, summary: "Manual journal (must balance). Above your journal limit it waits for approval; drafts are allowed.", body: external_exports.object({ date: external_exports.string().optional(), memo: external_exports.string().min(2), ref: external_exports.string().optional(), draft: external_exports.boolean().default(false), lines: external_exports.array(jLine).min(2) }) } }, async (req, reply) => {
     const total = checkBalanced(req.body.lines);
     const needs = !req.body.draft && total > limitOf(req, "journal");
     const status = req.body.draft ? "draft" : needs ? "pending_approval" : "posted";
@@ -93879,7 +94033,7 @@ var accountingRoutes = async (app) => {
     reply.code(status === "posted" ? 201 : 202);
     return j;
   });
-  app.post("/accounting/journals/:id/post", { preHandler: acct, schema: { ...T, summary: "Post a draft journal.", params: uuidP } }, async (req) => {
+  app.post("/accounting/journals/:id/post", { preHandler: acct, schema: { ...T2, summary: "Post a draft journal.", params: uuidP } }, async (req) => {
     const j = await db.query.journals.findFirst({ where: and(eq(journals.id, req.params.id), eq(journals.orgId, req.auth.orgId), eq(journals.status, "draft")) });
     if (!j) throw notFound("Draft journal");
     const total = (await db.select({ t: sql`sum(debit)::float` }).from(journalLines).where(eq(journalLines.journalId, j.id)))[0].t;
@@ -93890,7 +94044,7 @@ var accountingRoutes = async (app) => {
     const [row] = await db.update(journals).set({ status: "posted", approvedBy: req.auth.userId }).where(eq(journals.id, j.id)).returning();
     return row;
   });
-  app.post("/accounting/journals/:id/reverse", { preHandler: acct, schema: { ...T, summary: "Reverse a posted journal (creates the mirror entry).", params: uuidP, body: external_exports.object({ date: external_exports.string().optional(), reason: external_exports.string().optional() }) } }, async (req) => db.transaction(async (tx) => {
+  app.post("/accounting/journals/:id/reverse", { preHandler: acct, schema: { ...T2, summary: "Reverse a posted journal (creates the mirror entry).", params: uuidP, body: external_exports.object({ date: external_exports.string().optional(), reason: external_exports.string().optional() }) } }, async (req) => db.transaction(async (tx) => {
     const j = await tx.query.journals.findFirst({ where: and(eq(journals.id, req.params.id), eq(journals.orgId, req.auth.orgId)) });
     if (!j) throw notFound("Journal");
     if (j.status !== "posted") throw conflict("bad_status", `Journal is ${j.status}`);
@@ -93899,7 +94053,7 @@ var accountingRoutes = async (app) => {
     await tx.update(journals).set({ status: "reversed" }).where(eq(journals.id, j.id));
     return rev;
   }));
-  app.get("/accounting/ledger", { preHandler: reports, schema: { ...T, summary: "General ledger for one account with running balance.", querystring: external_exports.object({ account: external_exports.string(), ...range.shape }) } }, async (req) => {
+  app.get("/accounting/ledger", { preHandler: reports, schema: { ...T2, summary: "General ledger for one account with running balance.", querystring: external_exports.object({ account: external_exports.string(), ...range.shape }) } }, async (req) => {
     const acc = await db.query.accounts.findFirst({ where: and(eq(accounts.orgId, req.auth.orgId), eq(accounts.code, req.query.account)) });
     if (!acc) throw notFound("Account");
     const debitNormal = acc.type === "asset" || acc.type === "expense";
@@ -93913,7 +94067,7 @@ var accountingRoutes = async (app) => {
     let bal = opening;
     return { account: acc, opening, lines: rows.map((r) => ({ ...r, balance: bal = round2(bal + sign(r.debit, r.credit)) })), closing: bal };
   });
-  app.get("/reports/trial-balance", { preHandler: reports, schema: { ...T, summary: "Trial balance.", querystring: external_exports.object({ asOf: external_exports.string().optional() }) } }, async (req) => {
+  app.get("/reports/trial-balance", { preHandler: reports, schema: { ...T2, summary: "Trial balance.", querystring: external_exports.object({ asOf: external_exports.string().optional() }) } }, async (req) => {
     const rows = (await accountBalances(db, req.auth.orgId, { to: req.query.asOf })).filter((r) => !r.isGroup && (r.debit || r.credit));
     const items = rows.map((r) => {
       const net2 = round2(r.debit - r.credit);
@@ -93923,7 +94077,7 @@ var accountingRoutes = async (app) => {
     const credit = round2(items.reduce((a, i) => a + i.credit, 0));
     return { asOf: req.query.asOf ?? today(), items, totals: { debit, credit, balanced: Math.abs(debit - credit) < 0.01 } };
   });
-  app.get("/reports/profit-loss", { preHandler: reports, schema: { ...T, summary: "Profit & loss for a period (optionally per branch), with monthly series.", querystring: range } }, async (req) => {
+  app.get("/reports/profit-loss", { preHandler: reports, schema: { ...T2, summary: "Profit & loss for a period (optionally per branch), with monthly series.", querystring: range } }, async (req) => {
     const from = req.query.from ?? `${today().slice(0, 4)}-01-01`;
     const to = req.query.to ?? today();
     const rows = await accountBalances(db, req.auth.orgId, { from, to, branchId: req.query.branchId });
@@ -93940,7 +94094,7 @@ var accountingRoutes = async (app) => {
       where j.org_id = ${req.auth.orgId} and j.status in ('posted','reversed') and j.source <> 'opening' and j.date between ${from} and ${to} group by 1 order by 1`);
     return { from, to, revenue: rev.map(({ code, name, nameSo, balance }) => ({ code, name, nameSo, amount: balance })), expenses: exp.map(({ code, name, nameSo, balance }) => ({ code, name, nameSo, amount: balance })), totals: { revenue, cogs, grossProfit: round2(revenue - cogs), operatingExpenses: opex, netProfit: round2(revenue - cogs - opex), grossMargin: revenue ? round2((revenue - cogs) / revenue * 100) : 0 }, monthly };
   });
-  app.get("/reports/balance-sheet", { preHandler: reports, schema: { ...T, summary: "Balance sheet (current-year profit shown inside equity).", querystring: external_exports.object({ asOf: external_exports.string().optional() }) } }, async (req) => {
+  app.get("/reports/balance-sheet", { preHandler: reports, schema: { ...T2, summary: "Balance sheet (current-year profit shown inside equity).", querystring: external_exports.object({ asOf: external_exports.string().optional() }) } }, async (req) => {
     const rows = await accountBalances(db, req.auth.orgId, { to: req.query.asOf });
     const pick2 = (t) => rows.filter((r) => r.type === t && (r.balance || r.isGroup)).map(({ code, name, nameSo, balance, isGroup, parentCode }) => ({ code, name, nameSo, balance, isGroup, parentCode }));
     const assets = sumType(rows, "asset");
@@ -93955,7 +94109,7 @@ var accountingRoutes = async (app) => {
       totals: { assets, liabilities, equity: round2(equity + profit), balanced: Math.abs(assets - (liabilities + equity + profit)) < 0.01 }
     };
   });
-  app.get("/reports/cash-flow", { preHandler: reports, schema: { ...T, summary: "Cash flow: movement of cash, mobile-money and bank accounts by source.", querystring: range } }, async (req) => {
+  app.get("/reports/cash-flow", { preHandler: reports, schema: { ...T2, summary: "Cash flow: movement of cash, mobile-money and bank accounts by source.", querystring: range } }, async (req) => {
     const from = req.query.from ?? `${today().slice(0, 7)}-01`;
     const to = req.query.to ?? today();
     const bySource = await db.execute(sql`select j.source, coalesce(sum(l.debit),0)::float as cash_in, coalesce(sum(l.credit),0)::float as cash_out
@@ -93967,9 +94121,9 @@ var accountingRoutes = async (app) => {
     const wallets = (await accountBalances(db, req.auth.orgId, { to })).filter((r) => r.parentCode === "1001").map(({ code, name, balance }) => ({ code, name, balance }));
     return { from, to, bySource, daily, wallets };
   });
-  app.get("/reports/receivables", { preHandler: can("accounting", "reports", "customers"), schema: { ...T, summary: "AR aging (current, 1-30, 31-60, 61-90, 90+)." } }, async (req) => aging(req.auth.orgId, "ar"));
-  app.get("/reports/payables", { preHandler: can("accounting", "reports", "purchases"), schema: { ...T, summary: "AP aging." } }, async (req) => aging(req.auth.orgId, "ap"));
-  app.get("/reports/zakat", { preHandler: reports, schema: { ...T, summary: "Zakat estimate (2.5% of net zakatable assets above nisab) and sales-tax payable.", querystring: external_exports.object({ nisabUSD: external_exports.coerce.number().default(6120) }) } }, async (req) => {
+  app.get("/reports/receivables", { preHandler: can("accounting", "reports", "customers"), schema: { ...T2, summary: "AR aging (current, 1-30, 31-60, 61-90, 90+)." } }, async (req) => aging(req.auth.orgId, "ar"));
+  app.get("/reports/payables", { preHandler: can("accounting", "reports", "purchases"), schema: { ...T2, summary: "AP aging." } }, async (req) => aging(req.auth.orgId, "ap"));
+  app.get("/reports/zakat", { preHandler: reports, schema: { ...T2, summary: "Zakat estimate (2.5% of net zakatable assets above nisab) and sales-tax payable.", querystring: external_exports.object({ nisabUSD: external_exports.coerce.number().default(6120) }) } }, async (req) => {
     const rows = await accountBalances(db, req.auth.orgId);
     const bal = (code) => rows.find((r) => r.code === code)?.balance ?? 0;
     const cash = bal("1001");
@@ -93979,7 +94133,7 @@ var accountingRoutes = async (app) => {
     const base = round2(cash + receivables + inventory - currentLiabilities);
     return { cash, receivables, inventory, currentLiabilities, zakatableBase: base, nisab: req.query.nisabUSD, due: base >= req.query.nisabUSD ? round2(base * 0.025) : 0, salesTaxPayable: bal(ACC.salesTax) };
   });
-  app.post("/accounting/close", { preHandler: acct, schema: { ...T, summary: "Close the books through a date (month-end). Posting into a closed period is then refused.", body: external_exports.object({ through: external_exports.string().regex(/^\d{4}-\d{2}-\d{2}$/) }) } }, async (req) => {
+  app.post("/accounting/close", { preHandler: acct, schema: { ...T2, summary: "Close the books through a date (month-end). Posting into a closed period is then refused.", body: external_exports.object({ through: external_exports.string().regex(/^\d{4}-\d{2}-\d{2}$/) }) } }, async (req) => {
     if (req.auth.role !== "owner" && !["manager", "accountant"].includes(req.auth.role)) throw badRequest("forbidden", "Not allowed");
     const org = await db.query.organizations.findFirst({ where: eq(organizations.id, req.auth.orgId) });
     const pending = await db.select({ n: sql`count(*)::int` }).from(journals).where(and(eq(journals.orgId, req.auth.orgId), inArray(journals.status, ["draft", "pending_approval"]), lte(journals.date, req.body.through)));
@@ -93988,13 +94142,13 @@ var accountingRoutes = async (app) => {
     await logActivity(db, { orgId: req.auth.orgId, userId: req.auth.userId, action: `Closed books through ${req.body.through}`, module: "Accounting", severity: "warning" });
     return { closedThrough: req.body.through };
   });
-  app.get("/expenses", { preHandler: can("expenses", "accounting"), schema: { ...T, summary: "Expenses.", querystring: external_exports.object({ status: external_exports.string().optional(), category: external_exports.string().optional(), ...range.shape, ...page }) } }, async (req) => {
+  app.get("/expenses", { preHandler: can("expenses", "accounting"), schema: { ...T2, summary: "Expenses.", querystring: external_exports.object({ status: external_exports.string().optional(), category: external_exports.string().optional(), ...range.shape, ...page }) } }, async (req) => {
     const { limit, offset, ...pg } = paginate(req.query);
     const q = req.query;
     const items = await db.select({ e: expenses, branch: branches.name, by: users.name }).from(expenses).leftJoin(branches, eq(branches.id, expenses.branchId)).leftJoin(users, eq(users.id, expenses.createdBy)).where(and(eq(expenses.orgId, req.auth.orgId), q.status ? eq(expenses.status, q.status) : void 0, q.category ? eq(expenses.category, q.category) : void 0, q.from ? gte(expenses.date, q.from) : void 0, q.to ? lte(expenses.date, q.to) : void 0, q.branchId ? eq(expenses.branchId, q.branchId) : void 0)).orderBy(desc(expenses.date)).limit(limit).offset(offset);
     return { ...pg, items: items.map((i) => ({ ...i.e, branch: i.branch, by: i.by })) };
   });
-  app.post("/expenses", { preHandler: can("expenses"), schema: { ...T, summary: "Record expense. Within your limit it posts immediately; above it goes to approval.", body: external_exports.object({
+  app.post("/expenses", { preHandler: can("expenses"), schema: { ...T2, summary: "Record expense. Within your limit it posts immediately; above it goes to approval.", body: external_exports.object({
     date: external_exports.string().optional(),
     category: external_exports.enum(["rent", "salaries", "utilities", "transport", "marketing", "telecom", "maintenance", "bank_fees", "misc"]),
     description: external_exports.string().min(2),
@@ -94016,7 +94170,7 @@ var accountingRoutes = async (app) => {
     reply.code(needs ? 202 : 201);
     return e;
   });
-  app.get("/payments", { preHandler: can("accounting", "reports"), schema: { ...T, summary: "Cash book: every money-in / money-out with method.", querystring: external_exports.object({ direction: external_exports.enum(["in", "out"]).optional(), method: external_exports.string().optional(), kind: external_exports.string().optional(), ...range.shape, ...page }) } }, async (req) => {
+  app.get("/payments", { preHandler: can("accounting", "reports"), schema: { ...T2, summary: "Cash book: every money-in / money-out with method.", querystring: external_exports.object({ direction: external_exports.enum(["in", "out"]).optional(), method: external_exports.string().optional(), kind: external_exports.string().optional(), ...range.shape, ...page }) } }, async (req) => {
     const { limit, offset, ...pg } = paginate(req.query);
     const q = req.query;
     const where = and(eq(payments.orgId, req.auth.orgId), q.direction ? eq(payments.direction, q.direction) : void 0, q.method ? sql`${payments.method} = ${q.method}` : void 0, q.kind ? eq(payments.kind, q.kind) : void 0, q.from ? gte(payments.createdAt, new Date(q.from)) : void 0, q.to ? lte(payments.createdAt, /* @__PURE__ */ new Date(q.to + "T23:59:59")) : void 0);
@@ -94250,9 +94404,9 @@ async function createOtp(u, destination, channel, purpose) {
 }
 var tokenRes = external_exports.object({ accessToken: external_exports.string(), refreshToken: external_exports.string() }).passthrough();
 var authRoutes = async (app) => {
-  const T = { tags: ["Auth"], security: [] };
+  const T2 = { tags: ["Auth"], security: [] };
   const strict = { config: { rateLimit: { max: 10, timeWindow: "1 minute" } } };
-  app.post("/login", { ...strict, schema: { ...T, summary: "Email + password login (all dashboards). Returns tokens or an MFA challenge.", body: external_exports.object({ email: external_exports.string().email(), password: external_exports.string().min(1) }) } }, async (req) => {
+  app.post("/login", { ...strict, schema: { ...T2, summary: "Email + password login (all dashboards). Returns tokens or an MFA challenge.", body: external_exports.object({ email: external_exports.string().email(), password: external_exports.string().min(1) }) } }, async (req) => {
     const u = await db.query.users.findFirst({ where: sql`lower(${users.email}) = lower(${req.body.email})` });
     if (!u) throw unauthorized("Wrong email or password");
     assertNotLocked(u);
@@ -94263,7 +94417,7 @@ var authRoutes = async (app) => {
     if (u.twoFactor && u.phone) return { mfaRequired: true, ...await createOtp(u, u.phone, "sms", "mfa") };
     return issueTokens(app, req, u, "password");
   });
-  app.post("/pin", { ...strict, schema: { ...T, summary: "POS PIN login on a registered terminal (Cashier / Sales).", body: external_exports.object({ org: external_exports.string().describe("organization slug"), branch: external_exports.string().describe("branch code or id"), pin: external_exports.string().regex(/^\d{4,6}$/), terminal: external_exports.string().optional() }) } }, async (req) => {
+  app.post("/pin", { ...strict, schema: { ...T2, summary: "POS PIN login on a registered terminal (Cashier / Sales).", body: external_exports.object({ org: external_exports.string().describe("organization slug"), branch: external_exports.string().describe("branch code or id"), pin: external_exports.string().regex(/^\d{4,6}$/), terminal: external_exports.string().optional() }) } }, async (req) => {
     const org = await db.query.organizations.findFirst({ where: eq(organizations.slug, req.body.org) });
     if (!org) throw notFound("Organization");
     const br = await db.query.branches.findFirst({ where: and(eq(branches.orgId, org.id), sql`(${branches.code} = ${req.body.branch} or ${branches.id}::text = ${req.body.branch})`) });
@@ -94275,12 +94429,12 @@ var authRoutes = async (app) => {
     }
     throw unauthorized("Wrong PIN");
   });
-  app.post("/otp/request", { ...strict, schema: { ...T, summary: "Passwordless login: send a 6-digit code by SMS / WhatsApp / email.", body: external_exports.object({ phone: external_exports.string().optional(), email: external_exports.string().email().optional(), channel: external_exports.enum(["sms", "whatsapp", "email"]).default("sms") }).refine((b2) => b2.phone || b2.email, "phone or email required") } }, async (req) => {
+  app.post("/otp/request", { ...strict, schema: { ...T2, summary: "Passwordless login: send a 6-digit code by SMS / WhatsApp / email.", body: external_exports.object({ phone: external_exports.string().optional(), email: external_exports.string().email().optional(), channel: external_exports.enum(["sms", "whatsapp", "email"]).default("sms") }).refine((b2) => b2.phone || b2.email, "phone or email required") } }, async (req) => {
     const { phone: phone2, email: email3, channel } = req.body;
     const u = phone2 ? await db.query.users.findFirst({ where: and(sql`regexp_replace(${users.phone}, '[^0-9]', '', 'g') = ${digits(phone2)}`, eq(users.status, "active")) }) : await db.query.users.findFirst({ where: and(sql`lower(${users.email}) = lower(${email3})`, eq(users.status, "active")) });
     return createOtp(u ?? null, phone2 ?? email3, email3 && !phone2 ? "email" : channel, "login");
   });
-  app.post("/otp/verify", { ...strict, schema: { ...T, summary: "Verify an OTP (login or MFA step) and receive tokens.", body: external_exports.object({ challengeId: external_exports.string().uuid(), code: external_exports.string().regex(/^\d{6}$/) }) } }, async (req) => {
+  app.post("/otp/verify", { ...strict, schema: { ...T2, summary: "Verify an OTP (login or MFA step) and receive tokens.", body: external_exports.object({ challengeId: external_exports.string().uuid(), code: external_exports.string().regex(/^\d{6}$/) }) } }, async (req) => {
     const c = await db.query.otpCodes.findFirst({ where: and(eq(otpCodes.id, req.body.challengeId), isNull(otpCodes.consumedAt), gt(otpCodes.expiresAt, /* @__PURE__ */ new Date())) });
     if (!c || !c.userId || c.attempts >= 5) throw unauthorized("Code expired or invalid");
     if (c.codeHash !== sha2562(req.body.code)) {
@@ -94292,7 +94446,7 @@ var authRoutes = async (app) => {
     if (!u) throw unauthorized();
     return issueTokens(app, req, u, c.purpose === "mfa" ? "password" : "otp");
   });
-  app.post("/refresh", { schema: { ...T, summary: "Rotate the refresh token and get a new access token.", body: external_exports.object({ refreshToken: external_exports.string() }), response: { 200: tokenRes } } }, async (req) => {
+  app.post("/refresh", { schema: { ...T2, summary: "Rotate the refresh token and get a new access token.", body: external_exports.object({ refreshToken: external_exports.string() }), response: { 200: tokenRes } } }, async (req) => {
     const [sid, secret] = req.body.refreshToken.split(".");
     if (!sid || !secret || !external_exports.string().uuid().safeParse(sid).success) throw unauthorized("Invalid refresh token");
     const s = await db.query.sessions.findFirst({ where: and(eq(sessions.id, sid), isNull(sessions.revokedAt), gt(sessions.expiresAt, /* @__PURE__ */ new Date())) });
@@ -94353,8 +94507,768 @@ function verifyOverride(app, token, orgId2) {
   }
 }
 
-// backend/src/modules/catalog.ts
+// backend/src/lib/payments.ts
+import { randomUUID, createHmac, timingSafeEqual as timingSafeEqual2 } from "node:crypto";
+var MOBILE = ["evc", "zaad", "edahab", "sahal"];
+var env2 = (k) => process.env[k] ?? "";
+var driver = () => env2("PAYMENT_DRIVER") || "simulator";
+function normalizeMsisdn(v) {
+  const d = v.replace(/\D/g, "");
+  if (d.startsWith("252")) return d;
+  if (d.startsWith("0")) return "252" + d.slice(1);
+  return "252" + d;
+}
+async function simulate(r) {
+  const ref = `${r.kind.toUpperCase()}-${Math.floor(1e5 + Math.random() * 899999)}`;
+  if (r.kind === "bank") return { status: "pending", provider: "bank", providerRef: ref };
+  const digits2 = (r.msisdn ?? r.token ?? "").replace(/\D/g, "");
+  if (digits2.endsWith("0000")) return { status: "failed", provider: "simulator", providerRef: ref, failureCode: "insufficient_funds", failureMessage: "Insufficient wallet balance" };
+  return { status: "succeeded", provider: "simulator", providerRef: ref };
+}
+async function waafipay(r) {
+  if (r.kind === "bank") return { status: "pending", provider: "bank" };
+  if (r.kind === "card") return { status: "failed", provider: "card", failureCode: "not_configured", failureMessage: "Card processor not configured" };
+  const body = {
+    schemaVersion: "1.0",
+    requestId: randomUUID(),
+    timestamp: (/* @__PURE__ */ new Date()).toISOString(),
+    channelName: "WEB",
+    serviceName: "API_PURCHASE",
+    serviceParams: {
+      merchantUid: env2("WAAFIPAY_MERCHANT_UID"),
+      apiUserId: env2("WAAFIPAY_API_USER_ID"),
+      apiKey: env2("WAAFIPAY_API_KEY"),
+      paymentMethod: "mwallet_account",
+      payerInfo: { accountNo: normalizeMsisdn(r.msisdn ?? "") },
+      transactionInfo: { referenceId: r.reference, invoiceId: r.reference, amount: r.amount.toFixed(2), currency: r.currency, description: r.description }
+    }
+  };
+  const res = await fetch(env2("WAAFIPAY_URL") || "https://api.waafipay.net/asm", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(9e4) });
+  const j = await res.json().catch(() => ({}));
+  const ok = j.responseCode === "2001" && (j.params?.state ?? "APPROVED") === "APPROVED";
+  return ok ? { status: "succeeded", provider: "waafipay", providerRef: j.params?.transactionId } : { status: "failed", provider: "waafipay", providerRef: j.params?.transactionId, failureCode: j.responseCode ?? String(res.status), failureMessage: j.responseMsg ?? "Payment declined" };
+}
+async function charge(r) {
+  if (MOBILE.includes(r.kind) && !r.msisdn) return { status: "failed", provider: "validation", failureCode: "msisdn_required", failureMessage: "Phone number required for mobile money" };
+  try {
+    return driver() === "waafipay" ? await waafipay(r) : await simulate(r);
+  } catch (e) {
+    return { status: "failed", provider: driver(), failureCode: "gateway_error", failureMessage: e.message };
+  }
+}
+function verifyWebhook(rawBody, signature) {
+  const secret = env2("PAYMENT_WEBHOOK_SECRET");
+  if (!secret) return process.env.NODE_ENV !== "production";
+  if (!signature) return false;
+  const expected = "sha256=" + createHmac("sha256", secret).update(rawBody).digest("hex");
+  const a = Buffer.from(expected), b2 = Buffer.from(signature);
+  return a.length === b2.length && timingSafeEqual2(a, b2);
+}
+
+// backend/src/lib/billing.ts
+var TERMINALS = { starter: 2, pro: 10, enterprise: null };
+var RETRY_DAYS = [1, 3, 5];
+async function getSubscription(tx, orgId2) {
+  const s = await tx.query.subscriptions.findFirst({ where: eq(subscriptions.orgId, orgId2) });
+  if (s) return s;
+  const org = await tx.query.organizations.findFirst({ where: eq(organizations.id, orgId2) });
+  if (!org) throw notFound("Organization");
+  const start = today();
+  const [row] = await tx.insert(subscriptions).values({
+    orgId: orgId2,
+    planId: org.planId,
+    cycle: org.billingCycle === "yearly" ? "yearly" : "monthly",
+    status: org.status === "trial" ? "trialing" : org.status === "suspended" ? "suspended" : "active",
+    currentPeriodStart: start,
+    currentPeriodEnd: addDays(start, 30),
+    trialEndsAt: org.status === "trial" ? addDays(start, 14) : null
+  }).onConflictDoNothing().returning();
+  return row ?? await tx.query.subscriptions.findFirst({ where: eq(subscriptions.orgId, orgId2) });
+}
+var priceOf = (p, c) => c === "yearly" ? p.yearly : p.monthly;
+var monthlyOf = (p, c) => c === "yearly" ? round2(p.yearly / 12) : p.monthly;
+async function ownedAddons(tx, orgId2) {
+  return tx.select({ id: addons.id, name: addons.name, nameSo: addons.nameSo, price: addons.price, per: addons.per, grants: addons.grants, qty: subscriptionAddons.qty }).from(subscriptionAddons).innerJoin(addons, eq(addons.id, subscriptionAddons.addonId)).where(eq(subscriptionAddons.orgId, orgId2));
+}
+var recurringOf = (owned) => round2(owned.filter((a) => a.per === "month").reduce((s, a) => s + a.price * a.qty, 0));
+async function limitsFor(tx, orgId2) {
+  const sub = await getSubscription(tx, orgId2);
+  const plan = await tx.query.plans.findFirst({ where: eq(plans.id, sub.planId) });
+  const owned = await ownedAddons(tx, orgId2);
+  const base = { branches: plan.limits.branches, users: plan.limits.users, products: plan.limits.products, storageGb: plan.limits.storageGb, whatsapp: plan.limits.whatsapp, terminals: TERMINALS[plan.id] ?? null };
+  const [{ wa }] = await tx.execute(sql`select coalesce(sum((l->>'qty')::int),0)::int as wa from ${subscriptionInvoices} i, jsonb_array_elements(i.lines) l
+    where i.org_id = ${orgId2} and i.kind = 'addon' and i.status = 'paid' and l->>'addonId' = 'wa1000' and i.issued_on >= date_trunc('month', now())`);
+  const out = { ...base };
+  for (const k of Object.keys(out)) {
+    if (out[k] === null) continue;
+    for (const a of owned) if (a.per === "month") out[k] = out[k] + (a.grants[k] ?? 0) * a.qty;
+  }
+  if (out.whatsapp !== null) out.whatsapp += wa * 1e3;
+  return { sub, plan, owned, limits: out };
+}
+async function usageFor(tx, orgId2) {
+  const c = async (q) => (await q)[0]?.n ?? 0;
+  const [br, us, pr, term, wa] = await Promise.all([
+    c(tx.select({ n: sql`count(*)::int` }).from(branches).where(and(eq(branches.orgId, orgId2), eq(branches.status, "open")))),
+    c(tx.select({ n: sql`count(*)::int` }).from(users).where(and(eq(users.orgId, orgId2), ne(users.status, "disabled")))),
+    c(tx.select({ n: sql`count(*)::int` }).from(products).where(and(eq(products.orgId, orgId2), ne(products.status, "archived")))),
+    c(tx.select({ n: sql`count(*)::int` }).from(licenseDevices).where(eq(licenseDevices.orgId, orgId2))),
+    c(tx.select({ n: sql`count(*)::int` }).from(whatsappMessages).where(and(eq(whatsappMessages.orgId, orgId2), gte(whatsappMessages.createdAt, sql`date_trunc('month', now())`))))
+  ]);
+  return { branches: br, users: us, products: pr, terminals: term, whatsapp: wa, storageGb: round2(0.4 + pr * 0.012) };
+}
+async function assertWithinLimit(tx, orgId2, key, adding = 1) {
+  const { limits, plan } = await limitsFor(tx, orgId2);
+  const lim = limits[key];
+  if (lim === null) return;
+  const used = (await usageFor(tx, orgId2))[key];
+  if (used + adding > lim) {
+    throw new AppError(402, "plan_limit", `Your ${plan.name} plan allows ${lim} ${key}. Buy an add-on or upgrade.`, {
+      key,
+      limit: lim,
+      used,
+      plan: plan.id,
+      suggestions: { addon: key === "branches" || key === "terminals" ? "branch" : key === "users" ? "users5" : key === "whatsapp" ? "wa1000" : key === "storageGb" ? "storage10" : null, upgradeTo: plan.id === "starter" ? "pro" : "enterprise" }
+    });
+  }
+}
+function quoteChange(sub, from, to, toCycle, recurring, on = today()) {
+  const days = Math.max(1, daysBetween(sub.currentPeriodStart, sub.currentPeriodEnd));
+  const left = Math.max(0, daysBetween(on, sub.currentPeriodEnd));
+  const frac = left / days;
+  const fromCycle = sub.cycle;
+  const same = from.id === to.id && fromCycle === toCycle;
+  const isUp = monthlyOf(to, toCycle) > monthlyOf(from, fromCycle) || toCycle === "yearly" && fromCycle === "monthly" && to.id === from.id;
+  const nextAmount = round2(priceOf(to, toCycle) + recurring);
+  if (same) return { kind: "same", credit: 0, charge: 0, dueNow: 0, nextAmount, effective: sub.currentPeriodEnd, daysLeft: left, lines: [] };
+  if (sub.status === "trialing") {
+    const amt = priceOf(to, toCycle);
+    return { kind: "start", credit: 0, charge: amt, dueNow: amt, nextAmount, effective: on, daysLeft: left, lines: [{ en: `${to.name} \u2014 first ${toCycle === "yearly" ? "year" : "month"}`, so: `${to.name} \u2014 ${toCycle === "yearly" ? "sanadka koowaad" : "bisha koowaad"}`, qty: 1, unit: amt, amount: amt }] };
+  }
+  if (!isUp) return { kind: "downgrade", credit: 0, charge: 0, dueNow: 0, nextAmount, effective: sub.currentPeriodEnd, daysLeft: left, lines: [] };
+  const credit = round2(priceOf(from, fromCycle) * frac);
+  const chargeAmt = toCycle === "yearly" ? priceOf(to, toCycle) : round2(priceOf(to, toCycle) * frac);
+  const lines = [
+    { en: `${to.name} \u2014 ${toCycle === "yearly" ? "yearly" : `prorated ${left} days`}`, so: `${to.name} \u2014 ${toCycle === "yearly" ? "sanadle" : `qayb ${left} maalmood`}`, qty: 1, unit: chargeAmt, amount: chargeAmt },
+    { en: `Unused time on ${from.name}`, so: `Waqtiga aan la isticmaalin ee ${from.name}`, qty: 1, unit: -credit, amount: -credit }
+  ];
+  return { kind: "upgrade", credit, charge: chargeAmt, dueNow: Math.max(0, round2(chargeAmt - credit)), nextAmount, effective: on, daysLeft: left, lines };
+}
+async function createInvoice(tx, orgId2, o) {
+  const subtotal = round2(o.lines.reduce((s, l) => s + l.amount, 0));
+  const credit = round2(Math.min(Math.max(0, subtotal), o.credit ?? 0));
+  if (subtotal < 0) await tx.update(subscriptions).set({ credit: sql`${subscriptions.credit} + ${-subtotal}` }).where(eq(subscriptions.orgId, orgId2));
+  const [{ n }] = await tx.execute(sql`select nextval('billing_invoice_seq')::int as n`);
+  const issued = today();
+  const [inv] = await tx.insert(subscriptionInvoices).values({
+    orgId: orgId2,
+    number: `SB-${issued.slice(0, 4)}-${n}`,
+    planId: o.planId,
+    lines: o.lines,
+    subtotal,
+    credit,
+    amount: Math.max(0, round2(subtotal - credit)),
+    status: "open",
+    cycle: o.cycle === "yearly" ? "Yearly" : "Monthly",
+    issuedOn: issued,
+    dueOn: addDays(issued, o.dueInDays ?? 0),
+    periodStart: o.periodStart ?? issued,
+    periodEnd: o.periodEnd ?? null,
+    kind: o.kind
+  }).returning();
+  if (credit > 0) await tx.update(subscriptions).set({ credit: sql`greatest(${subscriptions.credit} - ${credit}, 0)` }).where(eq(subscriptions.orgId, orgId2));
+  return inv;
+}
+async function resolveMethod(orgId2, w) {
+  if (w.methodId) {
+    const m = await db.query.billingMethods.findFirst({ where: and(eq(billingMethods.id, w.methodId), eq(billingMethods.orgId, orgId2)) });
+    if (!m) throw notFound("Payment method");
+    return { methodId: m.id, kind: m.kind, msisdn: m.msisdn, token: m.providerToken };
+  }
+  if (w.kind) return { methodId: null, kind: w.kind, msisdn: w.msisdn ?? null, token: null };
+  const d = await db.query.billingMethods.findFirst({ where: and(eq(billingMethods.orgId, orgId2), eq(billingMethods.isDefault, true)) });
+  if (!d) throw new AppError(400, "no_payment_method", "Add a payment method first");
+  return { methodId: d.id, kind: d.kind, msisdn: d.msisdn, token: d.providerToken };
+}
+async function collectInvoice(orgId2, invoiceId, w, onPaid) {
+  const inv = await db.query.subscriptionInvoices.findFirst({ where: and(eq(subscriptionInvoices.id, invoiceId), eq(subscriptionInvoices.orgId, orgId2)) });
+  if (!inv) throw notFound("Invoice");
+  if (inv.status === "paid") throw new AppError(409, "already_paid", "Invoice is already paid");
+  const m = await resolveMethod(orgId2, w);
+  const result = inv.amount <= 0 ? { status: "succeeded", provider: "credit", providerRef: "CREDIT" } : await charge({ kind: m.kind, msisdn: m.msisdn, token: m.token, amount: inv.amount, currency: "USD", reference: inv.number, description: `SomBill ${inv.number}` });
+  return db.transaction(async (tx) => {
+    const [payment] = await tx.insert(billingPayments).values({
+      orgId: orgId2,
+      invoiceId,
+      methodId: m.methodId,
+      kind: m.kind,
+      msisdn: m.msisdn,
+      amount: inv.amount,
+      status: result.status,
+      provider: result.provider,
+      providerRef: result.providerRef,
+      failureCode: result.failureCode,
+      failureMessage: result.failureMessage,
+      settledAt: result.status === "pending" ? null : /* @__PURE__ */ new Date()
+    }).returning();
+    if (result.status === "succeeded") await markPaid(tx, orgId2, inv.id, m.kind, result.providerRef ?? null, onPaid);
+    else if (result.status === "failed") await markFailed(tx, orgId2, inv.id, result.failureMessage ?? "Payment failed");
+    else await tx.update(subscriptionInvoices).set({ status: "pending", method: m.kind }).where(eq(subscriptionInvoices.id, inv.id));
+    return { payment, invoice: await tx.query.subscriptionInvoices.findFirst({ where: eq(subscriptionInvoices.id, inv.id) }) };
+  });
+}
+async function markPaid(tx, orgId2, invoiceId, method, ref, onPaid) {
+  const [inv] = await tx.update(subscriptionInvoices).set({ status: "paid", method, ref, paidAt: /* @__PURE__ */ new Date() }).where(eq(subscriptionInvoices.id, invoiceId)).returning();
+  await fulfil(tx, orgId2, inv);
+  await tx.update(dunningCases).set({ stage: "recovered", closedAt: /* @__PURE__ */ new Date(), nextRetryOn: null }).where(eq(dunningCases.invoiceId, invoiceId));
+  const sub = await getSubscription(tx, orgId2);
+  if (sub.status === "past_due" || sub.status === "suspended") {
+    const open2 = await tx.select({ n: sql`count(*)::int` }).from(subscriptionInvoices).where(and(eq(subscriptionInvoices.orgId, orgId2), inArray(subscriptionInvoices.status, ["open", "failed", "overdue"])));
+    if (!open2[0]?.n) {
+      await tx.update(subscriptions).set({ status: "active", pastDueSince: null, updatedAt: /* @__PURE__ */ new Date() }).where(eq(subscriptions.orgId, orgId2));
+      await tx.update(organizations).set({ status: "active" }).where(eq(organizations.id, orgId2));
+    }
+  }
+  if (onPaid) await onPaid(tx);
+  await syncMrr(tx, orgId2);
+  await notify(tx, { orgId: orgId2, kind: "payment", title: "Payment received \u2014 thank you", body: `Invoice paid via ${method.toUpperCase()}${ref ? ` \xB7 ${ref}` : ""}`, roles: ["owner"], link: "/billing/invoices" });
+}
+async function fulfil(tx, orgId2, inv) {
+  if (inv.kind === "addon") {
+    for (const l of inv.lines) {
+      if (!l.addonId) continue;
+      const a = await tx.query.addons.findFirst({ where: eq(addons.id, l.addonId) });
+      if (!a) continue;
+      if (a.per === "month") {
+        await tx.insert(subscriptionAddons).values({ orgId: orgId2, addonId: a.id, qty: l.qty }).onConflictDoUpdate({ target: [subscriptionAddons.orgId, subscriptionAddons.addonId], set: { qty: sql`${subscriptionAddons.qty} + ${l.qty}` } });
+      }
+      if (a.id === "branch") await tx.insert(branchLicenses).values(Array.from({ length: l.qty }, () => ({ orgId: orgId2, key: licenseKey(), source: "addon", status: "unassigned", seats: 2 })));
+    }
+  } else if (inv.kind === "upgrade" || inv.kind === "first") {
+    const sub = await getSubscription(tx, orgId2);
+    const cycle2 = inv.cycle.toLowerCase() === "yearly" ? "yearly" : "monthly";
+    const newPeriod = inv.periodEnd && inv.periodEnd !== sub.currentPeriodEnd ? { currentPeriodStart: inv.periodStart ?? today(), currentPeriodEnd: inv.periodEnd } : {};
+    await tx.update(subscriptions).set({ planId: inv.planId, cycle: cycle2, status: "active", trialEndsAt: null, scheduledPlanId: null, scheduledCycle: null, cancelAtPeriodEnd: false, ...newPeriod, updatedAt: /* @__PURE__ */ new Date() }).where(eq(subscriptions.orgId, orgId2));
+    await tx.update(organizations).set({ status: "active", trialEndsAt: null }).where(eq(organizations.id, orgId2));
+  }
+}
+async function markFailed(tx, orgId2, invoiceId, reason) {
+  await tx.update(subscriptionInvoices).set({ status: "failed" }).where(eq(subscriptionInvoices.id, invoiceId));
+  const t = today();
+  const existing = await tx.query.dunningCases.findFirst({ where: eq(dunningCases.invoiceId, invoiceId) });
+  if (!existing) await tx.insert(dunningCases).values({ orgId: orgId2, invoiceId, stage: "retry1", attempts: 1, nextRetryOn: addDays(t, RETRY_DAYS[0]), lastError: reason, openedOn: t });
+  else await tx.update(dunningCases).set({ lastError: reason }).where(eq(dunningCases.id, existing.id));
+  await tx.update(subscriptions).set({ status: "past_due", pastDueSince: sql`coalesce(${subscriptions.pastDueSince}, ${t}::date)`, updatedAt: /* @__PURE__ */ new Date() }).where(and(eq(subscriptions.orgId, orgId2), inArray(subscriptions.status, ["active", "trialing", "past_due"])));
+  await notify(tx, { orgId: orgId2, kind: "billing", title: "Payment failed", body: `${reason}. We'll retry automatically \u2014 or pay now to avoid suspension.`, roles: ["owner"], link: "/billing/invoices" });
+}
+async function syncMrr(tx, orgId2) {
+  const sub = await getSubscription(tx, orgId2);
+  const plan = await tx.query.plans.findFirst({ where: eq(plans.id, sub.planId) });
+  const rec = recurringOf(await ownedAddons(tx, orgId2));
+  const mrr = sub.status === "active" || sub.status === "past_due" ? round2(monthlyOf(plan, sub.cycle) + rec) : 0;
+  await tx.update(organizations).set({ mrr, planId: sub.planId, billingCycle: sub.cycle }).where(eq(organizations.id, orgId2));
+  return mrr;
+}
+var licenseKey = () => "SB-" + Array.from({ length: 4 }, () => Array.from({ length: 4 }, () => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[Math.floor(Math.random() * 32)]).join("")).join("-");
+async function runRenewals(on = today()) {
+  const due = await db.select().from(subscriptions).where(and(lte(subscriptions.currentPeriodEnd, on), inArray(subscriptions.status, ["active", "trialing", "past_due"])));
+  const trialsDue = await db.select().from(subscriptions).where(and(eq(subscriptions.status, "trialing"), lte(subscriptions.trialEndsAt, on)));
+  const report = { renewed: 0, failed: 0, canceled: 0, trialsConverted: 0 };
+  for (const s of [...new Map([...due, ...trialsDue].map((x) => [x.id, x])).values()]) {
+    if (s.cancelAtPeriodEnd) {
+      await db.transaction(async (tx) => {
+        await tx.update(subscriptions).set({ status: "canceled", updatedAt: /* @__PURE__ */ new Date() }).where(eq(subscriptions.id, s.id));
+        await tx.update(organizations).set({ status: "suspended", mrr: 0 }).where(eq(organizations.id, s.orgId));
+        await logActivity(tx, { orgId: s.orgId, action: "subscription.canceled", module: "Billing", severity: "warning" });
+      });
+      report.canceled++;
+      continue;
+    }
+    const planId2 = s.scheduledPlanId ?? s.planId;
+    const cycle2 = s.scheduledCycle ?? s.cycle;
+    const plan = await db.query.plans.findFirst({ where: eq(plans.id, planId2) });
+    const owned = await ownedAddons(db, s.orgId);
+    const start = s.status === "trialing" ? on : s.currentPeriodEnd;
+    const end = addDays(start, cycle2 === "yearly" ? 365 : 30);
+    const lines = [{ en: `${plan.name} \u2014 ${cycle2}`, so: `${plan.name} \u2014 ${cycle2 === "yearly" ? "sanadle" : "bille"}`, qty: 1, unit: priceOf(plan, cycle2), amount: priceOf(plan, cycle2) }];
+    for (const a of owned) if (a.per === "month") lines.push({ en: `Add-on \xB7 ${a.name}`, so: `Dheeri \xB7 ${a.nameSo}`, qty: a.qty, unit: a.price, amount: round2(a.price * a.qty * (cycle2 === "yearly" ? 12 : 1)) });
+    const inv = await db.transaction(async (tx) => {
+      await tx.update(subscriptions).set({ planId: planId2, cycle: cycle2, scheduledPlanId: null, scheduledCycle: null, currentPeriodStart: start, currentPeriodEnd: end, updatedAt: /* @__PURE__ */ new Date() }).where(eq(subscriptions.id, s.id));
+      return createInvoice(tx, s.orgId, { planId: planId2, lines, kind: s.status === "trialing" ? "first" : "renewal", credit: s.credit, periodStart: start, periodEnd: end, cycle: cycle2, dueInDays: 0 });
+    });
+    const hasMethod = await db.query.billingMethods.findFirst({ where: and(eq(billingMethods.orgId, s.orgId), eq(billingMethods.isDefault, true)) });
+    if (s.autopay && hasMethod) {
+      const r = await collectInvoice(s.orgId, inv.id, {}, async (tx) => {
+        await tx.update(subscriptions).set({ status: "active" }).where(eq(subscriptions.id, s.id));
+      });
+      if (r.invoice.status === "paid") {
+        report.renewed++;
+        if (s.status === "trialing") report.trialsConverted++;
+      } else report.failed++;
+    } else {
+      await db.transaction((tx) => markFailed(tx, s.orgId, inv.id, hasMethod ? "Autopay is off" : "No payment method on file"));
+      report.failed++;
+    }
+  }
+  return report;
+}
+async function runDunning(on = today()) {
+  const cases = await db.select().from(dunningCases).where(and(inArray(dunningCases.stage, ["retry1", "retry2", "final"]), lte(dunningCases.nextRetryOn, on)));
+  const report = { retried: 0, recovered: 0, suspended: 0 };
+  for (const c of cases) {
+    report.retried++;
+    const r = await collectInvoice(c.orgId, c.invoiceId, {}).catch(() => null);
+    if (r?.invoice.status === "paid") {
+      report.recovered++;
+      continue;
+    }
+    const next = c.stage === "retry1" ? "retry2" : c.stage === "retry2" ? "final" : "suspended";
+    await db.transaction(async (tx) => {
+      await tx.update(dunningCases).set({ stage: next, attempts: c.attempts + 1, nextRetryOn: next === "suspended" ? null : addDays(c.openedOn, next === "retry2" ? RETRY_DAYS[1] : RETRY_DAYS[2]) }).where(eq(dunningCases.id, c.id));
+      if (next === "suspended") {
+        await tx.update(subscriptions).set({ status: "suspended", updatedAt: /* @__PURE__ */ new Date() }).where(eq(subscriptions.orgId, c.orgId));
+        await tx.update(organizations).set({ status: "suspended" }).where(eq(organizations.id, c.orgId));
+        await notify(tx, { orgId: c.orgId, kind: "billing", title: "Account suspended", body: "POS and selling are locked until the open invoice is paid. Your data is safe.", roles: ["owner"], link: "/suspended" });
+        report.suspended++;
+      }
+    });
+  }
+  return report;
+}
+
+// backend/src/modules/billing.ts
+var T = { tags: ["Billing"] };
 var uuidP3 = external_exports.object({ id: external_exports.string().uuid() });
+var planId = external_exports.enum(["starter", "pro", "enterprise"]);
+var cycle = external_exports.enum(["monthly", "yearly"]);
+var payKind = external_exports.enum(["evc", "zaad", "edahab", "sahal", "card", "bank"]);
+var payWith = { methodId: external_exports.string().uuid().optional(), kind: payKind.optional(), msisdn: external_exports.string().optional() };
+async function planOf(id2) {
+  const p = await db.query.plans.findFirst({ where: eq(plans.id, id2) });
+  if (!p) throw notFound("Plan");
+  return p;
+}
+async function overLimitsOn(orgId2, target) {
+  const { owned } = await limitsFor(db, orgId2);
+  const used = await usageFor(db, orgId2);
+  const out = [];
+  for (const k of ["branches", "users", "products"]) {
+    const base = target.limits[k];
+    if (base === null) continue;
+    const lim = base + owned.reduce((s, a) => s + (a.per === "month" ? (a.grants[k] ?? 0) * a.qty : 0), 0);
+    if (used[k] > lim) out.push({ key: k, used: used[k], limit: lim });
+  }
+  return out;
+}
+var billingRoutes = async (app) => {
+  app.post("/webhooks/:provider", { schema: { ...T, summary: "Payment gateway callback (header x-sombill-signature = HMAC-SHA256 of the JSON body).", params: external_exports.object({ provider: external_exports.string() }), body: external_exports.object({ reference: external_exports.string(), status: external_exports.enum(["succeeded", "failed"]), providerRef: external_exports.string().optional(), message: external_exports.string().optional() }) } }, async (req) => {
+    if (!verifyWebhook(JSON.stringify(req.body), req.headers["x-sombill-signature"])) throw new AppError(401, "bad_signature", "Invalid webhook signature");
+    const inv = await db.query.subscriptionInvoices.findFirst({ where: eq(subscriptionInvoices.number, req.body.reference) });
+    if (!inv) throw notFound("Invoice");
+    if (inv.status === "paid") return { ok: true, duplicate: true };
+    await db.transaction(async (tx) => {
+      await tx.update(billingPayments).set({ status: req.body.status, providerRef: req.body.providerRef, failureMessage: req.body.message, settledAt: /* @__PURE__ */ new Date() }).where(and(eq(billingPayments.invoiceId, inv.id), eq(billingPayments.status, "pending")));
+      if (req.body.status === "succeeded") await markPaid(tx, inv.orgId, inv.id, inv.method ?? req.params.provider, req.body.providerRef ?? null);
+      else await markFailed(tx, inv.orgId, inv.id, req.body.message ?? "Payment failed");
+    });
+    return { ok: true };
+  });
+  const authed = async (r) => {
+    r.addHook("onRequest", app.authenticate);
+    r.post("/devices/pair", { preHandler: can(), schema: { ...T, summary: "Pair a POS terminal / tablet with a branch license using a 6-digit code.", body: external_exports.object({ code: external_exports.string().regex(/^\d{6}$/), name: external_exports.string().min(2), kind: external_exports.enum(["pos", "tablet", "phone"]).default("pos"), fingerprint: external_exports.string().optional() }) } }, async (req, reply) => {
+      const orgId2 = req.auth.orgId;
+      const pc = await db.query.pairingCodes.findFirst({ where: and(eq(pairingCodes.code, req.body.code), eq(pairingCodes.orgId, orgId2), isNull(pairingCodes.usedAt)) });
+      if (!pc || pc.expiresAt < /* @__PURE__ */ new Date()) throw badRequest("invalid_code", "Pairing code is invalid or expired");
+      await assertWithinLimit(db, orgId2, "terminals");
+      const lic = await db.query.branchLicenses.findFirst({ where: eq(branchLicenses.id, pc.licenseId) });
+      const [{ n }] = await db.select({ n: count() }).from(licenseDevices).where(eq(licenseDevices.licenseId, lic.id));
+      if (n >= lic.seats) throw new AppError(402, "license_seats_full", `This branch license has ${lic.seats} device seats \u2014 all in use.`, { seats: lic.seats });
+      const dev = await db.transaction(async (tx) => {
+        await tx.update(pairingCodes).set({ usedAt: /* @__PURE__ */ new Date() }).where(eq(pairingCodes.code, pc.code));
+        const [d] = await tx.insert(licenseDevices).values({ orgId: orgId2, licenseId: lic.id, name: req.body.name, kind: req.body.kind, fingerprint: req.body.fingerprint, lastSeenAt: /* @__PURE__ */ new Date() }).returning();
+        await logActivity(tx, { orgId: orgId2, userId: req.auth.userId, action: "Paired device", module: "Billing", target: req.body.name });
+        return d;
+      });
+      reply.code(201);
+      return dev;
+    });
+    const ownerOnly = async (o) => {
+      o.addHook("preHandler", roles());
+      o.get("/summary", { schema: { ...T, summary: "Subscription overview: plan, status, renewal, next invoice, limits vs usage, add-ons, open invoices." } }, async (req) => {
+        const orgId2 = req.auth.orgId;
+        const { sub, plan, owned, limits } = await limitsFor(db, orgId2);
+        const usage = await usageFor(db, orgId2);
+        const recurring = recurringOf(owned);
+        const amount = round2(priceOf(plan, sub.cycle) + recurring * (sub.cycle === "yearly" ? 12 : 1));
+        const open2 = await db.select().from(subscriptionInvoices).where(and(eq(subscriptionInvoices.orgId, orgId2), inArray(subscriptionInvoices.status, ["open", "failed", "overdue", "pending"]))).orderBy(desc(subscriptionInvoices.issuedOn));
+        const method = await db.query.billingMethods.findFirst({ where: and(eq(billingMethods.orgId, orgId2), eq(billingMethods.isDefault, true)) });
+        return {
+          subscription: sub,
+          plan,
+          addons: owned,
+          limits,
+          usage,
+          recurring,
+          mrr: round2(monthlyOf(plan, sub.cycle) + recurring),
+          daysLeft: daysBetween(today(), sub.currentPeriodEnd),
+          trialDaysLeft: sub.trialEndsAt ? Math.max(0, daysBetween(today(), sub.trialEndsAt)) : null,
+          nextInvoice: { date: sub.currentPeriodEnd, amount, credit: Math.min(sub.credit, amount), total: round2(Math.max(0, amount - sub.credit)), planId: sub.scheduledPlanId ?? sub.planId },
+          openInvoices: open2,
+          defaultMethod: method ?? null,
+          warnings: Object.keys(limits).filter((k) => limits[k] !== null && usage[k] / limits[k] >= 0.9).map((k) => ({ key: k, used: usage[k], limit: limits[k] }))
+        };
+      });
+      o.get("/plans", { schema: { ...T, summary: "Plan catalogue with the price for each cycle and whether current usage fits." } }, async (req) => {
+        const sub = await getSubscription(db, req.auth.orgId);
+        const all = await db.select().from(plans).where(eq(plans.active, true)).orderBy(asc(plans.monthly));
+        return Promise.all(all.map(async (p) => ({ ...p, current: p.id === sub.planId, fits: (await overLimitsOn(req.auth.orgId, p)).length === 0, blockers: await overLimitsOn(req.auth.orgId, p) })));
+      });
+      o.get("/usage", { schema: { ...T, summary: "Usage vs limits (branches, users, products, storage, WhatsApp this month, terminals)." } }, async (req) => {
+        const { limits } = await limitsFor(db, req.auth.orgId);
+        const usage = await usageFor(db, req.auth.orgId);
+        return Object.keys(limits).map((k) => ({ key: k, used: usage[k], limit: limits[k], pct: limits[k] ? round2(usage[k] / limits[k] * 100) : null }));
+      });
+      o.post("/quote", { schema: { ...T, summary: "Preview a plan / cycle change: proration credit, amount due now, next renewal.", body: external_exports.object({ planId, cycle }) } }, async (req) => {
+        const { sub, plan, owned } = await limitsFor(db, req.auth.orgId);
+        const to = await planOf(req.body.planId);
+        const q = quoteChange(sub, plan, to, req.body.cycle, recurringOf(owned));
+        const blockers = await overLimitsOn(req.auth.orgId, to);
+        return { ...q, accountCredit: sub.credit, totalDueNow: round2(Math.max(0, q.dueNow - sub.credit)), blockers };
+      });
+      o.post("/change-plan", { schema: { ...T, summary: "Upgrade now (prorated, charged immediately) or schedule a downgrade for the renewal date.", body: external_exports.object({ planId, cycle, ...payWith }) } }, async (req, reply) => {
+        const orgId2 = req.auth.orgId;
+        const { sub, plan, owned } = await limitsFor(db, orgId2);
+        if (sub.status === "canceled") throw conflict("canceled", "Subscription is canceled \u2014 resume it first");
+        const to = await planOf(req.body.planId);
+        const blockers = await overLimitsOn(orgId2, to);
+        if (blockers.length) throw new AppError(409, "usage_exceeds_plan", `Current usage does not fit ${to.name}. Remove ${blockers.map((b2) => b2.key).join(", ")} first.`, { blockers });
+        const q = quoteChange(sub, plan, to, req.body.cycle, recurringOf(owned));
+        if (q.kind === "same") throw conflict("same_plan", "Already on this plan");
+        if (q.kind === "downgrade") {
+          const [row] = await db.update(subscriptions).set({ scheduledPlanId: to.id, scheduledCycle: req.body.cycle, updatedAt: /* @__PURE__ */ new Date() }).where(eq(subscriptions.orgId, orgId2)).returning();
+          await logActivity(db, { orgId: orgId2, userId: req.auth.userId, action: "Scheduled downgrade", module: "Billing", target: `${plan.name} \u2192 ${to.name} on ${sub.currentPeriodEnd}` });
+          return { scheduled: true, effective: sub.currentPeriodEnd, subscription: row };
+        }
+        const start = today();
+        const newEnd = q.kind === "start" || req.body.cycle === "yearly" ? addDays(start, req.body.cycle === "yearly" ? 365 : 30) : sub.currentPeriodEnd;
+        const inv = await db.transaction((tx) => createInvoice(tx, orgId2, { planId: to.id, lines: q.lines, kind: q.kind === "start" ? "first" : "upgrade", credit: sub.credit, periodStart: start, periodEnd: newEnd, cycle: req.body.cycle }));
+        const out = await collectInvoice(orgId2, inv.id, req.body, async (tx) => {
+          await logActivity(tx, { orgId: orgId2, userId: req.auth.userId, action: q.kind === "start" ? "Started subscription" : "Upgraded plan", module: "Billing", target: `${plan.name} \u2192 ${to.name} (${req.body.cycle})` });
+        });
+        reply.code(out.invoice.status === "paid" ? 200 : out.invoice.status === "pending" ? 202 : 402);
+        return { ...out, quote: q };
+      });
+      o.delete("/scheduled-change", { schema: { ...T, summary: "Cancel a scheduled downgrade." } }, async (req) => {
+        const [row] = await db.update(subscriptions).set({ scheduledPlanId: null, scheduledCycle: null, updatedAt: /* @__PURE__ */ new Date() }).where(eq(subscriptions.orgId, req.auth.orgId)).returning();
+        return row;
+      });
+      o.post("/cancel", { schema: { ...T, summary: "Cancel at the end of the current period (access continues until then).", body: external_exports.object({ reason: external_exports.string().max(500).optional(), feedback: external_exports.string().max(2e3).optional() }) } }, async (req) => {
+        const [row] = await db.update(subscriptions).set({ cancelAtPeriodEnd: true, updatedAt: /* @__PURE__ */ new Date() }).where(eq(subscriptions.orgId, req.auth.orgId)).returning();
+        await logActivity(db, { orgId: req.auth.orgId, userId: req.auth.userId, action: "Scheduled cancellation", module: "Billing", severity: "warning", meta: { reason: req.body.reason, feedback: req.body.feedback } });
+        return row;
+      });
+      o.post("/resume", { schema: { ...T, summary: "Undo a scheduled cancellation." } }, async (req) => {
+        const [row] = await db.update(subscriptions).set({ cancelAtPeriodEnd: false, updatedAt: /* @__PURE__ */ new Date() }).where(eq(subscriptions.orgId, req.auth.orgId)).returning();
+        return row;
+      });
+      o.patch("/settings", { schema: { ...T, summary: "Billing settings (autopay).", body: external_exports.object({ autopay: external_exports.boolean() }) } }, async (req) => {
+        const [row] = await db.update(subscriptions).set({ autopay: req.body.autopay, updatedAt: /* @__PURE__ */ new Date() }).where(eq(subscriptions.orgId, req.auth.orgId)).returning();
+        return row;
+      });
+      o.post("/coupon", { schema: { ...T, summary: "Redeem a coupon: % or $ off becomes account credit, trial coupons extend the trial.", body: external_exports.object({ code: external_exports.string().min(3) }) } }, async (req) => {
+        const orgId2 = req.auth.orgId;
+        const c = await db.query.coupons.findFirst({ where: eq(coupons.code, req.body.code.toUpperCase()) });
+        const { sub, plan, owned } = await limitsFor(db, orgId2);
+        if (!c || !c.active || c.expiresOn && c.expiresOn < today() || c.maxRedemptions !== null && c.redeemed >= c.maxRedemptions) throw badRequest("invalid_coupon", "Coupon is invalid or expired");
+        if (c.plans.length && !c.plans.includes(sub.planId)) throw badRequest("coupon_plan", `Coupon only applies to: ${c.plans.join(", ")}`);
+        if (sub.couponCode === c.code) throw conflict("coupon_used", "Coupon already redeemed");
+        const next = priceOf(plan, sub.cycle) + recurringOf(owned);
+        let value = 0;
+        const set2 = { couponCode: c.code, updatedAt: /* @__PURE__ */ new Date() };
+        if (c.kind === "trial") {
+          if (sub.status !== "trialing") throw badRequest("coupon_trial", "Trial coupons only apply during a trial");
+          set2.trialEndsAt = addDays(sub.trialEndsAt ?? today(), Number(c.value));
+        } else {
+          value = c.kind === "percent" ? round2(next * Number(c.value) / 100 * (c.duration === "repeating" ? c.months ?? 1 : 1)) : Number(c.value);
+          set2.credit = round2(sub.credit + value);
+        }
+        await db.transaction(async (tx) => {
+          await tx.update(subscriptions).set(set2).where(eq(subscriptions.orgId, orgId2));
+          await tx.update(coupons).set({ redeemed: sql`${coupons.redeemed} + 1` }).where(eq(coupons.code, c.code));
+        });
+        return { coupon: c, creditAdded: value, trialEndsAt: set2.trialEndsAt ?? null };
+      });
+      o.get("/addons", { schema: { ...T, summary: "Add-on catalogue with owned quantities." } }, async (req) => {
+        const all = await db.select().from(addons).where(eq(addons.active, true));
+        const owned = await db.select().from(subscriptionAddons).where(eq(subscriptionAddons.orgId, req.auth.orgId));
+        return all.map((a) => ({ ...a, owned: owned.find((x) => x.addonId === a.id)?.qty ?? 0 }));
+      });
+      o.post("/addons", { schema: { ...T, summary: "Buy an add-on. Monthly add-ons are prorated to the renewal date; one-off packs are charged in full.", body: external_exports.object({ addonId: external_exports.string(), qty: external_exports.number().int().min(1).max(50).default(1), ...payWith }) } }, async (req, reply) => {
+        const orgId2 = req.auth.orgId;
+        const a = await db.query.addons.findFirst({ where: and(eq(addons.id, req.body.addonId), eq(addons.active, true)) });
+        if (!a) throw notFound("Add-on");
+        const sub = await getSubscription(db, orgId2);
+        const left = Math.max(0, daysBetween(today(), sub.currentPeriodEnd)), days = Math.max(1, daysBetween(sub.currentPeriodStart, sub.currentPeriodEnd));
+        const unit = a.per === "month" && sub.status !== "trialing" ? round2(a.price * left / days) : a.per === "month" ? 0 : a.price;
+        const lines = [{ en: `${a.name}${a.per === "month" ? ` \u2014 prorated ${left} days` : ""}`, so: `${a.nameSo}${a.per === "month" ? ` \u2014 qayb ${left} maalmood` : ""}`, qty: req.body.qty, unit, amount: round2(unit * req.body.qty), addonId: a.id }];
+        const inv = await db.transaction((tx) => createInvoice(tx, orgId2, { planId: sub.planId, lines, kind: "addon", credit: sub.credit, periodStart: today(), periodEnd: sub.currentPeriodEnd }));
+        const out = await collectInvoice(orgId2, inv.id, req.body, async (tx) => {
+          await logActivity(tx, { orgId: orgId2, userId: req.auth.userId, action: "Bought add-on", module: "Billing", target: `${a.name} \xD7${req.body.qty}` });
+        });
+        reply.code(out.invoice.status === "paid" ? 201 : out.invoice.status === "pending" ? 202 : 402);
+        return out;
+      });
+      o.delete("/addons/:addonId", { schema: { ...T, summary: "Remove one unit of a monthly add-on (effective now, no refund). Fails if usage would exceed the new limit.", params: external_exports.object({ addonId: external_exports.string() }) } }, async (req) => {
+        const orgId2 = req.auth.orgId;
+        const row = await db.query.subscriptionAddons.findFirst({ where: and(eq(subscriptionAddons.orgId, orgId2), eq(subscriptionAddons.addonId, req.params.addonId)) });
+        if (!row) throw notFound("Add-on");
+        const a = await db.query.addons.findFirst({ where: eq(addons.id, row.addonId) });
+        const { limits } = await limitsFor(db, orgId2);
+        const used = await usageFor(db, orgId2);
+        for (const [k, g] of Object.entries(a.grants)) {
+          if (limits[k] !== null && used[k] > limits[k] - g) throw new AppError(409, "addon_in_use", `You are using ${used[k]} ${k}; removing this add-on would leave ${limits[k] - g}.`, { key: k, used: used[k] });
+        }
+        await db.transaction(async (tx) => {
+          if (row.qty > 1) await tx.update(subscriptionAddons).set({ qty: row.qty - 1 }).where(and(eq(subscriptionAddons.orgId, orgId2), eq(subscriptionAddons.addonId, row.addonId)));
+          else await tx.delete(subscriptionAddons).where(and(eq(subscriptionAddons.orgId, orgId2), eq(subscriptionAddons.addonId, row.addonId)));
+          if (a.id === "branch") {
+            const spare = await tx.query.branchLicenses.findFirst({ where: and(eq(branchLicenses.orgId, orgId2), eq(branchLicenses.source, "addon"), eq(branchLicenses.status, "unassigned")) });
+            if (spare) await tx.delete(branchLicenses).where(eq(branchLicenses.id, spare.id));
+          }
+          await syncMrr(tx, orgId2);
+        });
+        return { ok: true };
+      });
+      o.get("/licenses", { schema: { ...T, summary: "Branch licenses with their branch, device seats and paired devices." } }, async (req) => {
+        const lic = await db.select({ l: branchLicenses, branch: branches.name, branchCode: branches.code }).from(branchLicenses).leftJoin(branches, eq(branches.id, branchLicenses.branchId)).where(eq(branchLicenses.orgId, req.auth.orgId)).orderBy(asc(branchLicenses.createdAt));
+        const devs = await db.select().from(licenseDevices).where(eq(licenseDevices.orgId, req.auth.orgId));
+        return lic.map(({ l, branch, branchCode }) => ({ ...l, branch, branchCode, devices: devs.filter((d) => d.licenseId === l.id) }));
+      });
+      o.post("/licenses/:id/assign", { schema: { ...T, summary: "Assign an unassigned license to a branch.", params: uuidP3, body: external_exports.object({ branchId: external_exports.string().uuid() }) } }, async (req) => {
+        const orgId2 = req.auth.orgId;
+        const b2 = await db.query.branches.findFirst({ where: and(eq(branches.id, req.body.branchId), eq(branches.orgId, orgId2)) });
+        if (!b2) throw notFound("Branch");
+        const taken = await db.query.branchLicenses.findFirst({ where: and(eq(branchLicenses.orgId, orgId2), eq(branchLicenses.branchId, b2.id)) });
+        if (taken) throw conflict("branch_licensed", `${b2.name} already has a license`);
+        const [row] = await db.update(branchLicenses).set({ branchId: b2.id, status: "active", activatedOn: today() }).where(and(eq(branchLicenses.id, req.params.id), eq(branchLicenses.orgId, orgId2))).returning();
+        if (!row) throw notFound("License");
+        await logActivity(db, { orgId: orgId2, userId: req.auth.userId, action: "Assigned license", module: "Billing", target: `${row.key} \u2192 ${b2.name}` });
+        return row;
+      });
+      o.post("/licenses/:id/release", { schema: { ...T, summary: "Release a license from its branch (unpairs its devices).", params: uuidP3 } }, async (req) => {
+        const row = await db.transaction(async (tx) => {
+          await tx.delete(licenseDevices).where(and(eq(licenseDevices.licenseId, req.params.id), eq(licenseDevices.orgId, req.auth.orgId)));
+          const [r2] = await tx.update(branchLicenses).set({ branchId: null, status: "unassigned" }).where(and(eq(branchLicenses.id, req.params.id), eq(branchLicenses.orgId, req.auth.orgId))).returning();
+          return r2;
+        });
+        if (!row) throw notFound("License");
+        return row;
+      });
+      o.post("/licenses/:id/pairing-code", { schema: { ...T, summary: "Create a 6-digit code (valid 10 min) to pair a new device on this branch license.", params: uuidP3 } }, async (req) => {
+        const lic = await db.query.branchLicenses.findFirst({ where: and(eq(branchLicenses.id, req.params.id), eq(branchLicenses.orgId, req.auth.orgId)) });
+        if (!lic) throw notFound("License");
+        if (!lic.branchId) throw badRequest("unassigned", "Assign the license to a branch first");
+        const code = String(Math.floor(1e5 + Math.random() * 9e5));
+        const expiresAt = new Date(Date.now() + 10 * 6e4);
+        await db.insert(pairingCodes).values({ code, orgId: req.auth.orgId, licenseId: lic.id, expiresAt });
+        return { code, expiresAt, qr: `sombill://pair?code=${code}&lic=${lic.key}` };
+      });
+      o.delete("/devices/:id", { schema: { ...T, summary: "Unpair a device (frees a terminal seat).", params: uuidP3 } }, async (req) => {
+        const [row] = await db.delete(licenseDevices).where(and(eq(licenseDevices.id, req.params.id), eq(licenseDevices.orgId, req.auth.orgId))).returning();
+        if (!row) throw notFound("Device");
+        return { ok: true };
+      });
+      o.get("/invoices", { schema: { ...T, summary: "Subscription invoices (newest first).", querystring: external_exports.object({ status: external_exports.string().optional(), page: external_exports.coerce.number().optional(), pageSize: external_exports.coerce.number().optional() }) } }, async (req) => {
+        const { limit, offset, ...pg } = paginate(req.query);
+        const where = and(eq(subscriptionInvoices.orgId, req.auth.orgId), req.query.status ? eq(subscriptionInvoices.status, req.query.status) : void 0);
+        const [{ total }] = await db.select({ total: count() }).from(subscriptionInvoices).where(where);
+        const items = await db.select().from(subscriptionInvoices).where(where).orderBy(desc(subscriptionInvoices.issuedOn), desc(subscriptionInvoices.number)).limit(limit).offset(offset);
+        return { ...pg, total, items };
+      });
+      o.get("/invoices/:id", { schema: { ...T, summary: "Invoice with its payment attempts.", params: uuidP3 } }, async (req) => {
+        const inv = await db.query.subscriptionInvoices.findFirst({ where: and(eq(subscriptionInvoices.id, req.params.id), eq(subscriptionInvoices.orgId, req.auth.orgId)) });
+        if (!inv) throw notFound("Invoice");
+        const org = await db.query.organizations.findFirst({ where: eq(organizations.id, req.auth.orgId), columns: { name: true, legalName: true, code: true, city: true, phone: true, email: true } });
+        const payments2 = await db.select().from(billingPayments).where(eq(billingPayments.invoiceId, inv.id)).orderBy(asc(billingPayments.createdAt));
+        return { ...inv, billTo: org, payments: payments2 };
+      });
+      o.post("/invoices/:id/pay", { schema: { ...T, summary: "Pay an open/failed invoice now (USSD push to EVC/Zaad/eDahab/Sahal, saved card, or bank).", params: uuidP3, body: external_exports.object(payWith) } }, async (req, reply) => {
+        const out = await collectInvoice(req.auth.orgId, req.params.id, req.body);
+        reply.code(out.invoice.status === "paid" ? 200 : out.invoice.status === "pending" ? 202 : 402);
+        return out;
+      });
+      o.get("/payments/:id", { schema: { ...T, summary: "Poll a payment attempt (for pending USSD pushes).", params: uuidP3 } }, async (req) => {
+        const p = await db.query.billingPayments.findFirst({ where: and(eq(billingPayments.id, req.params.id), eq(billingPayments.orgId, req.auth.orgId)) });
+        if (!p) throw notFound("Payment");
+        return p;
+      });
+      o.get("/methods", { schema: { ...T, summary: "Saved payment methods." } }, async (req) => db.select().from(billingMethods).where(eq(billingMethods.orgId, req.auth.orgId)).orderBy(desc(billingMethods.isDefault), asc(billingMethods.createdAt)));
+      o.post("/methods", { schema: { ...T, summary: "Add a payment method. Mobile wallets are normalised to +252\u2026; cards must arrive as a gateway token (never raw numbers).", body: external_exports.object({
+        kind: payKind,
+        label: external_exports.string().optional(),
+        msisdn: external_exports.string().optional(),
+        holder: external_exports.string().optional(),
+        expiry: external_exports.string().regex(/^\d{2}\/\d{2}$/).optional(),
+        last4: external_exports.string().regex(/^\d{4}$/).optional(),
+        providerToken: external_exports.string().optional(),
+        makeDefault: external_exports.boolean().default(false)
+      }) } }, async (req, reply) => {
+        const b2 = req.body;
+        const orgId2 = req.auth.orgId;
+        if (MOBILE.includes(b2.kind) && !b2.msisdn) throw badRequest("msisdn_required", "Mobile number required");
+        if (b2.kind === "card" && !b2.providerToken) throw badRequest("token_required", "Card must be tokenised by the gateway first");
+        const msisdn = b2.msisdn ? normalizeMsisdn(b2.msisdn) : null;
+        const label = b2.label ?? (b2.kind === "card" ? `Card \u2022\u2022\u2022\u2022 ${b2.last4 ?? "0000"}` : b2.kind === "bank" ? "Bank transfer" : { evc: "EVC Plus", zaad: "Zaad", edahab: "eDahab", sahal: "Sahal" }[b2.kind]);
+        const [{ n }] = await db.select({ n: count() }).from(billingMethods).where(eq(billingMethods.orgId, orgId2));
+        const row = await db.transaction(async (tx) => {
+          if (b2.makeDefault || n === 0) await tx.update(billingMethods).set({ isDefault: false }).where(eq(billingMethods.orgId, orgId2));
+          const [m] = await tx.insert(billingMethods).values({ orgId: orgId2, kind: b2.kind, label, msisdn, holder: b2.holder, expiry: b2.expiry, providerToken: b2.providerToken, isDefault: b2.makeDefault || n === 0, verified: true }).returning();
+          return m;
+        });
+        reply.code(201);
+        return row;
+      });
+      o.post("/methods/:id/default", { schema: { ...T, summary: "Make a method the default for autopay.", params: uuidP3 } }, async (req) => {
+        const m = await db.query.billingMethods.findFirst({ where: and(eq(billingMethods.id, req.params.id), eq(billingMethods.orgId, req.auth.orgId)) });
+        if (!m) throw notFound("Payment method");
+        await db.transaction(async (tx) => {
+          await tx.update(billingMethods).set({ isDefault: false }).where(eq(billingMethods.orgId, req.auth.orgId));
+          await tx.update(billingMethods).set({ isDefault: true }).where(eq(billingMethods.id, m.id));
+        });
+        return { ok: true };
+      });
+      o.delete("/methods/:id", { schema: { ...T, summary: "Remove a method (not the default while autopay is on).", params: uuidP3 } }, async (req) => {
+        const m = await db.query.billingMethods.findFirst({ where: and(eq(billingMethods.id, req.params.id), eq(billingMethods.orgId, req.auth.orgId)) });
+        if (!m) throw notFound("Payment method");
+        const sub = await getSubscription(db, req.auth.orgId);
+        if (m.isDefault && sub.autopay) throw conflict("default_method", "Choose another default method (or turn off autopay) before removing this one");
+        await db.delete(billingMethods).where(eq(billingMethods.id, m.id));
+        return { ok: true };
+      });
+    };
+    await r.register(ownerOnly);
+  };
+  await app.register(authed);
+};
+var billingAdminRoutes = async (app) => {
+  app.addHook("onRequest", app.authenticate);
+  app.addHook("preHandler", superAdmin);
+  const A = { tags: ["Billing"] };
+  app.get("/revenue", { schema: { ...A, summary: "MRR / ARR, by plan & status, collected this month, failed, dunning exposure, churn, add-on revenue." } }, async () => {
+    const live = inArray(subscriptions.status, ["active", "past_due"]);
+    const byPlan = await db.select({ plan: subscriptions.planId, n: count(), mrr: sum(organizations.mrr) }).from(subscriptions).innerJoin(organizations, eq(organizations.id, subscriptions.orgId)).where(live).groupBy(subscriptions.planId);
+    const byStatus = await db.select({ status: subscriptions.status, n: count() }).from(subscriptions).groupBy(subscriptions.status);
+    const month = today().slice(0, 8) + "01";
+    const inv = await db.select({ status: subscriptionInvoices.status, n: count(), amount: sum(subscriptionInvoices.amount) }).from(subscriptionInvoices).where(gte(subscriptionInvoices.issuedOn, month)).groupBy(subscriptionInvoices.status);
+    const dun = await db.select({ stage: dunningCases.stage, n: count(), amount: sum(subscriptionInvoices.amount) }).from(dunningCases).innerJoin(subscriptionInvoices, eq(subscriptionInvoices.id, dunningCases.invoiceId)).groupBy(dunningCases.stage);
+    const addonRev = await db.select({ addon: addons.id, name: addons.name, units: sum(subscriptionAddons.qty), mrr: sql`sum(${subscriptionAddons.qty} * ${addons.price})::float` }).from(subscriptionAddons).innerJoin(addons, eq(addons.id, subscriptionAddons.addonId)).where(eq(addons.per, "month")).groupBy(addons.id);
+    const mrr = round2(byPlan.reduce((s, p) => s + Number(p.mrr ?? 0), 0));
+    const statusMap = Object.fromEntries(byStatus.map((s) => [s.status, s.n]));
+    const total = byStatus.reduce((s, x) => s + x.n, 0);
+    return {
+      mrr,
+      arr: round2(mrr * 12),
+      arpa: round2(mrr / Math.max(1, byPlan.reduce((s, p) => s + p.n, 0))),
+      plans: byPlan.map((p) => ({ ...p, mrr: Number(p.mrr ?? 0) })),
+      status: statusMap,
+      churnRate: round2((statusMap.canceled ?? 0) / Math.max(1, total) * 100),
+      month: inv.map((i) => ({ ...i, amount: Number(i.amount ?? 0) })),
+      dunning: dun.map((d) => ({ ...d, amount: Number(d.amount ?? 0) })),
+      addons: addonRev.map((a) => ({ ...a, units: Number(a.units ?? 0) }))
+    };
+  });
+  app.get("/subscriptions", { schema: { ...A, summary: "All tenant subscriptions.", querystring: external_exports.object({ q: external_exports.string().optional(), status: external_exports.enum(["trialing", "active", "past_due", "suspended", "canceled"]).optional(), plan: planId.optional(), page: external_exports.coerce.number().optional(), pageSize: external_exports.coerce.number().optional() }) } }, async (req) => {
+    const { limit, offset, ...pg } = paginate(req.query);
+    const where = and(
+      req.query.q ? or(ilike(organizations.name, `%${req.query.q}%`), ilike(organizations.code, `%${req.query.q}%`)) : void 0,
+      req.query.status ? eq(subscriptions.status, req.query.status) : void 0,
+      req.query.plan ? eq(subscriptions.planId, req.query.plan) : void 0
+    );
+    const [{ total }] = await db.select({ total: count() }).from(subscriptions).innerJoin(organizations, eq(organizations.id, subscriptions.orgId)).where(where);
+    const rows = await db.select({ sub: subscriptions, tenant: { id: organizations.id, code: organizations.code, name: organizations.name, city: organizations.city, mrr: organizations.mrr, health: organizations.health } }).from(subscriptions).innerJoin(organizations, eq(organizations.id, subscriptions.orgId)).where(where).orderBy(desc(organizations.mrr)).limit(limit).offset(offset);
+    return { ...pg, total, items: rows.map((r) => ({ ...r.sub, tenant: r.tenant })) };
+  });
+  app.patch("/subscriptions/:orgId", { schema: { ...A, summary: "Change a tenant plan/status, extend a trial or grant credit.", params: external_exports.object({ orgId: external_exports.string().uuid() }), body: external_exports.object({
+    planId: planId.optional(),
+    cycle: cycle.optional(),
+    status: external_exports.enum(["trialing", "active", "past_due", "suspended", "canceled"]).optional(),
+    extendTrialDays: external_exports.number().int().min(1).max(90).optional(),
+    credit: external_exports.number().min(0).max(1e4).optional(),
+    note: external_exports.string().optional()
+  }) } }, async (req) => {
+    const b2 = req.body;
+    const sub = await getSubscription(db, req.params.orgId);
+    const row = await db.transaction(async (tx) => {
+      const [r] = await tx.update(subscriptions).set({
+        ...b2.planId ? { planId: b2.planId } : {},
+        ...b2.cycle ? { cycle: b2.cycle } : {},
+        ...b2.status ? { status: b2.status } : {},
+        ...b2.extendTrialDays ? { trialEndsAt: addDays(sub.trialEndsAt ?? today(), b2.extendTrialDays), status: "trialing" } : {},
+        ...b2.credit ? { credit: round2(sub.credit + b2.credit) } : {},
+        updatedAt: /* @__PURE__ */ new Date()
+      }).where(eq(subscriptions.orgId, req.params.orgId)).returning();
+      const st = r.status;
+      await tx.update(organizations).set({ status: st === "trialing" ? "trial" : st === "suspended" || st === "canceled" ? "suspended" : "active" }).where(eq(organizations.id, req.params.orgId));
+      await syncMrr(tx, req.params.orgId);
+      await logActivity(tx, { orgId: null, userId: req.auth.userId, action: "Updated subscription", module: "Billing", target: req.params.orgId, meta: b2 });
+      return r;
+    });
+    return row;
+  });
+  app.get("/dunning", { schema: { ...A, summary: "Open collection cases (Retry 1 \u2192 Retry 2 \u2192 Final notice \u2192 Suspended \u2192 Recovered)." } }, async () => db.select({ c: dunningCases, invoice: { number: subscriptionInvoices.number, amount: subscriptionInvoices.amount, planId: subscriptionInvoices.planId }, tenant: { id: organizations.id, code: organizations.code, name: organizations.name, phone: organizations.phone } }).from(dunningCases).innerJoin(subscriptionInvoices, eq(subscriptionInvoices.id, dunningCases.invoiceId)).innerJoin(organizations, eq(organizations.id, dunningCases.orgId)).orderBy(asc(dunningCases.openedOn)).then((rows) => rows.map((r) => ({ ...r.c, invoice: r.invoice, tenant: r.tenant }))));
+  app.post("/dunning/:id/retry", { schema: { ...A, summary: "Retry collection now with the tenant's default method.", params: uuidP3 } }, async (req) => {
+    const c = await db.query.dunningCases.findFirst({ where: eq(dunningCases.id, req.params.id) });
+    if (!c) throw notFound("Dunning case");
+    const out = await collectInvoice(c.orgId, c.invoiceId, {});
+    if (out.invoice.status !== "paid") await db.update(dunningCases).set({ attempts: c.attempts + 1 }).where(eq(dunningCases.id, c.id));
+    return { ...out, case: await db.query.dunningCases.findFirst({ where: eq(dunningCases.id, c.id) }) };
+  });
+  app.patch("/dunning/:id", { schema: { ...A, summary: "Move a case to another stage (kanban drag). Suspended locks the tenant; recovered closes it.", params: uuidP3, body: external_exports.object({ stage: external_exports.enum(["retry1", "retry2", "final", "suspended", "recovered"]), note: external_exports.string().optional() }) } }, async (req) => {
+    const c = await db.query.dunningCases.findFirst({ where: eq(dunningCases.id, req.params.id) });
+    if (!c) throw notFound("Dunning case");
+    return db.transaction(async (tx) => {
+      const [row] = await tx.update(dunningCases).set({ stage: req.body.stage, closedAt: req.body.stage === "recovered" ? /* @__PURE__ */ new Date() : null }).where(eq(dunningCases.id, c.id)).returning();
+      if (req.body.stage === "suspended") {
+        await tx.update(subscriptions).set({ status: "suspended" }).where(eq(subscriptions.orgId, c.orgId));
+        await tx.update(organizations).set({ status: "suspended" }).where(eq(organizations.id, c.orgId));
+      }
+      if (req.body.stage === "recovered") await markPaid(tx, c.orgId, c.invoiceId, "manual", req.body.note ?? "Marked recovered by Super Admin");
+      return row;
+    });
+  });
+  app.get("/coupons", { schema: { ...A, summary: "Coupons." } }, async () => db.select().from(coupons).orderBy(desc(coupons.createdAt)));
+  const couponBody = external_exports.object({
+    code: external_exports.string().regex(/^[A-Z0-9]{3,20}$/),
+    name: external_exports.string(),
+    nameSo: external_exports.string().optional(),
+    kind: external_exports.enum(["percent", "amount", "trial"]),
+    value: external_exports.number().positive(),
+    duration: external_exports.enum(["once", "repeating", "forever"]).default("once"),
+    months: external_exports.number().int().optional(),
+    plans: external_exports.array(planId).default([]),
+    maxRedemptions: external_exports.number().int().optional(),
+    expiresOn: external_exports.string().date().optional()
+  });
+  app.post("/coupons", { schema: { ...A, summary: "Create a coupon.", body: couponBody } }, async (req, reply) => {
+    if (req.body.kind === "percent" && req.body.value > 100) throw badRequest("bad_value", "Percent must be \u2264 100");
+    const [row] = await db.insert(coupons).values(req.body).onConflictDoNothing().returning();
+    if (!row) throw conflict("coupon_exists", "Coupon code already exists");
+    reply.code(201);
+    return row;
+  });
+  app.patch("/coupons/:code", { schema: { ...A, summary: "Activate / deactivate / edit a coupon.", params: external_exports.object({ code: external_exports.string() }), body: couponBody.partial().omit({ code: true }).extend({ active: external_exports.boolean().optional() }) } }, async (req) => {
+    const [row] = await db.update(coupons).set(req.body).where(eq(coupons.code, req.params.code)).returning();
+    if (!row) throw notFound("Coupon");
+    return row;
+  });
+  app.post("/run", { schema: { ...A, summary: "Run the daily billing job now: renewals (trials, scheduled changes, cancellations) then dunning retries / suspensions.", body: external_exports.object({ date: external_exports.string().date().optional() }).optional() } }, async (req) => {
+    const on = req.body?.date ?? today();
+    return { date: on, renewals: await runRenewals(on), dunning: await runDunning(on) };
+  });
+};
+
+// backend/src/modules/catalog.ts
+var uuidP4 = external_exports.object({ id: external_exports.string().uuid() });
 var seesCost = (req) => req.auth.role === "owner" || req.auth.perms.includes("cost");
 var hideCost = (req, row) => seesCost(req) ? row : { ...row, cost: void 0 };
 async function stockByProduct(orgId2, productIds) {
@@ -94391,29 +95305,29 @@ var productBody = external_exports.object({
 });
 var catalogRoutes = async (app) => {
   app.addHook("onRequest", app.authenticate);
-  const T = { tags: ["Catalog"] };
-  app.get("/categories", { preHandler: can(), schema: { ...T, summary: "Categories with product counts and stock value." } }, async (req) => db.execute(sql`select c.*, (select count(*)::int from products p where p.category_id = c.id) as products,
+  const T2 = { tags: ["Catalog"] };
+  app.get("/categories", { preHandler: can(), schema: { ...T2, summary: "Categories with product counts and stock value." } }, async (req) => db.execute(sql`select c.*, (select count(*)::int from products p where p.category_id = c.id) as products,
       (select coalesce(sum(sl.qty * p.cost),0)::float from products p join variants v on v.product_id = p.id join stock_levels sl on sl.variant_id = v.id where p.category_id = c.id) as stock_value
       from categories c where c.org_id = ${req.auth.orgId} order by c.code`));
   const catBody = external_exports.object({ code: external_exports.string().optional(), name: external_exports.string().min(2), nameSo: external_exports.string().optional(), icon: external_exports.string().optional(), color: external_exports.string().optional(), parentId: external_exports.string().uuid().nullable().optional() });
-  app.post("/categories", { preHandler: can("products"), schema: { ...T, summary: "Create category.", body: catBody } }, async (req, reply) => {
+  app.post("/categories", { preHandler: can("products"), schema: { ...T2, summary: "Create category.", body: catBody } }, async (req, reply) => {
     const [row] = await db.insert(categories).values({ ...req.body, code: req.body.code ?? `cat-${Date.now().toString(36)}`, orgId: req.auth.orgId }).returning();
     reply.code(201);
     return row;
   });
-  app.patch("/categories/:id", { preHandler: can("products"), schema: { ...T, summary: "Update category.", params: uuidP3, body: catBody.partial() } }, async (req) => {
+  app.patch("/categories/:id", { preHandler: can("products"), schema: { ...T2, summary: "Update category.", params: uuidP4, body: catBody.partial() } }, async (req) => {
     const [row] = await db.update(categories).set(req.body).where(and(eq(categories.id, req.params.id), eq(categories.orgId, req.auth.orgId))).returning();
     if (!row) throw notFound("Category");
     return row;
   });
-  app.get("/brands", { preHandler: can(), schema: { ...T, summary: "Brands." } }, async (req) => db.execute(sql`select b.*, (select count(*)::int from products p where p.brand_id = b.id) as products from brands b where b.org_id = ${req.auth.orgId} order by b.name`));
+  app.get("/brands", { preHandler: can(), schema: { ...T2, summary: "Brands." } }, async (req) => db.execute(sql`select b.*, (select count(*)::int from products p where p.brand_id = b.id) as products from brands b where b.org_id = ${req.auth.orgId} order by b.name`));
   const brandBody = external_exports.object({ code: external_exports.string().optional(), name: external_exports.string().min(1), origin: external_exports.string().optional(), tier: external_exports.enum(["premium", "mid", "value"]).default("mid") });
-  app.post("/brands", { preHandler: can("products"), schema: { ...T, summary: "Create brand.", body: brandBody } }, async (req, reply) => {
+  app.post("/brands", { preHandler: can("products"), schema: { ...T2, summary: "Create brand.", body: brandBody } }, async (req, reply) => {
     const [row] = await db.insert(brands).values({ ...req.body, code: req.body.code ?? `br-${Date.now().toString(36)}`, orgId: req.auth.orgId }).returning();
     reply.code(201);
     return row;
   });
-  app.get("/products", { preHandler: can(), schema: { ...T, summary: "Products with stock per branch. Filters: search, category, brand, status, low stock.", querystring: external_exports.object({
+  app.get("/products", { preHandler: can(), schema: { ...T2, summary: "Products with stock per branch. Filters: search, category, brand, status, low stock.", querystring: external_exports.object({
     q: external_exports.string().optional(),
     categoryId: external_exports.string().uuid().optional(),
     brandId: external_exports.string().uuid().optional(),
@@ -94447,15 +95361,16 @@ var catalogRoutes = async (app) => {
     if (req.query.lowStock) items = items.filter((i) => i.lowStock);
     return { ...pg, items };
   });
-  app.get("/products/:id", { preHandler: can(), schema: { ...T, summary: "Product detail with every variant and its stock per branch.", params: uuidP3 } }, async (req) => {
+  app.get("/products/:id", { preHandler: can(), schema: { ...T2, summary: "Product detail with every variant and its stock per branch.", params: uuidP4 } }, async (req) => {
     const p = await db.query.products.findFirst({ where: and(eq(products.id, req.params.id), eq(products.orgId, req.auth.orgId)) });
     if (!p) throw notFound("Product");
     const vs = await db.select().from(variants).where(eq(variants.productId, p.id)).orderBy(variants.color, variants.size);
     const levels = vs.length ? await db.select({ variantId: stockLevels.variantId, branch: branches.code, qty: stockLevels.qty, bin: stockLevels.binCode }).from(stockLevels).innerJoin(branches, eq(branches.id, stockLevels.branchId)).where(inArray(stockLevels.variantId, vs.map((v) => v.id))) : [];
     return hideCost(req, { ...p, variants: vs.map((v) => ({ ...v, stock: Object.fromEntries(levels.filter((l) => l.variantId === v.id).map((l) => [l.branch, l.qty])) })) });
   });
-  app.post("/products", { preHandler: can("products"), schema: { ...T, summary: "Create product + variant matrix (sizes \xD7 colours \u2192 SKUs).", body: productBody } }, async (req, reply) => {
+  app.post("/products", { preHandler: can("products"), schema: { ...T2, summary: "Create product + variant matrix (sizes \xD7 colours \u2192 SKUs).", body: productBody } }, async (req, reply) => {
     const { sizes, colors, ...b2 } = req.body;
+    await assertWithinLimit(db, req.auth.orgId, "products");
     const out = await db.transaction(async (tx) => {
       const code = await nextNumber(tx, req.auth.orgId, "product");
       const sku = b2.sku ?? `SB-${code.replace("P-", "")}`;
@@ -94470,7 +95385,7 @@ var catalogRoutes = async (app) => {
     reply.code(201);
     return out;
   });
-  app.patch("/products/:id", { preHandler: can("products"), schema: { ...T, summary: "Update product. Price changes by non-managers become a price-change approval.", params: uuidP3, body: productBody.omit({ sizes: true, colors: true }).partial() } }, async (req) => {
+  app.patch("/products/:id", { preHandler: can("products"), schema: { ...T2, summary: "Update product. Price changes by non-managers become a price-change approval.", params: uuidP4, body: productBody.omit({ sizes: true, colors: true }).partial() } }, async (req) => {
     const cur = await db.query.products.findFirst({ where: and(eq(products.id, req.params.id), eq(products.orgId, req.auth.orgId)) });
     if (!cur) throw notFound("Product");
     const { price, ...rest } = req.body;
@@ -94485,14 +95400,14 @@ var catalogRoutes = async (app) => {
     }
     return row;
   });
-  app.post("/products/:id/variants", { preHandler: can("products"), schema: { ...T, summary: "Add a variant (size/colour) to a product.", params: uuidP3, body: external_exports.object({ size: external_exports.string().optional(), color: external_exports.string().optional(), sku: external_exports.string().optional(), barcode: external_exports.string().optional(), priceOverride: external_exports.number().optional() }) } }, async (req, reply) => {
+  app.post("/products/:id/variants", { preHandler: can("products"), schema: { ...T2, summary: "Add a variant (size/colour) to a product.", params: uuidP4, body: external_exports.object({ size: external_exports.string().optional(), color: external_exports.string().optional(), sku: external_exports.string().optional(), barcode: external_exports.string().optional(), priceOverride: external_exports.number().optional() }) } }, async (req, reply) => {
     const p = await db.query.products.findFirst({ where: and(eq(products.id, req.params.id), eq(products.orgId, req.auth.orgId)) });
     if (!p) throw notFound("Product");
     const [row] = await db.insert(variants).values({ ...req.body, orgId: req.auth.orgId, productId: p.id, sku: req.body.sku ?? [p.sku, req.body.color?.slice(0, 2).toUpperCase(), req.body.size].filter(Boolean).join("-") }).returning();
     reply.code(201);
     return row;
   });
-  app.get("/lookup", { preHandler: can(), schema: { ...T, summary: "Barcode / SKU scan \u2192 variant, product, price and stock at a branch (POS scanner).", querystring: external_exports.object({ code: external_exports.string().min(1), branchId: external_exports.string().uuid().optional() }) } }, async (req) => {
+  app.get("/lookup", { preHandler: can(), schema: { ...T2, summary: "Barcode / SKU scan \u2192 variant, product, price and stock at a branch (POS scanner).", querystring: external_exports.object({ code: external_exports.string().min(1), branchId: external_exports.string().uuid().optional() }) } }, async (req) => {
     const [hit] = await db.select({ v: variants, p: products }).from(variants).innerJoin(products, eq(products.id, variants.productId)).where(and(eq(variants.orgId, req.auth.orgId), or(eq(variants.barcode, req.query.code), eq(variants.sku, req.query.code), eq(products.barcode, req.query.code)))).limit(1);
     if (!hit) throw notFound("Barcode");
     const branchId = req.query.branchId ?? req.auth.branchId;
@@ -94518,8 +95433,8 @@ var WA_TEMPLATES = {
 };
 var dashboardRoutes = async (app) => {
   app.addHook("onRequest", app.authenticate);
-  const T = { tags: ["Dashboards"] };
-  app.get("/dashboard/overview", { preHandler: can("reports", "accounting"), schema: { ...T, summary: "Owner/Manager home: today vs yesterday, MTD by branch, 30-day trend, payment mix, top products, alerts.", querystring: external_exports.object({ branchId: external_exports.string().uuid().optional() }) } }, async (req) => {
+  const T2 = { tags: ["Dashboards"] };
+  app.get("/dashboard/overview", { preHandler: can("reports", "accounting"), schema: { ...T2, summary: "Owner/Manager home: today vs yesterday, MTD by branch, 30-day trend, payment mix, top products, alerts.", querystring: external_exports.object({ branchId: external_exports.string().uuid().optional() }) } }, async (req) => {
     const org = req.auth.orgId;
     const br = req.query.branchId;
     const bf = br ? sql`and s.branch_id = ${br}` : sql``;
@@ -94538,7 +95453,7 @@ var dashboardRoutes = async (app) => {
     const pct = (a, b2) => b2 ? Math.round((a - b2) / b2 * 1e3) / 10 : null;
     return { today: { ...today2, avgBasket: today2.orders ? Math.round(today2.revenue / today2.orders * 100) / 100 : 0, vsYesterday: { revenue: pct(today2.revenue, yesterday.revenue), orders: pct(today2.orders, yesterday.orders) } }, mtd, branches: branchesMtd, daily, hourly, paymentMix: mix, topProducts: top, receivables: ar.v, payables: ap.v, stockValue: stockValue.v, pendingApprovals: pending.n };
   });
-  app.get("/dashboard/cashier", { preHandler: can("pos"), schema: { ...T, summary: "Cashier home: my shift, my sales today, hourly, recent receipts." } }, async (req) => {
+  app.get("/dashboard/cashier", { preHandler: can("pos"), schema: { ...T2, summary: "Cashier home: my shift, my sales today, hourly, recent receipts." } }, async (req) => {
     const shift = await db.query.shifts.findFirst({ where: and(eq(shifts.userId, req.auth.userId), eq(shifts.status, "open")) });
     const mine = await one(db.execute(sql`select coalesce(sum(total),0)::float revenue, count(*)::int orders, coalesce((select sum(qty) from sale_lines l join sales x on x.id = l.sale_id where x.user_id = ${req.auth.userId} and x.created_at::date = current_date),0)::int items from sales where user_id = ${req.auth.userId} and created_at::date = current_date and status <> 'void'`));
     const hourly = await db.execute(sql`select extract(hour from created_at)::int h, coalesce(sum(total),0)::float sales, count(*)::int orders from sales where user_id = ${req.auth.userId} and created_at::date = current_date group by 1 order by 1`);
@@ -94547,7 +95462,7 @@ var dashboardRoutes = async (app) => {
     const recent = await db.execute(sql`select s.id, s.number, s.total, s.status, s.created_at, c.name as customer from sales s left join customers c on c.id = s.customer_id where s.user_id = ${req.auth.userId} order by s.created_at desc limit 10`);
     return { shift: shift ? { ...shift, expectedCash: Math.round((shift.openingFloat + shift.cashSales - shift.cashRefunds - shift.payouts) * 100) / 100 } : null, today: mine, hourly, paymentMix: mix, last14, recent };
   });
-  app.get("/dashboard/sales-rep", { preHandler: can("quotes"), schema: { ...T, summary: "Sales person home: month vs target, commission, pipeline, quotes, customers to chase." } }, async (req) => {
+  app.get("/dashboard/sales-rep", { preHandler: can("quotes"), schema: { ...T2, summary: "Sales person home: month vs target, commission, pipeline, quotes, customers to chase." } }, async (req) => {
     const me = await db.query.users.findFirst({ where: eq(users.id, req.auth.userId) });
     const target = me?.limits.target ?? 0;
     const rate = (me?.limits.commissionPct ?? 2.5) / 100;
@@ -94608,7 +95523,7 @@ async function moveStock(tx, m) {
 }
 
 // backend/src/modules/inventory.ts
-var uuidP4 = external_exports.object({ id: external_exports.string().uuid() });
+var uuidP5 = external_exports.object({ id: external_exports.string().uuid() });
 var page2 = { page: external_exports.coerce.number().optional(), pageSize: external_exports.coerce.number().optional() };
 async function getBranch(tx, orgId2, id2) {
   const b2 = await tx.query.branches.findFirst({ where: and(eq(branches.id, id2), eq(branches.orgId, orgId2)) });
@@ -94645,8 +95560,8 @@ async function applyAdjustment(tx, orgId2, userId, a) {
 }
 var inventoryRoutes = async (app) => {
   app.addHook("onRequest", app.authenticate);
-  const T = { tags: ["Inventory"] };
-  app.get("/stock", { preHandler: can(), schema: { ...T, summary: "Variant-level stock (optionally one branch). Used by Stock page & POS availability.", querystring: external_exports.object({ branchId: external_exports.string().uuid().optional(), q: external_exports.string().optional(), productId: external_exports.string().uuid().optional(), zeroOnly: external_exports.coerce.boolean().optional(), ...page2 }) } }, async (req) => {
+  const T2 = { tags: ["Inventory"] };
+  app.get("/stock", { preHandler: can(), schema: { ...T2, summary: "Variant-level stock (optionally one branch). Used by Stock page & POS availability.", querystring: external_exports.object({ branchId: external_exports.string().uuid().optional(), q: external_exports.string().optional(), productId: external_exports.string().uuid().optional(), zeroOnly: external_exports.coerce.boolean().optional(), ...page2 }) } }, async (req) => {
     const { limit, offset, ...pg } = paginate(req.query);
     const items = await db.select({ variantId: variants.id, sku: variants.sku, barcode: variants.barcode, size: variants.size, color: variants.color, productId: products.id, product: products.name, emoji: products.emoji, reorderLevel: products.reorderLevel, branchId: branches.id, branch: branches.name, branchCode: branches.code, qty: stockLevels.qty, bin: stockLevels.binCode }).from(stockLevels).innerJoin(variants, eq(variants.id, stockLevels.variantId)).innerJoin(products, eq(products.id, variants.productId)).innerJoin(branches, eq(branches.id, stockLevels.branchId)).where(and(
       eq(stockLevels.orgId, req.auth.orgId),
@@ -94657,13 +95572,13 @@ var inventoryRoutes = async (app) => {
     )).orderBy(products.code, variants.sku, branches.code).limit(limit).offset(offset);
     return { ...pg, items };
   });
-  app.get("/movements", { preHandler: can("stock", "transfers", "purchases", "reports"), schema: { ...T, summary: "Stock movement ledger.", querystring: external_exports.object({ branchId: external_exports.string().uuid().optional(), type: external_exports.string().optional(), variantId: external_exports.string().uuid().optional(), ...page2 }) } }, async (req) => {
+  app.get("/movements", { preHandler: can("stock", "transfers", "purchases", "reports"), schema: { ...T2, summary: "Stock movement ledger.", querystring: external_exports.object({ branchId: external_exports.string().uuid().optional(), type: external_exports.string().optional(), variantId: external_exports.string().uuid().optional(), ...page2 }) } }, async (req) => {
     const { limit, offset, ...pg } = paginate(req.query);
     const items = await db.select({ m: stockMovements, product: products.name, size: variants.size, color: variants.color, sku: variants.sku, branch: branches.name, by: users.name }).from(stockMovements).innerJoin(variants, eq(variants.id, stockMovements.variantId)).innerJoin(products, eq(products.id, variants.productId)).innerJoin(branches, eq(branches.id, stockMovements.branchId)).leftJoin(users, eq(users.id, stockMovements.userId)).where(and(eq(stockMovements.orgId, req.auth.orgId), req.query.branchId ? eq(stockMovements.branchId, req.query.branchId) : void 0, req.query.type ? sql`${stockMovements.type} = ${req.query.type}` : void 0, req.query.variantId ? eq(stockMovements.variantId, req.query.variantId) : void 0)).orderBy(desc(stockMovements.createdAt)).limit(limit).offset(offset);
     return { ...pg, items: items.map(({ m, ...r }) => ({ ...m, ...r, variant: [r.color, r.size].filter(Boolean).join(" / ") })) };
   });
   const adjustBody = external_exports.object({ branchId: external_exports.string().uuid(), reason: external_exports.enum(["stock_in", "adjustment", "damaged"]), note: external_exports.string().optional(), lines: external_exports.array(external_exports.object({ variantId: external_exports.string().uuid(), qty: external_exports.number().int().refine((n) => n !== 0) })).min(1) });
-  app.post("/adjustments", { preHandler: can("stock"), schema: { ...T, summary: "Stock in / adjustment / damage. Above the user's limit it becomes an approval.", body: adjustBody } }, async (req, reply) => {
+  app.post("/adjustments", { preHandler: can("stock"), schema: { ...T2, summary: "Stock in / adjustment / damage. Above the user's limit it becomes an approval.", body: adjustBody } }, async (req, reply) => {
     const b2 = req.body;
     branchScope(req, b2.branchId);
     const costs = await variantCosts(db, req.auth.orgId, b2.lines.map((l) => l.variantId));
@@ -94678,19 +95593,19 @@ var inventoryRoutes = async (app) => {
     await logActivity(db, { orgId: req.auth.orgId, userId: req.auth.userId, action: b2.reason === "damaged" ? "Recorded damage" : "Adjusted stock", module: "Inventory", target: out.ref, severity: "warning" });
     return { status: "applied", ...out };
   });
-  app.get("/transfers", { preHandler: can(), schema: { ...T, summary: "Branch \u2194 warehouse transfers.", querystring: external_exports.object({ status: external_exports.string().optional(), branchId: external_exports.string().uuid().optional() }) } }, async (req) => db.execute(sql`select t.*, fb.name as from_name, fb.code as from_code, tb.name as to_name, tb.code as to_code, u.name as requested_by_name,
+  app.get("/transfers", { preHandler: can(), schema: { ...T2, summary: "Branch \u2194 warehouse transfers.", querystring: external_exports.object({ status: external_exports.string().optional(), branchId: external_exports.string().uuid().optional() }) } }, async (req) => db.execute(sql`select t.*, fb.name as from_name, fb.code as from_code, tb.name as to_name, tb.code as to_code, u.name as requested_by_name,
       (select coalesce(sum(l.qty),0)::int from transfer_lines l where l.transfer_id = t.id) as items,
       (select coalesce(sum(l.qty * p.cost),0)::float from transfer_lines l join variants v on v.id = l.variant_id join products p on p.id = v.product_id where l.transfer_id = t.id) as value
       from transfers t join branches fb on fb.id = t.from_branch_id join branches tb on tb.id = t.to_branch_id left join users u on u.id = t.requested_by
       where t.org_id = ${req.auth.orgId} ${req.query.status ? sql`and t.status = ${req.query.status}` : sql``} ${req.query.branchId ? sql`and (t.from_branch_id = ${req.query.branchId} or t.to_branch_id = ${req.query.branchId})` : sql``}
       order by t.created_at desc`));
-  app.get("/transfers/:id", { preHandler: can(), schema: { ...T, summary: "Transfer with pick list.", params: uuidP4 } }, async (req) => {
+  app.get("/transfers/:id", { preHandler: can(), schema: { ...T2, summary: "Transfer with pick list.", params: uuidP5 } }, async (req) => {
     const t = await db.query.transfers.findFirst({ where: and(eq(transfers.id, req.params.id), eq(transfers.orgId, req.auth.orgId)) });
     if (!t) throw notFound("Transfer");
     const lines = await db.select({ id: transferLines.id, variantId: transferLines.variantId, qty: transferLines.qty, receivedQty: transferLines.receivedQty, sku: variants.sku, size: variants.size, color: variants.color, product: products.name, bin: stockLevels.binCode }).from(transferLines).innerJoin(variants, eq(variants.id, transferLines.variantId)).innerJoin(products, eq(products.id, variants.productId)).leftJoin(stockLevels, and(eq(stockLevels.variantId, transferLines.variantId), eq(stockLevels.branchId, t.fromBranchId))).where(eq(transferLines.transferId, t.id));
     return { ...t, lines };
   });
-  app.post("/transfers", { preHandler: can("transfers", "stock", "pos"), schema: { ...T, summary: "Request a transfer. Inventory/managers create it approved; branch staff requests go to approval.", body: external_exports.object({ fromBranchId: external_exports.string().uuid(), toBranchId: external_exports.string().uuid(), note: external_exports.string().optional(), lines: external_exports.array(external_exports.object({ variantId: external_exports.string().uuid(), qty: external_exports.number().int().positive() })).min(1) }) } }, async (req, reply) => {
+  app.post("/transfers", { preHandler: can("transfers", "stock", "pos"), schema: { ...T2, summary: "Request a transfer. Inventory/managers create it approved; branch staff requests go to approval.", body: external_exports.object({ fromBranchId: external_exports.string().uuid(), toBranchId: external_exports.string().uuid(), note: external_exports.string().optional(), lines: external_exports.array(external_exports.object({ variantId: external_exports.string().uuid(), qty: external_exports.number().int().positive() })).min(1) }) } }, async (req, reply) => {
     const b2 = req.body;
     if (b2.fromBranchId === b2.toBranchId) throw badRequest("same_branch", "From and to branch must differ");
     const autoApprove = ["owner", "manager", "inventory"].includes(req.auth.role);
@@ -94711,7 +95626,7 @@ var inventoryRoutes = async (app) => {
     reply.code(201);
     return out;
   });
-  app.post("/transfers/:id/dispatch", { preHandler: can("transfers", "stock"), schema: { ...T, summary: "Pick & dispatch: deducts stock at source, status \u2192 in_transit.", params: uuidP4 } }, async (req) => db.transaction(async (tx) => {
+  app.post("/transfers/:id/dispatch", { preHandler: can("transfers", "stock"), schema: { ...T2, summary: "Pick & dispatch: deducts stock at source, status \u2192 in_transit.", params: uuidP5 } }, async (req) => db.transaction(async (tx) => {
     const t = await tx.query.transfers.findFirst({ where: and(eq(transfers.id, req.params.id), eq(transfers.orgId, req.auth.orgId)) });
     if (!t) throw notFound("Transfer");
     if (t.status !== "approved") throw conflict("bad_status", `Transfer is ${t.status}, it must be approved first`);
@@ -94721,7 +95636,7 @@ var inventoryRoutes = async (app) => {
     await notify(tx, { orgId: req.auth.orgId, kind: "stock", title: `Transfer ${t.number} on the way`, body: `${lines.reduce((a, l) => a + l.qty, 0)} items dispatched`, perm: "stock", roles: ["manager"], branchId: t.toBranchId });
     return row;
   }));
-  app.post("/transfers/:id/receive", { preHandler: can("transfers", "stock", "pos"), schema: { ...T, summary: "Receive at destination (optionally partial). Posts inter-location inventory journal.", params: uuidP4, body: external_exports.object({ lines: external_exports.array(external_exports.object({ lineId: external_exports.string().uuid(), receivedQty: external_exports.number().int().min(0) })).optional() }) } }, async (req) => db.transaction(async (tx) => {
+  app.post("/transfers/:id/receive", { preHandler: can("transfers", "stock", "pos"), schema: { ...T2, summary: "Receive at destination (optionally partial). Posts inter-location inventory journal.", params: uuidP5, body: external_exports.object({ lines: external_exports.array(external_exports.object({ lineId: external_exports.string().uuid(), receivedQty: external_exports.number().int().min(0) })).optional() }) } }, async (req) => db.transaction(async (tx) => {
     const t = await tx.query.transfers.findFirst({ where: and(eq(transfers.id, req.params.id), eq(transfers.orgId, req.auth.orgId)) });
     if (!t) throw notFound("Transfer");
     if (t.status !== "in_transit") throw conflict("bad_status", `Transfer is ${t.status}`);
@@ -94753,20 +95668,20 @@ var inventoryRoutes = async (app) => {
     await notify(tx, { orgId: req.auth.orgId, kind: "stock", title: "Transfer arrived", body: `${t.number} received at ${to.name}`, roles: ["manager", "inventory"], userIds: t.requestedBy ? [t.requestedBy] : [], excludeUserId: req.auth.userId });
     return row;
   }));
-  app.post("/transfers/:id/reject", { preHandler: can("transfers"), schema: { ...T, summary: "Reject a requested transfer.", params: uuidP4 } }, async (req) => {
+  app.post("/transfers/:id/reject", { preHandler: can("transfers"), schema: { ...T2, summary: "Reject a requested transfer.", params: uuidP5 } }, async (req) => {
     const [row] = await db.update(transfers).set({ status: "rejected" }).where(and(eq(transfers.id, req.params.id), eq(transfers.orgId, req.auth.orgId), inArray(transfers.status, ["requested", "approved"]))).returning();
     if (!row) throw conflict("bad_status", "Only requested/approved transfers can be rejected");
     return row;
   });
-  app.get("/counts", { preHandler: can("stock"), schema: { ...T, summary: "Cycle-count sessions." } }, async (req) => db.select().from(stockCounts).where(eq(stockCounts.orgId, req.auth.orgId)).orderBy(desc(stockCounts.createdAt)));
-  app.post("/counts", { preHandler: can("stock"), schema: { ...T, summary: "Start a count: snapshots expected qty for the chosen variants (or the whole branch).", body: external_exports.object({ branchId: external_exports.string().uuid(), name: external_exports.string(), zone: external_exports.string().optional(), variantIds: external_exports.array(external_exports.string().uuid()).optional() }) } }, async (req, reply) => {
+  app.get("/counts", { preHandler: can("stock"), schema: { ...T2, summary: "Cycle-count sessions." } }, async (req) => db.select().from(stockCounts).where(eq(stockCounts.orgId, req.auth.orgId)).orderBy(desc(stockCounts.createdAt)));
+  app.post("/counts", { preHandler: can("stock"), schema: { ...T2, summary: "Start a count: snapshots expected qty for the chosen variants (or the whole branch).", body: external_exports.object({ branchId: external_exports.string().uuid(), name: external_exports.string(), zone: external_exports.string().optional(), variantIds: external_exports.array(external_exports.string().uuid()).optional() }) } }, async (req, reply) => {
     const lv = await db.select({ variantId: stockLevels.variantId, qty: stockLevels.qty }).from(stockLevels).where(and(eq(stockLevels.orgId, req.auth.orgId), eq(stockLevels.branchId, req.body.branchId), req.body.variantIds ? inArray(stockLevels.variantId, req.body.variantIds) : void 0));
     const number4 = await nextNumber(db, req.auth.orgId, "count");
     const [row] = await db.insert(stockCounts).values({ orgId: req.auth.orgId, number: number4, name: req.body.name, branchId: req.body.branchId, zone: req.body.zone, createdBy: req.auth.userId, lines: lv.map((l) => ({ variantId: l.variantId, expected: l.qty, counted: null })) }).returning();
     reply.code(201);
     return row;
   });
-  app.patch("/counts/:id", { preHandler: can("stock"), schema: { ...T, summary: "Record scanned/counted quantities.", params: uuidP4, body: external_exports.object({ lines: external_exports.array(external_exports.object({ variantId: external_exports.string().uuid(), counted: external_exports.number().int().min(0) })) }) } }, async (req) => {
+  app.patch("/counts/:id", { preHandler: can("stock"), schema: { ...T2, summary: "Record scanned/counted quantities.", params: uuidP5, body: external_exports.object({ lines: external_exports.array(external_exports.object({ variantId: external_exports.string().uuid(), counted: external_exports.number().int().min(0) })) }) } }, async (req) => {
     const c = await db.query.stockCounts.findFirst({ where: and(eq(stockCounts.id, req.params.id), eq(stockCounts.orgId, req.auth.orgId)) });
     if (!c || c.status === "done") throw notFound("Open count");
     const lines = [...c.lines];
@@ -94778,7 +95693,7 @@ var inventoryRoutes = async (app) => {
     const [row] = await db.update(stockCounts).set({ lines }).where(eq(stockCounts.id, c.id)).returning();
     return row;
   });
-  app.post("/counts/:id/close", { preHandler: can("stock"), schema: { ...T, summary: "Close the count: posts variances as stock movements + journal.", params: uuidP4 } }, async (req) => db.transaction(async (tx) => {
+  app.post("/counts/:id/close", { preHandler: can("stock"), schema: { ...T2, summary: "Close the count: posts variances as stock movements + journal.", params: uuidP5 } }, async (req) => db.transaction(async (tx) => {
     const c = await tx.query.stockCounts.findFirst({ where: and(eq(stockCounts.id, req.params.id), eq(stockCounts.orgId, req.auth.orgId)) });
     if (!c || c.status === "done") throw notFound("Open count");
     const counted = c.lines.filter((l) => l.counted !== null && l.counted !== l.expected);
@@ -94800,12 +95715,12 @@ var inventoryRoutes = async (app) => {
     const [row] = await tx.update(stockCounts).set({ status: "done", closedAt: /* @__PURE__ */ new Date() }).where(eq(stockCounts.id, c.id)).returning();
     return { ...row, variances: counted.length, varianceValue: value };
   }));
-  app.get("/warehouse", { preHandler: can("stock", "transfers"), schema: { ...T, summary: "Warehouse zones & bins (isometric map).", querystring: external_exports.object({ branchId: external_exports.string().uuid().optional() }) } }, async (req) => {
+  app.get("/warehouse", { preHandler: can("stock", "transfers"), schema: { ...T2, summary: "Warehouse zones & bins (isometric map).", querystring: external_exports.object({ branchId: external_exports.string().uuid().optional() }) } }, async (req) => {
     const zones = await db.select().from(warehouseZones).where(and(eq(warehouseZones.orgId, req.auth.orgId), req.query.branchId ? eq(warehouseZones.branchId, req.query.branchId) : void 0));
     const bs = zones.length ? await db.select({ b: bins, product: products.name, sku: products.sku }).from(bins).leftJoin(products, eq(products.id, bins.productId)).where(inArray(bins.zoneId, zones.map((z2) => z2.id))).orderBy(bins.code) : [];
     return zones.map((z2) => ({ ...z2, bins: bs.filter((x) => x.b.zoneId === z2.id).map((x) => ({ ...x.b, product: x.product, sku: x.sku })) }));
   });
-  app.get("/alerts", { preHandler: can(), schema: { ...T, summary: "Reorder alerts, broken size runs, dead stock (no sale in 30+ days)." } }, async (req) => {
+  app.get("/alerts", { preHandler: can(), schema: { ...T2, summary: "Reorder alerts, broken size runs, dead stock (no sale in 30+ days)." } }, async (req) => {
     const reorder = await db.execute(sql`
       select p.id, p.code, p.name, p.emoji, p.reorder_level, coalesce(sum(sl.qty) filter (where not b.is_warehouse),0)::int as shop_qty, coalesce(sum(sl.qty) filter (where b.is_warehouse),0)::int as warehouse_qty
       from products p join variants v on v.product_id = p.id left join stock_levels sl on sl.variant_id = v.id left join branches b on b.id = sl.branch_id
@@ -94823,7 +95738,7 @@ var inventoryRoutes = async (app) => {
       order by value desc`);
     return { reorder, brokenSizes, deadStock: dead };
   });
-  app.get("/valuation", { preHandler: can("cost", "reports"), schema: { ...T, summary: "Inventory value at cost & retail, by branch and category." } }, async (req) => ({
+  app.get("/valuation", { preHandler: can("cost", "reports"), schema: { ...T2, summary: "Inventory value at cost & retail, by branch and category." } }, async (req) => ({
     byBranch: await db.execute(sql`select b.id, b.name, b.code, coalesce(sum(sl.qty),0)::int as units, coalesce(sum(sl.qty*p.cost),0)::float as cost_value, coalesce(sum(sl.qty*p.price),0)::float as retail_value
       from branches b left join stock_levels sl on sl.branch_id = b.id left join variants v on v.id = sl.variant_id left join products p on p.id = v.product_id where b.org_id = ${req.auth.orgId} group by b.id order by b.name`),
     byCategory: await db.execute(sql`select c.id, c.name, c.name_so, coalesce(sum(sl.qty),0)::int as units, coalesce(sum(sl.qty*p.cost),0)::float as cost_value
@@ -94845,13 +95760,13 @@ registerApprovalHandler("transfer", {
 });
 
 // backend/src/modules/org.ts
-var uuidP5 = external_exports.object({ id: external_exports.string().uuid() });
+var uuidP6 = external_exports.object({ id: external_exports.string().uuid() });
 var tenantRoles = ["owner", "manager", "cashier", "accountant", "inventory", "sales"];
 var orgRoutes = async (app) => {
   app.addHook("onRequest", app.authenticate);
-  const T = { tags: ["Organization"] };
-  app.get("/organization", { preHandler: can(), schema: { ...T, summary: "Current business profile & settings." } }, async (req) => db.query.organizations.findFirst({ where: eq(organizations.id, req.auth.orgId) }));
-  app.patch("/organization", { preHandler: can("settings"), schema: { ...T, summary: "Update business profile, currency, tax, receipt & WhatsApp settings (onboarding wizard writes here).", body: external_exports.object({
+  const T2 = { tags: ["Organization"] };
+  app.get("/organization", { preHandler: can(), schema: { ...T2, summary: "Current business profile & settings." } }, async (req) => db.query.organizations.findFirst({ where: eq(organizations.id, req.auth.orgId) }));
+  app.patch("/organization", { preHandler: can("settings"), schema: { ...T2, summary: "Update business profile, currency, tax, receipt & WhatsApp settings (onboarding wizard writes here).", body: external_exports.object({
     name: external_exports.string().min(2).optional(),
     legalName: external_exports.string().optional(),
     phone: external_exports.string().optional(),
@@ -94870,7 +95785,7 @@ var orgRoutes = async (app) => {
     await logActivity(db, { orgId: req.auth.orgId, userId: req.auth.userId, action: "Updated settings", module: "Settings", severity: "warning" });
     return row;
   });
-  app.get("/branches", { preHandler: can(), schema: { ...T, summary: "Branches & warehouses with month-to-date revenue and stock value." } }, async (req) => {
+  app.get("/branches", { preHandler: can(), schema: { ...T2, summary: "Branches & warehouses with month-to-date revenue and stock value." } }, async (req) => {
     return db.execute(sql`
       select b.*,
         (select count(*)::int from users u where u.branch_id = b.id and u.status = 'active') as staff,
@@ -94880,19 +95795,20 @@ var orgRoutes = async (app) => {
       from branches b where b.org_id = ${req.auth.orgId} order by b.is_warehouse, b.opened_on nulls last`);
   });
   const branchBody = external_exports.object({ code: external_exports.string().regex(/^[a-z0-9-]{2,20}$/), name: external_exports.string().min(2), city: external_exports.string().optional(), phone: external_exports.string().optional(), isWarehouse: external_exports.boolean().default(false), monthlyTarget: external_exports.number().min(0).default(0), status: external_exports.enum(["open", "closed"]).default("open") });
-  app.post("/branches", { preHandler: can("branches"), schema: { ...T, summary: "Create branch / warehouse.", body: branchBody } }, async (req, reply) => {
+  app.post("/branches", { preHandler: can("branches"), schema: { ...T2, summary: "Create branch / warehouse. 402 plan_limit when the plan + add-ons allow no more branches.", body: branchBody } }, async (req, reply) => {
+    await assertWithinLimit(db, req.auth.orgId, "branches");
     const [row] = await db.insert(branches).values({ ...req.body, orgId: req.auth.orgId, openedOn: (/* @__PURE__ */ new Date()).toISOString().slice(0, 10) }).returning();
     reply.code(201);
     return row;
   });
-  app.patch("/branches/:id", { preHandler: can("branches"), schema: { ...T, summary: "Update branch.", params: uuidP5, body: branchBody.partial() } }, async (req) => {
+  app.patch("/branches/:id", { preHandler: can("branches"), schema: { ...T2, summary: "Update branch.", params: uuidP6, body: branchBody.partial() } }, async (req) => {
     const [row] = await db.update(branches).set(req.body).where(and(eq(branches.id, req.params.id), eq(branches.orgId, req.auth.orgId))).returning();
     if (!row) throw notFound("Branch");
     return row;
   });
-  app.get("/roles", { preHandler: can(), schema: { ...T, summary: "Permission catalogue + role defaults (for the permission matrix UI)." } }, async () => ({ permissions: PERMISSIONS, rolePermissions: ROLE_PERMS, roleLimits: ROLE_LIMITS }));
+  app.get("/roles", { preHandler: can(), schema: { ...T2, summary: "Permission catalogue + role defaults (for the permission matrix UI)." } }, async () => ({ permissions: PERMISSIONS, rolePermissions: ROLE_PERMS, roleLimits: ROLE_LIMITS }));
   const staffSel = { id: users.id, code: users.code, name: users.name, email: users.email, phone: users.phone, role: users.role, title: users.title, branchId: users.branchId, branch: branches.name, salary: users.salary, status: users.status, twoFactor: users.twoFactor, joinedOn: users.joinedOn, lastLoginAt: users.lastLoginAt, permissions: users.permissions, limits: users.limits, hue: users.hue, hasPin: sql`${users.pinHash} is not null` };
-  app.get("/staff", { preHandler: can("staff", "payroll"), schema: { ...T, summary: "Employees.", querystring: external_exports.object({ q: external_exports.string().optional(), role: external_exports.enum(tenantRoles).optional(), branchId: external_exports.string().uuid().optional(), page: external_exports.coerce.number().optional(), pageSize: external_exports.coerce.number().optional() }) } }, async (req) => {
+  app.get("/staff", { preHandler: can("staff", "payroll"), schema: { ...T2, summary: "Employees.", querystring: external_exports.object({ q: external_exports.string().optional(), role: external_exports.enum(tenantRoles).optional(), branchId: external_exports.string().uuid().optional(), page: external_exports.coerce.number().optional(), pageSize: external_exports.coerce.number().optional() }) } }, async (req) => {
     const { limit, offset } = paginate(req.query);
     const rows = await db.select(staffSel).from(users).leftJoin(branches, eq(branches.id, users.branchId)).where(and(
       eq(users.orgId, req.auth.orgId),
@@ -94918,9 +95834,10 @@ var orgRoutes = async (app) => {
     status: external_exports.enum(["active", "on_leave", "disabled", "invited"]).optional(),
     twoFactor: external_exports.boolean().optional()
   });
-  app.post("/staff", { preHandler: can("staff"), schema: { ...T, summary: "Add employee (optionally with password and/or POS PIN).", body: staffBody } }, async (req, reply) => {
+  app.post("/staff", { preHandler: can("staff"), schema: { ...T2, summary: "Add employee (optionally with password and/or POS PIN).", body: staffBody } }, async (req, reply) => {
     const { password, pin, ...b2 } = req.body;
     if (b2.role === "owner" && req.auth.role !== "owner") throw badRequest("owner_only", "Only the owner can add another owner");
+    if (b2.status !== "disabled") await assertWithinLimit(db, req.auth.orgId, "users");
     const [row] = await db.insert(users).values({
       ...b2,
       email: b2.email?.toLowerCase(),
@@ -94934,7 +95851,7 @@ var orgRoutes = async (app) => {
     reply.code(201);
     return row;
   });
-  app.patch("/staff/:id", { preHandler: can("staff"), schema: { ...T, summary: "Edit employee, role, permissions, limits, reset PIN/password, disable.", params: uuidP5, body: staffBody.partial() } }, async (req) => {
+  app.patch("/staff/:id", { preHandler: can("staff"), schema: { ...T2, summary: "Edit employee, role, permissions, limits, reset PIN/password, disable.", params: uuidP6, body: staffBody.partial() } }, async (req) => {
     const { password, pin, ...b2 } = req.body;
     const patch = { ...b2, email: b2.email?.toLowerCase() };
     if (password) patch.passwordHash = await hashSecret(password);
@@ -94945,7 +95862,7 @@ var orgRoutes = async (app) => {
     await logActivity(db, { orgId: req.auth.orgId, userId: req.auth.userId, action: "Updated employee", module: "Staff", target: row.name, severity: b2.permissions || b2.role ? "warning" : "info", meta: { fields: Object.keys(req.body) } });
     return row;
   });
-  app.get("/activity", { preHandler: can("activity"), schema: { ...T, summary: "Who did what, when (Manager \u2192 Activity Log).", querystring: external_exports.object({ module: external_exports.string().optional(), severity: external_exports.string().optional(), userId: external_exports.string().uuid().optional(), page: external_exports.coerce.number().optional(), pageSize: external_exports.coerce.number().optional() }) } }, async (req) => {
+  app.get("/activity", { preHandler: can("activity"), schema: { ...T2, summary: "Who did what, when (Manager \u2192 Activity Log).", querystring: external_exports.object({ module: external_exports.string().optional(), severity: external_exports.string().optional(), userId: external_exports.string().uuid().optional(), page: external_exports.coerce.number().optional(), pageSize: external_exports.coerce.number().optional() }) } }, async (req) => {
     const { limit, offset, ...pg } = paginate(req.query);
     const items = await db.select({ log: activityLogs, user: users.name }).from(activityLogs).leftJoin(users, eq(users.id, activityLogs.userId)).where(and(eq(activityLogs.orgId, req.auth.orgId), req.query.module ? eq(activityLogs.module, req.query.module) : void 0, req.query.severity ? eq(activityLogs.severity, req.query.severity) : void 0, req.query.userId ? eq(activityLogs.userId, req.query.userId) : void 0)).orderBy(desc(activityLogs.createdAt)).limit(limit).offset(offset);
     return { ...pg, items: items.map((i) => ({ ...i.log, user: i.user })) };
@@ -94953,19 +95870,19 @@ var orgRoutes = async (app) => {
 };
 
 // backend/src/modules/payroll.ts
-var uuidP6 = external_exports.object({ id: external_exports.string().uuid() });
+var uuidP7 = external_exports.object({ id: external_exports.string().uuid() });
 var ALLOWANCE = { owner: 0, manager: 120, accountant: 80, cashier: 40, inventory: 40, sales: 40 };
 var payrollRoutes = async (app) => {
   app.addHook("onRequest", app.authenticate);
-  const T = { tags: ["Payroll"] };
-  app.get("/payroll/runs", { preHandler: can("payroll"), schema: { ...T, summary: "Payroll runs." } }, async (req) => db.select().from(payrollRuns).where(eq(payrollRuns.orgId, req.auth.orgId)).orderBy(desc(payrollRuns.period)));
-  app.get("/payroll/runs/:id", { preHandler: can("payroll"), schema: { ...T, summary: "Run with payslips.", params: uuidP6 } }, async (req) => {
+  const T2 = { tags: ["Payroll"] };
+  app.get("/payroll/runs", { preHandler: can("payroll"), schema: { ...T2, summary: "Payroll runs." } }, async (req) => db.select().from(payrollRuns).where(eq(payrollRuns.orgId, req.auth.orgId)).orderBy(desc(payrollRuns.period)));
+  app.get("/payroll/runs/:id", { preHandler: can("payroll"), schema: { ...T2, summary: "Run with payslips.", params: uuidP7 } }, async (req) => {
     const run = await db.query.payrollRuns.findFirst({ where: and(eq(payrollRuns.id, req.params.id), eq(payrollRuns.orgId, req.auth.orgId)) });
     if (!run) throw notFound("Payroll run");
     const slips = await db.select({ s: payslips, name: users.name, code: users.code, role: users.role, branch: branches.name }).from(payslips).innerJoin(users, eq(users.id, payslips.userId)).leftJoin(branches, eq(branches.id, users.branchId)).where(eq(payslips.runId, run.id)).orderBy(users.code);
     return { ...run, payslips: slips.map((x) => ({ ...x.s, name: x.name, code: x.code, role: x.role, branch: x.branch })) };
   });
-  app.post("/payroll/runs", { preHandler: can("payroll"), schema: { ...T, summary: "Create draft run for a month from active staff salaries (+ per-employee overtime, bonus, advances, absences).", body: external_exports.object({
+  app.post("/payroll/runs", { preHandler: can("payroll"), schema: { ...T2, summary: "Create draft run for a month from active staff salaries (+ per-employee overtime, bonus, advances, absences).", body: external_exports.object({
     period: external_exports.string().regex(/^\d{4}-\d{2}$/),
     adjustments: external_exports.array(external_exports.object({ userId: external_exports.string().uuid(), overtime: external_exports.number().min(0).optional(), bonus: external_exports.number().min(0).optional(), advance: external_exports.number().min(0).optional(), absentDays: external_exports.number().int().min(0).optional(), method: external_exports.enum(["bank", "evc", "zaad", "edahab", "cash"]).optional() })).default([])
   }) } }, async (req, reply) => db.transaction(async (tx) => {
@@ -94991,7 +95908,7 @@ var payrollRoutes = async (app) => {
     reply.code(201);
     return run;
   }));
-  app.patch("/payroll/payslips/:id", { preHandler: can("payroll"), schema: { ...T, summary: "Edit one payslip while the run is a draft.", params: uuidP6, body: external_exports.object({ overtime: external_exports.number().min(0).optional(), bonus: external_exports.number().min(0).optional(), advance: external_exports.number().min(0).optional(), absentDays: external_exports.number().int().min(0).optional(), method: external_exports.enum(["bank", "evc", "zaad", "edahab", "cash"]).optional() }) } }, async (req) => db.transaction(async (tx) => {
+  app.patch("/payroll/payslips/:id", { preHandler: can("payroll"), schema: { ...T2, summary: "Edit one payslip while the run is a draft.", params: uuidP7, body: external_exports.object({ overtime: external_exports.number().min(0).optional(), bonus: external_exports.number().min(0).optional(), advance: external_exports.number().min(0).optional(), absentDays: external_exports.number().int().min(0).optional(), method: external_exports.enum(["bank", "evc", "zaad", "edahab", "cash"]).optional() }) } }, async (req) => db.transaction(async (tx) => {
     const s = await tx.query.payslips.findFirst({ where: eq(payslips.id, req.params.id) });
     if (!s) throw notFound("Payslip");
     const run = await tx.query.payrollRuns.findFirst({ where: and(eq(payrollRuns.id, s.runId), eq(payrollRuns.orgId, req.auth.orgId)) });
@@ -95004,7 +95921,7 @@ var payrollRoutes = async (app) => {
     await recalc(tx, run.id);
     return row;
   }));
-  app.post("/payroll/runs/:id/submit", { preHandler: can("payroll"), schema: { ...T, summary: "Submit run for owner/manager approval.", params: uuidP6 } }, async (req) => {
+  app.post("/payroll/runs/:id/submit", { preHandler: can("payroll"), schema: { ...T2, summary: "Submit run for owner/manager approval.", params: uuidP7 } }, async (req) => {
     const run = await db.query.payrollRuns.findFirst({ where: and(eq(payrollRuns.id, req.params.id), eq(payrollRuns.orgId, req.auth.orgId)) });
     if (!run) throw notFound("Payroll run");
     if (run.status !== "draft") throw conflict("bad_status", `Run is ${run.status}`);
@@ -95015,7 +95932,7 @@ var payrollRoutes = async (app) => {
     await db.update(payrollRuns).set({ status: "pending_approval" }).where(eq(payrollRuns.id, run.id));
     return createApproval(db, { orgId: req.auth.orgId, kind: "payroll", title: `Payroll ${run.period}`, detail: `${run.number} \xB7 net $${run.net.toLocaleString("en-US")}`, amount: run.net, entityType: "payroll", entityId: run.id, requestedBy: req.auth.userId });
   });
-  app.post("/payroll/runs/:id/pay", { preHandler: can("payroll"), schema: { ...T, summary: "Pay an approved run: posts salaries, clears advances, pays out by bank / EVC / Zaad / cash, notifies staff.", params: uuidP6 } }, async (req) => db.transaction(async (tx) => {
+  app.post("/payroll/runs/:id/pay", { preHandler: can("payroll"), schema: { ...T2, summary: "Pay an approved run: posts salaries, clears advances, pays out by bank / EVC / Zaad / cash, notifies staff.", params: uuidP7 } }, async (req) => db.transaction(async (tx) => {
     const run = await tx.query.payrollRuns.findFirst({ where: and(eq(payrollRuns.id, req.params.id), eq(payrollRuns.orgId, req.auth.orgId)) });
     if (!run) throw notFound("Payroll run");
     if (run.status !== "approved") throw conflict("bad_status", `Run must be approved (is ${run.status})`);
@@ -95031,7 +95948,7 @@ var payrollRoutes = async (app) => {
     for (const s of slips) await notify(tx, { orgId: req.auth.orgId, kind: "payment", title: "Mushaarkaaga waa la bixiyay", body: `${run.period}: $${s.net} via ${s.method.toUpperCase()}`, userIds: [s.userId] });
     return row;
   }));
-  app.get("/payroll/payslips/:id", { schema: { ...T, summary: "Printable payslip (staff may read their own).", params: uuidP6 } }, async (req) => {
+  app.get("/payroll/payslips/:id", { schema: { ...T2, summary: "Printable payslip (staff may read their own).", params: uuidP7 } }, async (req) => {
     const s = await db.query.payslips.findFirst({ where: eq(payslips.id, req.params.id) });
     if (!s) throw notFound("Payslip");
     if (s.userId !== req.auth.userId && !(req.auth.role === "owner" || req.auth.perms.includes("payroll"))) throw forbidden();
@@ -95164,8 +96081,8 @@ var page3 = { page: external_exports.coerce.number().optional(), pageSize: exter
 var platformRoutes = async (app) => {
   app.addHook("onRequest", app.authenticate);
   app.addHook("preHandler", superAdmin);
-  const T = { tags: ["Platform"] };
-  app.get("/overview", { schema: { ...T, summary: "Super Admin dashboard KPIs: tenants, MRR/ARR, plans mix, signups, inquiries." } }, async () => {
+  const T2 = { tags: ["Platform"] };
+  app.get("/overview", { schema: { ...T2, summary: "Super Admin dashboard KPIs: tenants, MRR/ARR, plans mix, signups, inquiries." } }, async () => {
     const byStatus = await db.select({ status: organizations.status, n: count() }).from(organizations).groupBy(organizations.status);
     const byPlan = await db.select({ plan: organizations.planId, n: count(), mrr: sum(organizations.mrr) }).from(organizations).groupBy(organizations.planId);
     const signups = await db.select({ month: sql`to_char(${organizations.createdAt}, 'YYYY-MM')`, n: count() }).from(organizations).groupBy(sql`1`).orderBy(sql`1`);
@@ -95174,7 +96091,7 @@ var platformRoutes = async (app) => {
     const mrr = byPlan.reduce((a, p) => a + Number(p.mrr ?? 0), 0);
     return { tenants: Object.fromEntries(byStatus.map((s) => [s.status, s.n])), mrr, arr: mrr * 12, plans: byPlan.map((p) => ({ ...p, mrr: Number(p.mrr ?? 0) })), signups, invoices: inv.map((i) => ({ ...i, amount: Number(i.amount ?? 0) })), inquiries: Object.fromEntries(leads.map((l) => [l.stage, l.n])) };
   });
-  app.get("/tenants", { schema: { ...T, summary: "List tenants.", querystring: external_exports.object({ q: external_exports.string().optional(), status: external_exports.enum(["active", "trial", "suspended", "pending"]).optional(), plan: external_exports.string().optional(), ...page3 }) } }, async (req) => {
+  app.get("/tenants", { schema: { ...T2, summary: "List tenants.", querystring: external_exports.object({ q: external_exports.string().optional(), status: external_exports.enum(["active", "trial", "suspended", "pending"]).optional(), plan: external_exports.string().optional(), ...page3 }) } }, async (req) => {
     const { limit, offset, ...pg } = paginate(req.query);
     const where = and(
       req.query.q ? or(ilike(organizations.name, `%${req.query.q}%`), ilike(organizations.code, `%${req.query.q}%`), ilike(organizations.city, `%${req.query.q}%`)) : void 0,
@@ -95197,7 +96114,7 @@ var platformRoutes = async (app) => {
       })
     };
   });
-  app.get("/tenants/:id", { schema: { ...T, summary: "Tenant detail with owner, branches and billing history.", params: external_exports.object({ id: external_exports.string().uuid() }) } }, async (req) => {
+  app.get("/tenants/:id", { schema: { ...T2, summary: "Tenant detail with owner, branches and billing history.", params: external_exports.object({ id: external_exports.string().uuid() }) } }, async (req) => {
     const org = await db.query.organizations.findFirst({ where: eq(organizations.id, req.params.id) });
     if (!org) throw notFound("Tenant");
     const owner = await db.select({ id: users.id, name: users.name, email: users.email, phone: users.phone, lastLoginAt: users.lastLoginAt }).from(users).where(and(eq(users.orgId, org.id), eq(users.role, "owner"))).limit(1);
@@ -95205,7 +96122,7 @@ var platformRoutes = async (app) => {
     const bills = await db.select().from(subscriptionInvoices).where(eq(subscriptionInvoices.orgId, org.id)).orderBy(desc(subscriptionInvoices.issuedOn));
     return { ...org, owner: owner[0] ?? null, branches: brs, invoices: bills };
   });
-  app.post("/tenants", { schema: { ...T, summary: "Create a tenant manually (sales-assisted onboarding).", body: external_exports.object({
+  app.post("/tenants", { schema: { ...T2, summary: "Create a tenant manually (sales-assisted onboarding).", body: external_exports.object({
     name: external_exports.string().min(2),
     industry: external_exports.string().default("Retail"),
     city: external_exports.string(),
@@ -95222,7 +96139,7 @@ var platformRoutes = async (app) => {
     reply.code(201);
     return out.organization;
   });
-  app.patch("/tenants/:id", { schema: { ...T, summary: "Change plan / status (activate, suspend, reactivate).", params: external_exports.object({ id: external_exports.string().uuid() }), body: external_exports.object({ status: external_exports.enum(["active", "trial", "suspended", "pending"]).optional(), planId: external_exports.enum(["starter", "pro", "enterprise"]).optional(), health: external_exports.number().int().min(0).max(100).optional() }) } }, async (req) => {
+  app.patch("/tenants/:id", { schema: { ...T2, summary: "Change plan / status (activate, suspend, reactivate).", params: external_exports.object({ id: external_exports.string().uuid() }), body: external_exports.object({ status: external_exports.enum(["active", "trial", "suspended", "pending"]).optional(), planId: external_exports.enum(["starter", "pro", "enterprise"]).optional(), health: external_exports.number().int().min(0).max(100).optional() }) } }, async (req) => {
     const patch = { ...req.body };
     if (req.body.planId || req.body.status) {
       const cur = await db.query.organizations.findFirst({ where: eq(organizations.id, req.params.id) });
@@ -95236,33 +96153,33 @@ var platformRoutes = async (app) => {
     await logActivity(db, { orgId: null, userId: req.auth.userId, action: `tenant.${req.body.status === "suspended" ? "suspended" : "updated"}`, module: "Tenants", target: row.name, severity: req.body.status === "suspended" ? "critical" : "info", meta: req.body });
     return row;
   });
-  app.get("/plans", { schema: { ...T, summary: "Subscription plans with subscriber counts." } }, async () => {
+  app.get("/plans", { schema: { ...T2, summary: "Subscription plans with subscriber counts." } }, async () => {
     const rows = await db.select({ plan: plans, subscribers: sql`(select count(*)::int from ${organizations} where ${organizations.planId} = ${plans.id})` }).from(plans).orderBy(plans.monthly);
     return rows.map((r) => ({ ...r.plan, subscribers: r.subscribers }));
   });
-  app.patch("/plans/:id", { schema: { ...T, summary: "Edit a plan.", params: external_exports.object({ id: external_exports.string() }), body: external_exports.object({ name: external_exports.string().optional(), tagline: external_exports.string().optional(), monthly: external_exports.number().optional(), yearly: external_exports.number().optional(), features: external_exports.array(external_exports.string()).optional(), active: external_exports.boolean().optional() }) } }, async (req) => {
+  app.patch("/plans/:id", { schema: { ...T2, summary: "Edit a plan.", params: external_exports.object({ id: external_exports.string() }), body: external_exports.object({ name: external_exports.string().optional(), tagline: external_exports.string().optional(), monthly: external_exports.number().optional(), yearly: external_exports.number().optional(), features: external_exports.array(external_exports.string()).optional(), active: external_exports.boolean().optional() }) } }, async (req) => {
     const [row] = await db.update(plans).set(req.body).where(eq(plans.id, req.params.id)).returning();
     if (!row) throw notFound("Plan");
     return row;
   });
-  app.get("/invoices", { schema: { ...T, summary: "Subscription invoices.", querystring: external_exports.object({ status: external_exports.string().optional(), orgId: external_exports.string().uuid().optional(), ...page3 }) } }, async (req) => {
+  app.get("/invoices", { schema: { ...T2, summary: "Subscription invoices.", querystring: external_exports.object({ status: external_exports.string().optional(), orgId: external_exports.string().uuid().optional(), ...page3 }) } }, async (req) => {
     const { limit, offset, ...pg } = paginate(req.query);
     const where = and(req.query.status ? eq(subscriptionInvoices.status, req.query.status) : void 0, req.query.orgId ? eq(subscriptionInvoices.orgId, req.query.orgId) : void 0);
     const items = await db.select({ inv: subscriptionInvoices, tenant: organizations.name }).from(subscriptionInvoices).innerJoin(organizations, eq(organizations.id, subscriptionInvoices.orgId)).where(where).orderBy(desc(subscriptionInvoices.issuedOn)).limit(limit).offset(offset);
     return { ...pg, items: items.map((i) => ({ ...i.inv, tenant: i.tenant })) };
   });
-  app.patch("/invoices/:id", { schema: { ...T, summary: "Mark invoice paid / refunded.", params: external_exports.object({ id: external_exports.string().uuid() }), body: external_exports.object({ status: external_exports.enum(["paid", "pending", "overdue", "refunded"]), method: external_exports.string().optional() }) } }, async (req) => {
+  app.patch("/invoices/:id", { schema: { ...T2, summary: "Mark invoice paid / refunded.", params: external_exports.object({ id: external_exports.string().uuid() }), body: external_exports.object({ status: external_exports.enum(["paid", "pending", "overdue", "refunded"]), method: external_exports.string().optional() }) } }, async (req) => {
     const [row] = await db.update(subscriptionInvoices).set(req.body).where(eq(subscriptionInvoices.id, req.params.id)).returning();
     if (!row) throw notFound("Invoice");
     return row;
   });
-  app.get("/inquiries", { schema: { ...T, summary: "Website leads (kanban).", querystring: external_exports.object({ stage: external_exports.string().optional() }) } }, async (req) => db.select().from(inquiries).where(req.query.stage ? eq(inquiries.stage, req.query.stage) : void 0).orderBy(desc(inquiries.createdAt)));
-  app.patch("/inquiries/:id", { schema: { ...T, summary: "Move a lead between stages.", params: external_exports.object({ id: external_exports.string().uuid() }), body: external_exports.object({ stage: external_exports.enum(["new", "contacted", "demo", "won", "lost"]), value: external_exports.number().optional() }) } }, async (req) => {
+  app.get("/inquiries", { schema: { ...T2, summary: "Website leads (kanban).", querystring: external_exports.object({ stage: external_exports.string().optional() }) } }, async (req) => db.select().from(inquiries).where(req.query.stage ? eq(inquiries.stage, req.query.stage) : void 0).orderBy(desc(inquiries.createdAt)));
+  app.patch("/inquiries/:id", { schema: { ...T2, summary: "Move a lead between stages.", params: external_exports.object({ id: external_exports.string().uuid() }), body: external_exports.object({ stage: external_exports.enum(["new", "contacted", "demo", "won", "lost"]), value: external_exports.number().optional() }) } }, async (req) => {
     const [row] = await db.update(inquiries).set(req.body).where(eq(inquiries.id, req.params.id)).returning();
     if (!row) throw notFound("Inquiry");
     return row;
   });
-  app.get("/audit", { schema: { ...T, summary: "Platform-wide audit log.", querystring: external_exports.object({ severity: external_exports.string().optional(), orgId: external_exports.string().uuid().optional(), ...page3 }) } }, async (req) => {
+  app.get("/audit", { schema: { ...T2, summary: "Platform-wide audit log.", querystring: external_exports.object({ severity: external_exports.string().optional(), orgId: external_exports.string().uuid().optional(), ...page3 }) } }, async (req) => {
     const { limit, offset, ...pg } = paginate(req.query);
     const items = await db.select({ log: activityLogs, user: users.name, tenant: organizations.name }).from(activityLogs).leftJoin(users, eq(users.id, activityLogs.userId)).leftJoin(organizations, eq(organizations.id, activityLogs.orgId)).where(and(req.query.severity ? eq(activityLogs.severity, req.query.severity) : void 0, req.query.orgId ? eq(activityLogs.orgId, req.query.orgId) : void 0)).orderBy(desc(activityLogs.createdAt)).limit(limit).offset(offset);
     return { ...pg, items: items.map((i) => ({ ...i.log, user: i.user, tenant: i.tenant })) };
@@ -95273,9 +96190,9 @@ var platformRoutes = async (app) => {
 var BUSINESS_TYPES = ["retail", "supermarket", "fashion", "shoes", "electronics", "wholesale", "pharmacy", "hardware", "restaurant", "other"];
 var phone = external_exports.string().trim().regex(/^\+?[0-9 ]{7,16}$/);
 var publicRoutes = async (app) => {
-  const T = { tags: ["Public"], security: [] };
+  const T2 = { tags: ["Public"], security: [] };
   const limited = { config: { rateLimit: { max: 5, timeWindow: "1 minute" } } };
-  app.get("/store-info", { schema: { ...T, summary: "Plans & contact info for the marketing site." } }, async () => {
+  app.get("/store-info", { schema: { ...T2, summary: "Plans & contact info for the marketing site." } }, async () => {
     const rows = await db.select().from(plans).where(eq(plans.active, true)).orderBy(asc(plans.monthly));
     return {
       name: "SomBill ERP",
@@ -95284,7 +96201,7 @@ var publicRoutes = async (app) => {
       plans: rows.map((p) => ({ key: p.id, name: p.name, tagline: p.tagline, price_monthly: p.monthly, price_yearly: p.yearly, limits: p.limits, features: p.features }))
     };
   });
-  app.post("/inquiries", { ...limited, schema: { ...T, summary: "Contact / demo request from the website \u2192 Super Admin CRM.", body: external_exports.object({
+  app.post("/inquiries", { ...limited, schema: { ...T2, summary: "Contact / demo request from the website \u2192 Super Admin CRM.", body: external_exports.object({
     name: external_exports.string().trim().min(2),
     business: external_exports.string().trim().min(2),
     phone,
@@ -95314,7 +96231,7 @@ var publicRoutes = async (app) => {
     await notify(db, { orgId: null, kind: "inquiry", title: "New website inquiry", body: `${row.name} \xB7 ${row.company} (${row.type})`, roles: ["super_admin"] });
     return { id: row.id, number: row.number, status: "new", notified: ["super_admin"], received_at: row.createdAt };
   });
-  app.post("/tenants", { ...limited, schema: { ...T, summary: "Free-trial signup (website /register + onboarding wizard). Creates org, main branch, owner and chart of accounts.", body: external_exports.object({
+  app.post("/tenants", { ...limited, schema: { ...T2, summary: "Free-trial signup (website /register + onboarding wizard). Creates org, main branch, owner and chart of accounts.", body: external_exports.object({
     business_name: external_exports.string().trim().min(2),
     business_type: external_exports.enum(BUSINESS_TYPES),
     city: external_exports.string().trim().min(2),
@@ -95353,7 +96270,7 @@ var publicRoutes = async (app) => {
     };
   });
   const catalogQ = external_exports.object({ org: external_exports.string().default("hodan-fashion"), category: external_exports.string().optional(), q: external_exports.string().optional() });
-  app.get("/catalog", { schema: { ...T, summary: "Published products of a store with live in-stock flag.", querystring: catalogQ } }, async (req) => {
+  app.get("/catalog", { schema: { ...T2, summary: "Published products of a store with live in-stock flag.", querystring: catalogQ } }, async (req) => {
     const org = await db.query.organizations.findFirst({ where: eq(organizations.slug, req.query.org) });
     if (!org) throw notFound("Store");
     const rows = await db.select({
@@ -95377,7 +96294,7 @@ var publicRoutes = async (app) => {
     )).orderBy(asc(products.name));
     return { store: { name: org.name, slug: org.slug, phone: org.phone, currency: org.baseCurrency }, items: rows.map(({ stock, ...r }) => ({ ...r, inStock: stock > 0 })) };
   });
-  app.get("/products/:id", { schema: { ...T, summary: "One published product with its sizes/colours availability.", params: external_exports.object({ id: external_exports.string() }), querystring: external_exports.object({ org: external_exports.string().default("hodan-fashion") }) } }, async (req) => {
+  app.get("/products/:id", { schema: { ...T2, summary: "One published product with its sizes/colours availability.", params: external_exports.object({ id: external_exports.string() }), querystring: external_exports.object({ org: external_exports.string().default("hodan-fashion") }) } }, async (req) => {
     const org = await db.query.organizations.findFirst({ where: eq(organizations.slug, req.query.org) });
     if (!org) throw notFound("Store");
     const p = await db.query.products.findFirst({ where: and(eq(products.orgId, org.id), eq(products.code, req.params.id), eq(products.publishedOnline, true)) });
@@ -95388,38 +96305,38 @@ var publicRoutes = async (app) => {
 };
 
 // backend/src/modules/purchasing.ts
-var uuidP7 = external_exports.object({ id: external_exports.string().uuid() });
+var uuidP8 = external_exports.object({ id: external_exports.string().uuid() });
 var payMethod = external_exports.enum(["cash", "evc", "zaad", "edahab", "sahal", "bank", "card"]);
 var termsDays = (terms) => Number(/Net\s*(\d+)/i.exec(terms ?? "")?.[1] ?? 30);
 var purchasingRoutes = async (app) => {
   app.addHook("onRequest", app.authenticate);
-  const T = { tags: ["Purchasing"] };
-  app.get("/suppliers", { preHandler: can("purchases", "accounting", "cost"), schema: { ...T, summary: "Suppliers with payable balance and scorecard (on-time %, fill rate)." } }, async (req) => db.execute(sql`select s.*,
+  const T2 = { tags: ["Purchasing"] };
+  app.get("/suppliers", { preHandler: can("purchases", "accounting", "cost"), schema: { ...T2, summary: "Suppliers with payable balance and scorecard (on-time %, fill rate)." } }, async (req) => db.execute(sql`select s.*,
       (select coalesce(sum(po.subtotal),0)::float from purchase_orders po where po.supplier_id = s.id and po.status <> 'cancelled') as total_purchased,
       (select max(po.created_at) from purchase_orders po where po.supplier_id = s.id) as last_order,
       (select round(100.0 * sum(l.received_qty) / nullif(sum(l.qty),0))::int from po_lines l join purchase_orders po on po.id = l.po_id where po.supplier_id = s.id and po.status in ('received','partial')) as fill_rate
       from suppliers s where s.org_id = ${req.auth.orgId} order by s.code`));
   const supBody = external_exports.object({ name: external_exports.string().min(2), country: external_exports.string().optional(), flag: external_exports.string().optional(), contact: external_exports.string().optional(), phone: external_exports.string().optional(), email: external_exports.string().email().optional(), terms: external_exports.string().optional(), leadDays: external_exports.number().int().optional(), categories: external_exports.array(external_exports.string()).optional() });
-  app.post("/suppliers", { preHandler: can("purchases"), schema: { ...T, summary: "Add supplier.", body: supBody } }, async (req, reply) => {
+  app.post("/suppliers", { preHandler: can("purchases"), schema: { ...T2, summary: "Add supplier.", body: supBody } }, async (req, reply) => {
     const code = await nextNumber(db, req.auth.orgId, "supplier");
     const [row] = await db.insert(suppliers).values({ ...req.body, orgId: req.auth.orgId, code }).returning();
     reply.code(201);
     return row;
   });
-  app.patch("/suppliers/:id", { preHandler: can("purchases"), schema: { ...T, summary: "Update supplier.", params: uuidP7, body: supBody.partial().extend({ rating: external_exports.number().min(0).max(5).optional() }) } }, async (req) => {
+  app.patch("/suppliers/:id", { preHandler: can("purchases"), schema: { ...T2, summary: "Update supplier.", params: uuidP8, body: supBody.partial().extend({ rating: external_exports.number().min(0).max(5).optional() }) } }, async (req) => {
     const [row] = await db.update(suppliers).set(req.body).where(and(eq(suppliers.id, req.params.id), eq(suppliers.orgId, req.auth.orgId))).returning();
     if (!row) throw notFound("Supplier");
     return row;
   });
-  app.get("/purchase-orders", { preHandler: can("purchases", "accounting"), schema: { ...T, summary: "Purchase orders.", querystring: external_exports.object({ status: external_exports.string().optional(), supplierId: external_exports.string().uuid().optional() }) } }, async (req) => db.select({ po: purchaseOrders, supplier: suppliers.name, branch: branches.name, items: sql`(select coalesce(sum(qty),0)::int from po_lines where po_id = ${purchaseOrders.id})` }).from(purchaseOrders).innerJoin(suppliers, eq(suppliers.id, purchaseOrders.supplierId)).innerJoin(branches, eq(branches.id, purchaseOrders.branchId)).where(and(eq(purchaseOrders.orgId, req.auth.orgId), req.query.status ? eq(purchaseOrders.status, req.query.status) : void 0, req.query.supplierId ? eq(purchaseOrders.supplierId, req.query.supplierId) : void 0)).orderBy(desc(purchaseOrders.createdAt)).then((r) => r.map((x) => ({ ...x.po, supplier: x.supplier, branch: x.branch, items: x.items }))));
-  app.get("/purchase-orders/:id", { preHandler: can("purchases", "accounting"), schema: { ...T, summary: "PO detail with lines.", params: uuidP7 } }, async (req) => {
+  app.get("/purchase-orders", { preHandler: can("purchases", "accounting"), schema: { ...T2, summary: "Purchase orders.", querystring: external_exports.object({ status: external_exports.string().optional(), supplierId: external_exports.string().uuid().optional() }) } }, async (req) => db.select({ po: purchaseOrders, supplier: suppliers.name, branch: branches.name, items: sql`(select coalesce(sum(qty),0)::int from po_lines where po_id = ${purchaseOrders.id})` }).from(purchaseOrders).innerJoin(suppliers, eq(suppliers.id, purchaseOrders.supplierId)).innerJoin(branches, eq(branches.id, purchaseOrders.branchId)).where(and(eq(purchaseOrders.orgId, req.auth.orgId), req.query.status ? eq(purchaseOrders.status, req.query.status) : void 0, req.query.supplierId ? eq(purchaseOrders.supplierId, req.query.supplierId) : void 0)).orderBy(desc(purchaseOrders.createdAt)).then((r) => r.map((x) => ({ ...x.po, supplier: x.supplier, branch: x.branch, items: x.items }))));
+  app.get("/purchase-orders/:id", { preHandler: can("purchases", "accounting"), schema: { ...T2, summary: "PO detail with lines.", params: uuidP8 } }, async (req) => {
     const po = await db.query.purchaseOrders.findFirst({ where: and(eq(purchaseOrders.id, req.params.id), eq(purchaseOrders.orgId, req.auth.orgId)) });
     if (!po) throw notFound("Purchase order");
     const lines = await db.select({ l: poLines, product: products.name, sku: variants.sku, size: variants.size, color: variants.color }).from(poLines).innerJoin(variants, eq(variants.id, poLines.variantId)).innerJoin(products, eq(products.id, variants.productId)).where(eq(poLines.poId, po.id)).orderBy(asc(products.name));
     const sup = await db.query.suppliers.findFirst({ where: eq(suppliers.id, po.supplierId) });
     return { ...po, supplier: sup, lines: lines.map((x) => ({ ...x.l, product: x.product, sku: x.sku, variant: [x.color, x.size].filter(Boolean).join(" / ") })) };
   });
-  app.post("/purchase-orders", { preHandler: can("purchases"), schema: { ...T, summary: "Create PO (draft). Above the user's PO limit it goes to approval when submitted.", body: external_exports.object({
+  app.post("/purchase-orders", { preHandler: can("purchases"), schema: { ...T2, summary: "Create PO (draft). Above the user's PO limit it goes to approval when submitted.", body: external_exports.object({
     supplierId: external_exports.string().uuid(),
     branchId: external_exports.string().uuid(),
     expectedOn: external_exports.string().optional(),
@@ -95445,7 +96362,7 @@ var purchasingRoutes = async (app) => {
     reply.code(201);
     return out;
   });
-  app.post("/purchase-orders/:id/status", { preHandler: can("purchases"), schema: { ...T, summary: "Move PO: ordered \u2192 in_transit, or cancel.", params: uuidP7, body: external_exports.object({ status: external_exports.enum(["ordered", "in_transit", "cancelled"]) }) } }, async (req) => {
+  app.post("/purchase-orders/:id/status", { preHandler: can("purchases"), schema: { ...T2, summary: "Move PO: ordered \u2192 in_transit, or cancel.", params: uuidP8, body: external_exports.object({ status: external_exports.enum(["ordered", "in_transit", "cancelled"]) }) } }, async (req) => {
     const po = await db.query.purchaseOrders.findFirst({ where: and(eq(purchaseOrders.id, req.params.id), eq(purchaseOrders.orgId, req.auth.orgId)) });
     if (!po) throw notFound("Purchase order");
     if (["received", "cancelled"].includes(po.status) || po.status === "pending_approval" && req.body.status !== "cancelled") throw conflict("bad_status", `PO is ${po.status}`);
@@ -95453,7 +96370,7 @@ var purchasingRoutes = async (app) => {
     const [row] = await db.update(purchaseOrders).set({ status: req.body.status }).where(eq(purchaseOrders.id, po.id)).returning();
     return row;
   });
-  app.post("/purchase-orders/:id/receive", { preHandler: can("purchases", "stock"), schema: { ...T, summary: "Receiving dock / GRN: books stock at landed cost (freight + transport + customs allocated by value), updates average cost, raises AP bill.", params: uuidP7, body: external_exports.object({
+  app.post("/purchase-orders/:id/receive", { preHandler: can("purchases", "stock"), schema: { ...T2, summary: "Receiving dock / GRN: books stock at landed cost (freight + transport + customs allocated by value), updates average cost, raises AP bill.", params: uuidP8, body: external_exports.object({
     lines: external_exports.array(external_exports.object({ lineId: external_exports.string().uuid(), qty: external_exports.number().int().min(0) })).optional(),
     note: external_exports.string().optional()
   }) } }, async (req) => db.transaction(async (tx) => {
@@ -95502,12 +96419,12 @@ var purchasingRoutes = async (app) => {
     await logActivity(tx, { orgId: req.auth.orgId, userId: req.auth.userId, action: "Received goods", module: "Purchasing", target: po.number });
     return { status, goods, landed, bill: billNo };
   }));
-  app.post("/purchase-orders/:id/pay", { preHandler: can("purchases", "accounting"), schema: { ...T, summary: "Pay supplier against a PO (deposit or balance).", params: uuidP7, body: external_exports.object({ amount: external_exports.number().positive(), method: payMethod, ref: external_exports.string().optional() }) } }, async (req) => db.transaction(async (tx) => {
+  app.post("/purchase-orders/:id/pay", { preHandler: can("purchases", "accounting"), schema: { ...T2, summary: "Pay supplier against a PO (deposit or balance).", params: uuidP8, body: external_exports.object({ amount: external_exports.number().positive(), method: payMethod, ref: external_exports.string().optional() }) } }, async (req) => db.transaction(async (tx) => {
     const po = await tx.query.purchaseOrders.findFirst({ where: and(eq(purchaseOrders.id, req.params.id), eq(purchaseOrders.orgId, req.auth.orgId)) });
     if (!po) throw notFound("Purchase order");
     return paySupplier(tx, req.auth.orgId, req.auth.userId, { supplierId: po.supplierId, amount: req.body.amount, method: req.body.method, ref: req.body.ref ?? po.number, poId: po.id });
   }));
-  app.post("/suppliers/:id/pay", { preHandler: can("accounting", "purchases"), schema: { ...T, summary: "Pay a supplier balance (oldest bills first).", params: uuidP7, body: external_exports.object({ amount: external_exports.number().positive(), method: payMethod, ref: external_exports.string().optional() }) } }, async (req) => db.transaction((tx) => paySupplier(tx, req.auth.orgId, req.auth.userId, { supplierId: req.params.id, ...req.body })));
+  app.post("/suppliers/:id/pay", { preHandler: can("accounting", "purchases"), schema: { ...T2, summary: "Pay a supplier balance (oldest bills first).", params: uuidP8, body: external_exports.object({ amount: external_exports.number().positive(), method: payMethod, ref: external_exports.string().optional() }) } }, async (req) => db.transaction((tx) => paySupplier(tx, req.auth.orgId, req.auth.userId, { supplierId: req.params.id, ...req.body })));
 };
 async function paySupplier(tx, orgId2, userId, p) {
   const sup = await tx.query.suppliers.findFirst({ where: and(eq(suppliers.id, p.supplierId), eq(suppliers.orgId, orgId2)) });
@@ -95659,7 +96576,7 @@ async function createSale(tx, actor, input2) {
 }
 
 // backend/src/modules/sales.ts
-var uuidP8 = external_exports.object({ id: external_exports.string().uuid() });
+var uuidP9 = external_exports.object({ id: external_exports.string().uuid() });
 var page4 = { page: external_exports.coerce.number().optional(), pageSize: external_exports.coerce.number().optional() };
 var payMethod2 = external_exports.enum(["cash", "evc", "zaad", "edahab", "sahal", "bank", "card", "credit"]);
 var saleLine = external_exports.object({ variantId: external_exports.string().uuid(), qty: external_exports.number().int().positive(), unitPrice: external_exports.number().min(0).optional(), discount: external_exports.number().min(0).optional() });
@@ -95697,13 +96614,13 @@ var salesRoutes = async (app) => {
     reply.code(201);
     return row;
   });
-  app.post("/pos/shifts/:id/payout", { preHandler: can("pos"), schema: { ...P, summary: "Cash paid out of the drawer (petty expense).", params: uuidP8, body: external_exports.object({ amount: external_exports.number().positive(), reason: external_exports.string() }) } }, async (req) => {
+  app.post("/pos/shifts/:id/payout", { preHandler: can("pos"), schema: { ...P, summary: "Cash paid out of the drawer (petty expense).", params: uuidP9, body: external_exports.object({ amount: external_exports.number().positive(), reason: external_exports.string() }) } }, async (req) => {
     const [row] = await db.update(shifts).set({ payouts: sql`${shifts.payouts} + ${req.body.amount}` }).where(and(eq(shifts.id, req.params.id), eq(shifts.userId, req.auth.userId), eq(shifts.status, "open"))).returning();
     if (!row) throw notFound("Open shift");
     await postJournal(db, req.auth, { memo: `Drawer payout \u2014 ${req.body.reason}`, ref: row.number, source: "pos", branchId: row.branchId, lines: [{ account: "6100", debit: req.body.amount }, { account: ACC.cash, credit: req.body.amount }] });
     return row;
   });
-  app.post("/pos/shifts/:id/close", { preHandler: can("pos"), schema: { ...P, summary: "Close shift with blind cash count + mobile money confirmation \u2192 goes to accountant for reconciliation.", params: uuidP8, body: external_exports.object({ countedCash: external_exports.number().min(0), denominations: external_exports.record(external_exports.string(), external_exports.number().int().min(0)).optional(), mobileConfirmed: external_exports.number().min(0).optional(), note: external_exports.string().optional() }) } }, async (req) => {
+  app.post("/pos/shifts/:id/close", { preHandler: can("pos"), schema: { ...P, summary: "Close shift with blind cash count + mobile money confirmation \u2192 goes to accountant for reconciliation.", params: uuidP9, body: external_exports.object({ countedCash: external_exports.number().min(0), denominations: external_exports.record(external_exports.string(), external_exports.number().int().min(0)).optional(), mobileConfirmed: external_exports.number().min(0).optional(), note: external_exports.string().optional() }) } }, async (req) => {
     const s = await db.query.shifts.findFirst({ where: and(eq(shifts.id, req.params.id), eq(shifts.orgId, req.auth.orgId), eq(shifts.status, "open")) });
     if (!s) throw notFound("Open shift");
     if (s.userId !== req.auth.userId && !["owner", "manager"].includes(req.auth.role)) throw forbidden("Only the cashier or a manager can close this shift");
@@ -95720,7 +96637,7 @@ var salesRoutes = async (app) => {
     const items = await db.select({ s: shifts, cashier: users.name, branch: branches.name }).from(shifts).innerJoin(users, eq(users.id, shifts.userId)).innerJoin(branches, eq(branches.id, shifts.branchId)).where(and(eq(shifts.orgId, req.auth.orgId), own2 ? eq(shifts.userId, req.auth.userId) : void 0, req.query.status ? eq(shifts.status, req.query.status) : void 0, req.query.branchId ? eq(shifts.branchId, req.query.branchId) : void 0)).orderBy(desc(shifts.openedAt)).limit(limit).offset(offset);
     return { ...pg, items: items.map((i) => ({ ...i.s, cashier: i.cashier, branch: i.branch, expectedCash: round2(i.s.openingFloat + i.s.cashSales - i.s.cashRefunds - i.s.payouts) })) };
   });
-  app.post("/pos/shifts/:id/review", { preHandler: can("accounting"), schema: { ...P, summary: "Accountant approves or flags a closed shift; approving posts the over/short to the ledger.", params: uuidP8, body: external_exports.object({ status: external_exports.enum(["approved", "flagged"]), note: external_exports.string().optional() }) } }, async (req) => db.transaction(async (tx) => {
+  app.post("/pos/shifts/:id/review", { preHandler: can("accounting"), schema: { ...P, summary: "Accountant approves or flags a closed shift; approving posts the over/short to the ledger.", params: uuidP9, body: external_exports.object({ status: external_exports.enum(["approved", "flagged"]), note: external_exports.string().optional() }) } }, async (req) => db.transaction(async (tx) => {
     const s = await tx.query.shifts.findFirst({ where: and(eq(shifts.id, req.params.id), eq(shifts.orgId, req.auth.orgId)) });
     if (!s || !["pending", "flagged"].includes(s.status)) throw notFound("Shift awaiting review");
     const [row] = await tx.update(shifts).set({ status: req.body.status, note: req.body.note ?? s.note, reviewedBy: req.auth.userId }).where(eq(shifts.id, s.id)).returning();
@@ -95768,8 +96685,8 @@ var salesRoutes = async (app) => {
     const items = await db.select({ s: sales, customer: customers.name, branch: branches.name, cashier: users.name, items: sql`(select coalesce(sum(qty),0)::int from sale_lines where sale_id = ${sales.id})`, methods: sql`(select array_agg(distinct method) from sale_payments where sale_id = ${sales.id})` }).from(sales).leftJoin(customers, eq(customers.id, sales.customerId)).innerJoin(branches, eq(branches.id, sales.branchId)).leftJoin(users, eq(users.id, sales.userId)).where(where).orderBy(desc(sales.createdAt)).limit(limit).offset(offset);
     return { ...pg, total, amount, items: items.map((i) => ({ ...i.s, cost: void 0, customer: i.customer ?? "Walk-in customer", branch: i.branch, cashier: i.cashier, items: i.items, methods: i.methods ?? ["credit"] })) };
   });
-  app.get("/sales/:id", { preHandler: can("pos", "reports", "accounting", "quotes"), schema: { ...S, summary: "Sale / receipt detail (lines, tenders, business header for printing).", params: uuidP8 } }, async (req) => saleDetail(req.auth.orgId, req.params.id));
-  app.post("/sales/:id/whatsapp", { preHandler: can("pos", "whatsapp"), schema: { ...S, summary: "Send the digital receipt by WhatsApp.", params: uuidP8, body: external_exports.object({ phone: external_exports.string().optional() }) } }, async (req) => {
+  app.get("/sales/:id", { preHandler: can("pos", "reports", "accounting", "quotes"), schema: { ...S, summary: "Sale / receipt detail (lines, tenders, business header for printing).", params: uuidP9 } }, async (req) => saleDetail(req.auth.orgId, req.params.id));
+  app.post("/sales/:id/whatsapp", { preHandler: can("pos", "whatsapp"), schema: { ...S, summary: "Send the digital receipt by WhatsApp.", params: uuidP9, body: external_exports.object({ phone: external_exports.string().optional() }) } }, async (req) => {
     const s = await saleDetail(req.auth.orgId, req.params.id);
     const phone2 = req.body.phone ?? s.customer?.phone;
     if (!phone2) throw badRequest("phone_required", "No phone number for this customer");
@@ -95827,7 +96744,7 @@ var salesRoutes = async (app) => {
     )).orderBy(asc(customers.code)).limit(limit).offset(offset);
     return { ...pg, items: items.map(({ c, ...r }) => ({ ...c, ...r })) };
   });
-  app.get("/customers/:id", { preHandler: can("customers", "pos", "accounting", "quotes"), schema: { ...C, summary: "Customer 360: purchases, open invoices, payments.", params: uuidP8 } }, async (req) => {
+  app.get("/customers/:id", { preHandler: can("customers", "pos", "accounting", "quotes"), schema: { ...C, summary: "Customer 360: purchases, open invoices, payments.", params: uuidP9 } }, async (req) => {
     const c = await db.query.customers.findFirst({ where: and(eq(customers.id, req.params.id), eq(customers.orgId, req.auth.orgId)) });
     if (!c) throw notFound("Customer");
     const [history, open2, pays] = await Promise.all([
@@ -95846,7 +96763,7 @@ var salesRoutes = async (app) => {
     reply.code(201);
     return row;
   });
-  app.patch("/customers/:id", { preHandler: can("customers", "quotes"), schema: { ...C, summary: "Update customer. Credit limit raises above your authority become an approval.", params: uuidP8, body: custBody.partial() } }, async (req) => {
+  app.patch("/customers/:id", { preHandler: can("customers", "quotes"), schema: { ...C, summary: "Update customer. Credit limit raises above your authority become an approval.", params: uuidP9, body: custBody.partial() } }, async (req) => {
     const c = await db.query.customers.findFirst({ where: and(eq(customers.id, req.params.id), eq(customers.orgId, req.auth.orgId)) });
     if (!c) throw notFound("Customer");
     const { creditLimit, ...rest } = req.body;
@@ -95858,7 +96775,7 @@ var salesRoutes = async (app) => {
     }
     return row;
   });
-  app.post("/customers/:id/payments", { preHandler: can("customers", "pos", "accounting", "quotes"), schema: { ...C, summary: "Debt collection: receive payment, allocate to oldest invoices, post to ledger.", params: uuidP8, body: external_exports.object({ amount: external_exports.number().positive(), method: payMethod2.exclude(["credit"]), phone: external_exports.string().optional(), ref: external_exports.string().optional() }) } }, async (req) => db.transaction(async (tx) => {
+  app.post("/customers/:id/payments", { preHandler: can("customers", "pos", "accounting", "quotes"), schema: { ...C, summary: "Debt collection: receive payment, allocate to oldest invoices, post to ledger.", params: uuidP9, body: external_exports.object({ amount: external_exports.number().positive(), method: payMethod2.exclude(["credit"]), phone: external_exports.string().optional(), ref: external_exports.string().optional() }) } }, async (req) => db.transaction(async (tx) => {
     const c = await tx.query.customers.findFirst({ where: and(eq(customers.id, req.params.id), eq(customers.orgId, req.auth.orgId)) });
     if (!c) throw notFound("Customer");
     let left = req.body.amount;
@@ -95881,7 +96798,7 @@ var salesRoutes = async (app) => {
   }));
   const docLine = external_exports.object({ productId: external_exports.string().uuid(), variantId: external_exports.string().uuid().optional(), name: external_exports.string(), qty: external_exports.number().int().positive(), unitPrice: external_exports.number().min(0), note: external_exports.string().optional() });
   app.get("/quotations", { preHandler: can("quotes", "reports"), schema: { ...S, summary: "Wholesale quotations / proformas.", querystring: external_exports.object({ status: external_exports.string().optional(), customerId: external_exports.string().uuid().optional() }) } }, async (req) => db.select({ q: quotations, customer: customers.name, rep: users.name }).from(quotations).innerJoin(customers, eq(customers.id, quotations.customerId)).leftJoin(users, eq(users.id, quotations.userId)).where(and(eq(quotations.orgId, req.auth.orgId), req.auth.role === "sales" ? eq(quotations.userId, req.auth.userId) : void 0, req.query.status ? eq(quotations.status, req.query.status) : void 0, req.query.customerId ? eq(quotations.customerId, req.query.customerId) : void 0)).orderBy(desc(quotations.createdAt)).then((r) => r.map((x) => ({ ...x.q, customer: x.customer, salesPerson: x.rep }))));
-  app.get("/quotations/:id", { preHandler: can("quotes", "reports"), schema: { ...S, summary: "Quotation (proforma) detail.", params: uuidP8 } }, async (req) => {
+  app.get("/quotations/:id", { preHandler: can("quotes", "reports"), schema: { ...S, summary: "Quotation (proforma) detail.", params: uuidP9 } }, async (req) => {
     const q = await db.query.quotations.findFirst({ where: and(eq(quotations.id, req.params.id), eq(quotations.orgId, req.auth.orgId)) });
     if (!q) throw notFound("Quotation");
     const [c, org] = await Promise.all([db.query.customers.findFirst({ where: eq(customers.id, q.customerId) }), db.query.organizations.findFirst({ where: eq(organizations.id, req.auth.orgId) })]);
@@ -95895,12 +96812,12 @@ var salesRoutes = async (app) => {
     reply.code(201);
     return row;
   });
-  app.patch("/quotations/:id", { preHandler: can("quotes"), schema: { ...S, summary: "Update status (sent / viewed / accepted / rejected / expired).", params: uuidP8, body: external_exports.object({ status: external_exports.enum(["draft", "sent", "viewed", "accepted", "rejected", "expired"]) }) } }, async (req) => {
+  app.patch("/quotations/:id", { preHandler: can("quotes"), schema: { ...S, summary: "Update status (sent / viewed / accepted / rejected / expired).", params: uuidP9, body: external_exports.object({ status: external_exports.enum(["draft", "sent", "viewed", "accepted", "rejected", "expired"]) }) } }, async (req) => {
     const [row] = await db.update(quotations).set({ status: req.body.status }).where(and(eq(quotations.id, req.params.id), eq(quotations.orgId, req.auth.orgId), sql`${quotations.status} <> 'converted'`)).returning();
     if (!row) throw notFound("Quotation");
     return row;
   });
-  app.post("/quotations/:id/convert", { preHandler: can("quotes"), schema: { ...S, summary: "1-click convert quotation \u2192 wholesale invoice (deducts stock, posts AR).", params: uuidP8, body: external_exports.object({ branchId: external_exports.string().uuid().optional(), payments: external_exports.array(tender).default([]), overrideToken: external_exports.string().optional() }) } }, async (req, reply) => db.transaction(async (tx) => {
+  app.post("/quotations/:id/convert", { preHandler: can("quotes"), schema: { ...S, summary: "1-click convert quotation \u2192 wholesale invoice (deducts stock, posts AR).", params: uuidP9, body: external_exports.object({ branchId: external_exports.string().uuid().optional(), payments: external_exports.array(tender).default([]), overrideToken: external_exports.string().optional() }) } }, async (req, reply) => db.transaction(async (tx) => {
     const q = await tx.query.quotations.findFirst({ where: and(eq(quotations.id, req.params.id), eq(quotations.orgId, req.auth.orgId)) });
     if (!q) throw notFound("Quotation");
     if (q.status === "converted") throw conflict("already_converted", "Quotation already converted");
@@ -95947,7 +96864,7 @@ var salesRoutes = async (app) => {
     reply.code(201);
     return row;
   });
-  app.patch("/deals/:id", { preHandler: can("quotes"), schema: { ...S, summary: "Move deal / edit.", params: uuidP8, body: dealBody.partial() } }, async (req) => {
+  app.patch("/deals/:id", { preHandler: can("quotes"), schema: { ...S, summary: "Move deal / edit.", params: uuidP9, body: dealBody.partial() } }, async (req) => {
     const [row] = await db.update(deals).set(req.body).where(and(eq(deals.id, req.params.id), eq(deals.orgId, req.auth.orgId))).returning();
     if (!row) throw notFound("Deal");
     return row;
@@ -96046,6 +96963,8 @@ var routes = async (app) => {
   await app.register(authRoutes, { prefix: "/auth" });
   await app.register(publicRoutes, { prefix: "/public" });
   await app.register(platformRoutes, { prefix: "/platform" });
+  await app.register(billingAdminRoutes, { prefix: "/platform/billing" });
+  await app.register(billingRoutes, { prefix: "/billing" });
   await app.register(orgRoutes);
   await app.register(catalogRoutes, { prefix: "/catalog" });
   await app.register(inventoryRoutes, { prefix: "/inventory" });

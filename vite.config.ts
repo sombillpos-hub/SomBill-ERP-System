@@ -20,6 +20,7 @@ export default defineConfig({
       '@store': path.resolve(__dirname, './src/features/store'),
       '@mobile': path.resolve(__dirname, './src/features/mobile'),
       '@templates': path.resolve(__dirname, './src/features/templates'),
+      '@billing': path.resolve(__dirname, './src/features/billing'),
     },
   },
   server: {
