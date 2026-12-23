@@ -83,7 +83,7 @@ export default function IntegrationsPage() {
                 <p className="mt-1 text-sm text-muted">{it.desc[lang]}</p>
                 <div className="mt-4 flex items-center justify-between border-t border-line pt-3 text-xs">
                   <span className="text-muted">{INTEGRATION_CATS.find((c) => c.key === it.cat)!.label[lang]}</span>
-                  <button onClick={() => toast.success(L(`${it.name}: tilmaamaha isku-xidhka waxaa laguu diray email`, `${it.name}: setup guide sent to your email`))} className="inline-flex cursor-pointer items-center gap-1 font-bold text-accent opacity-80 group-hover:opacity-100"><PlugZap className="size-3.5" />{L('Ku xidh', 'Connect')}</button>
+                  <button onClick={() => { window.open(`https://wa.me/252638486667?text=${encodeURIComponent(`Asc SomBill Team, waxaan rabaa inaan isku xidho ${it.name} iyo SomBill ERP.`)}`, '_blank', 'noopener,noreferrer'); toast.success(L(`${it.name}: taageerada isku-xidhka waa la furay`, `${it.name}: integration setup opened`)) }} className="inline-flex cursor-pointer items-center gap-1 font-bold text-accent opacity-80 group-hover:opacity-100"><PlugZap className="size-3.5" />{L('Ku xidh', 'Connect')}</button>
                 </div>
               </motion.div>
             ))}

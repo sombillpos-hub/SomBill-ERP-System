@@ -156,7 +156,7 @@ function PayslipDialog({ line, period, runId, onClose }: { line: PayLine | null;
   const deds: [string, number][] = [[L('Horumarin', 'Salary advance'), line.advance], [`${L('Maqnaansho', 'Absence')} (${line.absentDays}d)`, line.deduction]]
   return (
     <Dialog open onOpenChange={(v) => !v && onClose()} icon={<FileText className="size-5" />} title="Payslip" description={`${line.name} · ${period}`} className="max-w-2xl"
-      footer={<><Button onClick={() => toast.success(L('Payslip WhatsApp ayaa loo diray', 'Payslip sent on WhatsApp'), { description: line.name })}><MessageCircle />WhatsApp</Button><Button variant="primary" onClick={() => print()}><Printer />{L('Daabac', 'Print')}</Button></>}>
+      footer={<><Button onClick={() => { const msg = encodeURIComponent(`SomBill ERP Payslip\nEmployee: ${line.name}\nBase: ${fmtUSD(line.base)}\nNet Pay: ${fmtUSD(line.net)}`); window.open(`https://wa.me/252638486667?text=${msg}`, '_blank', 'noopener,noreferrer'); toast.success(L('Payslip WhatsApp waa la furay', 'Payslip opened in WhatsApp'), { description: line.name }) }}><MessageCircle />WhatsApp</Button><Button variant="primary" onClick={() => print()}><Printer />{L('Daabac', 'Print')}</Button></>}>
       <div ref={ref} className="rounded-2xl bg-white p-6 text-[#1C0F0C]">
         <div className="flex items-start justify-between border-b-4 border-[#BC0007] pb-3">
           <div><div className="font-display text-2xl font-extrabold">Som<span className="text-[#FC8321]">Bill</span></div><div className="text-[10px] text-[#8A706A]">Hodan Fashion & Footwear · Hodan Trading Co. Ltd</div></div>

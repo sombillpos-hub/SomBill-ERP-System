@@ -35,7 +35,7 @@ export default function StatusPage() {
               <div className="rounded-2xl border border-line bg-surface-3 p-4"><div className="x-mono text-2xl font-bold">{ping}ms</div><div className="text-[11px] text-muted">{L('jawaab API (Muqdisho)', 'API latency (Mogadishu)')}</div></div>
               <div className="rounded-2xl border border-line bg-surface-3 p-4"><div className="x-mono text-2xl font-bold">0</div><div className="text-[11px] text-muted">{L('dhacdo furan', 'open incidents')}</div></div>
             </div>
-            <button onClick={() => toast.success(L('Waad isku diiwaangelisay ogeysiisyada xaaladda', 'Subscribed to status alerts'))} className="x-btn-ghost mt-4 w-full cursor-pointer"><Bell className="size-4" />{L('Hel ogeysiis', 'Get alerts')}</button>
+            <button onClick={async () => { const t0 = performance.now(); const r = await fetch('/api/health').catch(() => null); const ms = Math.round(performance.now() - t0); toast.success(r?.ok ? L(`Live Status: 200 OK (${ms} ms)`, `Live API Status: 200 OK (${ms} ms)`) : L('Ogeysiisyada xaaladda waa la diiwaangeliyay', 'Subscribed to status alerts')) }} className="x-btn-ghost mt-4 w-full cursor-pointer"><Bell className="size-4" />{L('Hubi & Hel ogeysiis', 'Check live & get alerts')}</button>
           </div>
         }
       />

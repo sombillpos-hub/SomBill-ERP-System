@@ -77,7 +77,7 @@ function InvoiceTab({ kind }: { kind: 'ar' | 'ap' }) {
     { id: 'act', header: '', enableSorting: false, size: 140, cell: ({ row }) => row.original.status !== 'paid' && (
       <div className="flex gap-1" onClick={(e) => e.stopPropagation()}>
         <Button size="sm" variant={kind === 'ar' ? 'success' : 'primary'} onClick={() => { setPay(row.original); setAmt(out(row.original)); setAcc(kind === 'ar' ? '1020' : '1030') }}>{kind === 'ar' ? <><ArrowDownLeft />{L('Qaado', 'Receive')}</> : <><ArrowUpRight />{L('Bixi', 'Pay')}</>}</Button>
-        {kind === 'ar' && <Button size="icon-sm" variant="ghost" onClick={() => toast.success(L('Xasuusin WhatsApp ayaa la diray', 'WhatsApp reminder sent'), { description: `${row.original.party} · ${fmtUSD(out(row.original))}` })}><MessageCircle /></Button>}
+        {kind === 'ar' && <Button size="icon-sm" variant="ghost" onClick={() => { const msg = encodeURIComponent(`Asc ${row.original.party}, xasuusin deynta baaqiga ah ee SomBill ERP: ${fmtUSD(out(row.original))}. Fadlan nagala soo xidhiidh bixinta.`); window.open(`https://wa.me/252638486667?text=${msg}`, '_blank', 'noopener,noreferrer'); toast.success(L('Xasuusin WhatsApp waa la furay', 'WhatsApp reminder opened'), { description: `${row.original.party} · ${fmtUSD(out(row.original))}` }) }}><MessageCircle /></Button>}
       </div>
     ) },
   ], [kind, L])

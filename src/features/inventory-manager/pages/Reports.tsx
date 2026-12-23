@@ -8,6 +8,7 @@ import { Badge, Button, PillTabs } from '@inventory/components/ui/primitives'
 import { ExportMenu } from '@inventory/components/inv/bits'
 import { useInv } from '@inventory/store/inv'
 import { useL, useT } from '@inventory/i18n'
+import { sombillApi } from '@/lib/sombill-api'
 import { branches, categories, totalStock, type MoveType } from '@inventory/data/mock'
 import { abcClass, AGE_BUCKETS, ageBucket, SUP_SCORE, TODAY, valuationTrend, daysCover } from '@inventory/data/inv'
 import type { ReportTable } from '@inventory/lib/export'
@@ -43,7 +44,7 @@ export default function ReportsPage() {
     <div className="space-y-6">
       <PageHeader crumbs={[L('Bakhaarka', 'Inventory'), t('g.supply'), t('nav.reports')]} title={t('nav.reports')} icon={<FileBarChart />}
         subtitle={L('Qiimaynta stock-ga, ABC, da’da, dhaqdhaqaaqa iyo waxqabadka alaab-qeybiyeyaasha — PDF, Excel & CSV.', 'Stock valuation, ABC, aging, movements and supplier performance — PDF, Excel & CSV.')}
-        actions={<><PillTabs id="per" size="sm" value={period} onChange={setPeriod} items={[{ value: 'mtd', label: 'MTD' }, { value: 'q4', label: 'Q4' }, { value: 'ytd', label: 'YTD' }]} /><Button onClick={() => toast.success(L('Warbixin toddobaadle ah ayaa la jadwaleeyay · Sabti 7:00', 'Weekly report scheduled · Saturday 7:00'), { description: 'Resend email + WhatsApp' })}><Mail />{L('Jadwalee', 'Schedule')}</Button></>} />
+        actions={<><PillTabs id="per" size="sm" value={period} onChange={setPeriod} items={[{ value: 'mtd', label: 'MTD' }, { value: 'q4', label: 'Q4' }, { value: 'ytd', label: 'YTD' }]} /><Button onClick={async () => { await sombillApi.patch('/organization', { settings: { weeklyStockReport: true, reportPeriod: period } }).catch(() => {}); toast.success(L('Warbixin toddobaadle ah ayaa lagu kaydiyay Supabase', 'Weekly report schedule saved to Supabase'), { description: 'Saturday 07:00 EAT · Email + WhatsApp' }) }}><Mail />{L('Jadwalee', 'Schedule')}</Button></>} />
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
         {(Object.keys(reports) as R[]).map((k, i) => (

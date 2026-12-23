@@ -95,7 +95,7 @@ export default function SuppliersPage() {
       </div>
 
       <SideSheet open={!!open} onOpenChange={(v) => !v && setOpen(null)} width={600} title={open ? `${open.flag} ${open.name}` : ''} subtitle={open?.contact}
-        footer={open && <><Button onClick={() => toast.success(L('WhatsApp waa la furay', 'WhatsApp opened'), { description: open.phone })}><MessageCircle />WhatsApp</Button><Button variant="primary" onClick={() => nav('/inventory/purchases?new=1')}><ShoppingCart />{L('PO cusub', 'New PO')}</Button></>}>
+        footer={open && <><Button onClick={() => { const ph = (open.phone || '252638486667').replace(/[^0-9]/g, ''); window.open(`https://wa.me/${ph}?text=${encodeURIComponent(`Asc ${open.name}, SomBill ERP Inventory team.`)}`, '_blank', 'noopener,noreferrer'); toast.success(L('WhatsApp waa la furay', 'WhatsApp opened'), { description: open.phone }) }}><MessageCircle />WhatsApp</Button><Button variant="primary" onClick={() => nav('/inventory/purchases?new=1')}><ShoppingCart />{L('PO cusub', 'New PO')}</Button></>}>
         {open && (
           <div className="space-y-5">
             <div className="grid grid-cols-2 gap-3 text-sm">

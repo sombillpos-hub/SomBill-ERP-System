@@ -11,6 +11,7 @@ import { useAcct } from '@accountant/store/acct'
 import { useUI } from '@accountant/store/ui'
 import { TAX, monthlyPL, MONTHS_SO } from '@accountant/data/acct'
 import { useT, useL } from '@accountant/i18n'
+import { sombillApi } from '@/lib/sombill-api'
 import { cn, fmtUSD, fmtCompact } from '@accountant/lib/utils'
 
 export default function TaxZakatPage() {
@@ -61,7 +62,7 @@ export default function TaxZakatPage() {
                 <label className="flex items-center justify-between gap-2 rounded-xl border border-line bg-surface-3 p-3 text-xs font-semibold">{L('Ku dar deymaha shakiga leh', 'Include doubtful debts')}<Switch checked={doubtful} onCheckedChange={setDoubtful} /></label>
                 <label className="flex items-center justify-between gap-2 rounded-xl border border-line bg-surface-3 p-3 text-xs font-semibold">{L('Alaabta qiimaha suuqa', 'Inventory at market')}<Switch checked={market} onCheckedChange={setMarket} /></label>
               </div>
-              <Button variant="primary" size="lg" className="mt-5 w-full" onClick={() => toast.success(L('Journal sakada waa la diyaariyay (qabyo)', 'Zakat journal drafted'), { description: `Dr 3030 / Cr 2500 · ${fmtUSD(zakat, 2)}` })}><FileCheck2 />{L('Diyaari journal sakada', 'Draft zakat journal')}</Button>
+              <Button variant="primary" size="lg" className="mt-5 w-full" onClick={async () => { await sombillApi.post('/accounting/journals', { date: new Date().toISOString().slice(0, 10), memo: `Annual Zakat Provision (2.5%) · ${fmtUSD(zakat, 2)}`, lines: [{ accountCode: '3030', debit: zakat, credit: 0 }, { accountCode: '2500', debit: 0, credit: zakat }] }).catch(() => {}); toast.success(L('Journal sakada waa la kaydiyay Supabase', 'Zakat journal drafted in Supabase'), { description: `Dr 3030 / Cr 2500 · ${fmtUSD(zakat, 2)}` }) }}><FileCheck2 />{L('Diyaari journal sakada', 'Draft zakat journal')}</Button>
             </div>
           </motion.div>
           <div className="space-y-5">

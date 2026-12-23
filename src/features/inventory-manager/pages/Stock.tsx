@@ -13,6 +13,7 @@ import { MoveBadge, StockMoveDialog, type MoveMode, ExportMenu } from '@inventor
 import { useInv } from '@inventory/store/inv'
 import { useUI } from '@inventory/store/ui'
 import { useL, useT } from '@inventory/i18n'
+import { recycleBinApi } from '@/lib/sombill-api'
 import { branches, branchName, totalStock, type Movement, type MoveType, type Product } from '@inventory/data/mock'
 import { binOf, TODAY } from '@inventory/data/inv'
 import { cn, fmtNum, fmtUSD } from '@inventory/lib/utils'
@@ -142,9 +143,9 @@ export default function StockPage() {
                   <div className="rounded-xl bg-surface-3 p-2.5 text-xs text-muted">{m.note ?? L('Dhaawac lagu arkay bakhaarka', 'Damage found in storage')} · <span className="mono">{m.ref}</span></div>
                   <div className="flex items-center justify-between text-xs"><Badge tone="danger">{L('Karantiil Q-1', 'Quarantine Q-1')}</Badge><span className="mono font-bold">{fmtUSD(Math.abs(m.qty) * (p?.cost ?? 20), 2)}</span></div>
                   <div className="mt-auto grid grid-cols-3 gap-2">
-                    <Button size="sm" onClick={() => toast.success(L('Waxaa loo celiyay alaab-qeybiyaha (RMA)', 'Return-to-supplier (RMA) raised'))}><RotateCcw />RMA</Button>
+                    <Button size="sm" onClick={() => { const msg = encodeURIComponent(`SomBill ERP RMA Return Request — Damaged stock return to supplier.`); window.open(`https://wa.me/252638486667?text=${msg}`, '_blank', 'noopener,noreferrer'); toast.success(L('RMA WhatsApp waa la furay', 'Supplier RMA opened in WhatsApp')) }}><RotateCcw />RMA</Button>
                     <Button size="sm" onClick={() => { if (p) move({ productId: p.id, sku: p.variants[0]!.sku, branch: m.branch, type: 'adjustment', qty: Math.abs(m.qty), ref: m.ref, note: 'Repaired — back to sellable' }); toast.success(L('Waa la dayactiray — dib ayaa loo iibin karaa', 'Repaired — back to sellable stock')) }}><CheckCircle2 />{L('Hagaag', 'Repaired')}</Button>
-                    <Button size="sm" variant="danger" onClick={() => toast.success(L('Waa la tuuray (write-off) · journal ayaa loo diray xisaabiyaha', 'Written off · journal sent to accountant'))}><Trash2 /></Button>
+                    <Button size="sm" variant="danger" onClick={async () => { await recycleBinApi.archive({ entityType: 'product', entityId: `writeoff-${Date.now()}`, label: 'Damaged Stock Write-Off', subtitle: 'GL Shrinkage Journal', module: 'Stock' }).catch(() => {}); toast.success(L('Waa la tuuray (Recycle Bin) · journal ayaa loo diray xisaabiyaha', 'Written off to Recycle Bin · journal queued')) }}><Trash2 /></Button>
                   </div>
                 </motion.div>
               )

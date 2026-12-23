@@ -10,6 +10,7 @@ import { Receipt, useReceiptPrinter, WhatsAppDialog } from '@cashier/components/
 import { usePos } from '@cashier/store/pos'
 import { TODAY, type MySale } from '@cashier/data/cashier'
 import { useL, useT } from '@cashier/i18n'
+import { printElementDirectly } from '@/lib/direct-print'
 import { cn, fmtUSD } from '@cashier/lib/utils'
 
 const waTone: Record<MySale['wa'], { cls: string; icon: typeof Check }> = {
@@ -89,7 +90,7 @@ export default function ReceiptsPage() {
                 <div className="flex justify-between"><span className="text-muted">{L('Daabacaad maanta', 'Prints today')}</span><b className="mono">{todayPrints}</b></div>
                 <div className="flex justify-between"><span className="text-muted">{L('Drawer kick', 'Drawer kick')}</span><b className="text-success">ON</b></div>
                 <div className="flex justify-between"><span className="text-muted">{L('Nuqul labaad', 'Auto 2nd copy')}</span><b>OFF</b></div>
-                <Button size="sm" className="w-full" onClick={() => toast.success(L('Bog tijaabo ah ayaa la daabacay', 'Test page printed'))}>{L('Daabac tijaabo', 'Test print')}</Button>
+                <Button size="sm" className="w-full" onClick={() => { const d = document.createElement('div'); d.innerHTML = `<div class="text-center font-bold">SOMBill ERP · 80MM THERMAL TEST</div><div class="my-2 border-t"></div><div class="flex justify-between"><span>Printer</span><span>OK · 80mm</span></div><div class="flex justify-between"><span>Time</span><span>${new Date().toLocaleTimeString()}</span></div><div class="mt-3 text-center">Powered by SomBill ERP</div>`; printElementDirectly(d, 'Thermal-Test-80mm', 80); toast.success(L('Bog tijaabo 80mm ah ayaa la daabacay', '80mm thermal test slip sent')) }}>{L('Daabac tijaabo', 'Test print')}</Button>
               </div>
             </div>
           </Card>

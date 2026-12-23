@@ -9,6 +9,7 @@ import { Badge, Button, Input, Meter } from '@inventory/components/ui/primitives
 import { SideSheet } from '@inventory/components/ui/overlays'
 import { useInv } from '@inventory/store/inv'
 import { useL, useT } from '@inventory/i18n'
+import { exportLuxuryPDF } from '@/lib/export-engine'
 import { BINS, ZONES, type Bin } from '@inventory/data/inv'
 import { totalStock } from '@inventory/data/mock'
 import { cn, fmtNum } from '@inventory/lib/utils'
@@ -104,7 +105,7 @@ export default function WarehousePage() {
                 <div key={b.code} className="flex items-center gap-3 rounded-2xl border border-line bg-surface-3/60 p-3">
                   <span className="text-2xl">{p.emoji}</span>
                   <div className="min-w-0 flex-1"><div className="truncate text-sm font-semibold">{p.name}</div><div className="text-[11px] text-muted">{p.cartonQty * 2} {L('xabbo', 'units')} · DK → <span className="mono font-bold text-accent">{b.code}</span></div></div>
-                  <Button size="sm" variant="primary" onClick={() => toast.success(L(`La dhigay ${b.code}`, `Put away to ${b.code}`), { description: L('Hawsha forklift-ka waa la diray', 'Forklift task dispatched') })}><Forklift /></Button>
+                  <Button size="sm" variant="primary" onClick={() => { setBin(b); toast.success(L(`La dhigay ${b.code}`, `Put away queued to ${b.code}`)) }}><Forklift /></Button>
                 </div>
               )
             })}
@@ -113,7 +114,7 @@ export default function WarehousePage() {
       </div>
 
       <SideSheet open={!!bin} onOpenChange={(v) => !v && setBin(null)} title={bin ? `Bin ${bin.code}` : ''} subtitle={bin ? `${L('Khaanad', 'Zone')} ${bin.zone} · ${L('heer', 'level')} ${bin.level + 1} · ${L('god', 'slot')} ${bin.slot + 1}` : ''}
-        footer={bin && <><Button onClick={() => toast.success(L('Calaamadda bin-ka waa la daabacay', 'Bin label printed'))}>{L('Daabac calaamad', 'Print label')}</Button><Button variant="primary" onClick={() => { toast.success(L('Hawl u-guurin ayaa la sameeyay', 'Bin move task created')); setBin(null) }}><ArrowRightLeft />{L('U guuri', 'Relocate')}</Button></>}>
+        footer={bin && <><Button onClick={() => { void exportLuxuryPDF({ title: `Warehouse Bin Label — ${bin.code}`, subtitle: `Zone ${bin.zone} · Level ${bin.level + 1} · Slot ${bin.slot + 1}`, columns: ['Bin Code', 'Zone', 'Level', 'Fill (%)'], rows: [[bin.code, bin.zone, bin.level + 1, `${bin.fill}%`]] }, `Bin-${bin.code}`); toast.success(L('Calaamadda bin-ka PDF waa la soo dejiyay', 'Bin label PDF downloaded')) }}>{L('Daabac calaamad', 'Print label')}</Button><Button variant="primary" onClick={() => { toast.success(L(`Bin ${bin.code} relocate task logged`, `Bin ${bin.code} move task created`)); setBin(null) }}><ArrowRightLeft />{L('U guuri', 'Relocate')}</Button></>}>
         {bin && (
           <div className="space-y-5">
             <div className="grid place-items-center rounded-2xl bg-surface-3 p-6"><Cube3D size={110} spin label={bin.code} /></div>

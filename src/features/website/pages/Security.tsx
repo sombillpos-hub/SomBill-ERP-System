@@ -3,6 +3,7 @@ import { motion } from 'framer-motion'
 import { Check, Download, Fingerprint, KeyRound, Lock, ShieldCheck, Server, Eye, FileLock2, Users } from 'lucide-react'
 import { toast } from 'sonner'
 import { useL } from '@website/i18n'
+import { exportLuxuryPDF } from '@/lib/export-engine'
 import { useUI } from '@website/store/ui'
 import { SECURITY } from '@website/data/site'
 import { Reveal, StaggerContainer, StaggerItem } from '@website/components/web/motion'
@@ -29,7 +30,7 @@ export default function SecurityPage() {
         kicker={L('Xarunta kalsoonida', 'Trust center')}
         title={<>{L('Xogtaadu waa', 'Your data is')}<br /><span className="x-grad-text">{L('qasnad xidhan.', 'a locked vault.')}</span></>}
         sub={L('Shan lakab oo ilaalin ah oo u dhexeeya ganacsigaaga iyo qof kasta oo aan loo oggolayn.', 'Five layers of protection between your business and anyone who shouldn\'t be there.')}
-        actions={<><Cta to="/register"><ShieldCheck className="size-4" />{L('Bilow si ammaan ah', 'Start securely')}</Cta><button onClick={() => toast.success(L('Warqadda amniga (PDF) waa la soo dejinayaa…', 'Downloading the security whitepaper (PDF)…'))} className="x-btn-ghost h-12 cursor-pointer rounded-2xl px-5"><Download className="size-4" />{L('Warqadda amniga', 'Security whitepaper')}</button></>}
+        actions={<><Cta to="/register"><ShieldCheck className="size-4" />{L('Bilow si ammaan ah', 'Start securely')}</Cta><button onClick={() => { void exportLuxuryPDF({ title: 'SomBill ERP Security & Compliance Whitepaper', subtitle: 'Multi-Tenant Isolation · Supabase PostgreSQL · Per-Tab Auth · Audit Trail', columns: ['Control', 'Implementation', 'Status'], rows: [['Tenant Isolation', 'Strict org_id + branch_id JWT & DB scoping', 'Enforced'], ['Session Security', 'Per-Tab sessionStorage + IdleLockGuard + 8-Digit OTP', 'Active'], ['Data Recovery', 'Soft-Delete Recycle Bin + Point-in-Time Backups', 'Active'], ['Encryption', 'TLS 1.3 in transit · scrypt password/PIN hashing', 'Active']] }, 'SomBill-ERP-Security-Whitepaper'); toast.success(L('Warqadda amniga PDF waa la soo dejiyay', 'Security whitepaper PDF downloaded')) }} className="x-btn-ghost h-12 cursor-pointer rounded-2xl px-5"><Download className="size-4" />{L('Warqadda amniga', 'Security whitepaper')}</button></>}
         aside={<div className="grid place-items-center"><Vault /></div>}
       />
       <Wrap className="!pt-0">

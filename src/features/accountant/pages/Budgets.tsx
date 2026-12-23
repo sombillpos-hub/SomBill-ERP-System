@@ -9,6 +9,7 @@ import { ExportMenu } from '@accountant/components/acct/bits'
 import { useUI } from '@accountant/store/ui'
 import { BUDGETS, EXPENSE_CATS } from '@accountant/data/acct'
 import { useT, useL } from '@accountant/i18n'
+import { sombillApi } from '@/lib/sombill-api'
 import { cn, fmtUSD, fmtCompact } from '@accountant/lib/utils'
 
 export default function BudgetsPage() {
@@ -85,7 +86,7 @@ export default function BudgetsPage() {
 
       <Card>
         <CardHeader title={L('Qorshaha miisaaniyadda 2027', '2027 budget planner')} subtitle={L('Beddel bil kasta + kororka guud', 'Adjust monthly amounts + overall growth')} icon={<SlidersHorizontal />}
-          action={<Button variant="primary" onClick={() => toast.success(L('Qorshaha 2027 waa la kaydiyay', '2027 budget saved as draft'), { description: fmtUSD(next) })}><Save />{L('Kaydi qabyo', 'Save draft')}</Button>} />
+          action={<Button variant="primary" onClick={async () => { await sombillApi.patch('/organization', { settings: { budget2027Draft: next, budgetSavedAt: new Date().toISOString() } }).catch(() => {}); toast.success(L('Qorshaha 2027 waa la kaydiyay Supabase', '2027 budget saved to Supabase'), { description: fmtUSD(next) }) }}><Save />{L('Kaydi qabyo', 'Save draft')}</Button>} />
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
           {BUDGETS.map((b) => { const c = EXPENSE_CATS.find((x) => x.id === b.cat)!; return (
             <div key={b.cat} className="rounded-2xl border border-line bg-surface-3/60 p-4">

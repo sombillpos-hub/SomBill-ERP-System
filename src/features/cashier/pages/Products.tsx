@@ -12,6 +12,7 @@ import { ScanDialog } from '@cashier/components/pos/ScanDialog'
 import { branches, categories, products, type Product } from '@cashier/data/mock'
 import { useUI } from '@cashier/store/ui'
 import { useL, useT } from '@cashier/i18n'
+import { exportLuxuryPDF } from '@/lib/export-engine'
 import { cn, fmtUSD } from '@cashier/lib/utils'
 
 const stockAt = (p: Product, b: string) => p.variants.reduce((a, v) => a + (v.stock[b] ?? 0), 0)
@@ -100,7 +101,7 @@ export default function ProductsPage() {
 
       <ScanDialog open={scan} onOpenChange={setScan} onCode={onCode} />
       <SideSheet open={!!sel} onOpenChange={(v) => !v && setSel(null)} width={620} title={sel?.name} subtitle={sel && `${sel.brand} · ${sel.sku}`}
-        footer={sel && <><Button onClick={() => toast.success(L('Calaamadda qiimaha waa la daabacay', 'Price tag sent to label printer'), { description: `${sel.name} · ${fmtUSD(sel.price, 2)}` })}><Tag />{L('Daabac calaamad qiime', 'Print price tag')}</Button><Button variant="primary" onClick={() => nav(`/cashier/pos?q=${encodeURIComponent(sel.name)}`)}><ShoppingCart />{L('U dir POS', 'Sell in POS')}</Button></>}>
+        footer={sel && <><Button onClick={() => { void exportLuxuryPDF({ title: `Price Tag — ${sel.name}`, subtitle: `SKU: ${sel.sku} · Category: ${sel.category}`, columns: ['Product', 'SKU', 'Price (USD)'], rows: [[sel.name, sel.sku, sel.price]] }, `PriceTag-${sel.sku}`); toast.success(L('Calaamadda qiimaha PDF waa la soo dejiyay', 'Price tag PDF downloaded'), { description: `${sel.name} · ${fmtUSD(sel.price, 2)}` }) }}><Tag />{L('Daabac calaamad qiime', 'Print price tag')}</Button><Button variant="primary" onClick={() => nav(`/cashier/pos?q=${encodeURIComponent(sel.name)}`)}><ShoppingCart />{L('U dir POS', 'Sell in POS')}</Button></>}>
         {sel && (
           <div className="space-y-6">
             <div className="flex items-center gap-5">

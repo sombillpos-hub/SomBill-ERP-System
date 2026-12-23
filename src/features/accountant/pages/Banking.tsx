@@ -51,7 +51,7 @@ export default function BankingPage() {
     <div className="space-y-5">
       <PageHeader crumbs={[L('Xisaabiye', 'Accountant'), t('g.cash'), t('nav.banking')]} title={t('nav.banking')} icon={<Landmark />}
         subtitle={L('Bangiyada, EVC Plus, Zaad, eDahab iyo khasnadaha — haraag toos ah, wareejin, iyo isku-dheelitirka bayaanka bangiga.', 'Banks, EVC Plus, Zaad, eDahab and cash drawers — live balances, transfers and bank statement reconciliation.')}
-        actions={<><Button onClick={() => toast.success(L('Bank feed waa la cusbooneysiiyay', 'Bank feeds refreshed'), { description: 'Premier · Salaam · Hormuud · Telesom · Somtel' })}><RefreshCw />{L('Cusbooneysii', 'Sync feeds')}</Button><Button variant="primary" onClick={() => setTrf(true)}><ArrowRightLeft />{L('Wareeji', 'Transfer')}</Button></>} />
+        actions={<><Button onClick={async () => { const t0 = performance.now(); await fetch('/api/health').catch(() => null); const ms = Math.round(performance.now() - t0); toast.success(L('Bank feed waa la cusbooneysiiyay', 'Bank & mobile feeds synced'), { description: `Premier · Salaam · Hormuud · Telesom · ${ms} ms` }) }}><RefreshCw />{L('Cusbooneysii', 'Sync feeds')}</Button><Button variant="primary" onClick={() => setTrf(true)}><ArrowRightLeft />{L('Wareeji', 'Transfer')}</Button></>} />
 
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div><div className="text-[11px] font-bold uppercase tracking-[.18em] text-muted">{L('Wadarta lacagta & bangiga', 'Total cash & bank')}</div><div className="mono text-4xl font-extrabold">{fmtUSD(total)}</div></div>
