@@ -9,6 +9,7 @@ import { useT } from '@super-admin/i18n'
 import { useSession } from '@/stores/session'
 import { sombillApi } from '@/lib/sombill-api'
 import { ImageUploadField } from '@/components/shared/ImageUploadField'
+import { ChangePasswordModal } from '@/components/auth/ChangePasswordModal'
 
 export default function ProfilePage() {
   const t = useT()
@@ -19,6 +20,15 @@ export default function ProfilePage() {
   const [phone, setPhone] = useState(session?.user?.phone || '+252 63 848 6667')
   const [avatarUrl, setAvatarUrl] = useState<string | null>(session?.user?.avatarUrl ?? null)
   const [saving, setSaving] = useState(false)
+  const [pwOpen, setPwOpen] = useState(false)
+  const revokeOthers = async () => {
+    try {
+      const res = await sombillApi.post<{ revoked: number }>('/auth/sessions/revoke-others', {})
+      toast.success(`Signed out ${res.revoked} other active session${res.revoked === 1 ? '' : 's'} in Supabase`)
+    } catch {
+      toast.error('Failed to revoke other sessions')
+    }
+  }
 
   const saveProfile = async () => {
     setSaving(true)
@@ -85,10 +95,10 @@ export default function ProfilePage() {
             const Icon = I as typeof Fingerprint
             return <div key={String(l)} className="flex items-center gap-3 border-b border-line py-3 last:border-0"><Icon className="size-4 text-accent" /><span className="flex-1 text-sm">{String(l)}</span><Switch defaultChecked={Boolean(on)} /></div>
           })}
-          <Button className="mt-4 w-full" onClick={() => toast.success('Password reset link sent')}><KeyRound />Change password</Button>
+          <Button className="mt-4 w-full" onClick={() => setPwOpen(true)}><KeyRound />Change password</Button>
         </Card>
         <Card className="xl:col-span-2">
-          <CardHeader title="Active sessions" icon={<Laptop />} action={<Button size="sm" variant="danger" onClick={() => toast.success('Other sessions signed out')}><LogOut />Sign out others</Button>} />
+          <CardHeader title="Active sessions" icon={<Laptop />} action={<Button size="sm" variant="danger" onClick={() => void revokeOthers()}><LogOut />Sign out others</Button>} />
           {[[Laptop, 'Chrome · Windows 11', 'Mogadishu · 197.220.84.12', 'This device'], [Smartphone, 'Safari · iPhone 16', 'Mogadishu · 41.78.73.4', '2h ago'], [Laptop, 'Edge · Windows', 'Nairobi · 102.68.1.9', '3d ago']].map(([I, d, loc, when]) => {
             const Icon = I as typeof Laptop
             return (
@@ -101,6 +111,7 @@ export default function ProfilePage() {
           })}
         </Card>
       </div>
+      <ChangePasswordModal open={pwOpen} onClose={() => setPwOpen(false)} />
     </div>
   )
 }

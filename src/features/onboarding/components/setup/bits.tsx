@@ -144,7 +144,7 @@ export function StepFooter({ step, validate, onBeforeNext, nextLabel, summary }:
   const st = STEPS.find((s) => s.key === step)!
   const nx = nextStep(step)
   const pv = prevStep(step)
-  const go = (k?: StepKey) => nav(k ? `/setup/${k}` : '/welcome')
+  const go = (k?: StepKey) => nav(k ? `/onboarding/setup/${k}` : '/onboarding/welcome')
   const next = () => {
     const err = validate?.()
     if (err) { toast.error(err); return }

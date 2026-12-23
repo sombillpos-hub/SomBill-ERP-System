@@ -111,7 +111,7 @@ export default function GoLivePage() {
   const sums = useSummaries()
   const [launching, setLaunching] = React.useState(false)
   const ready = requiredLeft.length === 0
-  const finish = React.useCallback(() => { markDone('golive'); set('launched', true); nav('/launched') }, [markDone, set, nav])
+  const finish = React.useCallback(() => { markDone('golive'); set('launched', true); nav('/onboarding/launched') }, [markDone, set, nav])
 
   return (
     <>

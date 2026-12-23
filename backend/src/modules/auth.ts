@@ -135,6 +135,15 @@ export const authRoutes: FastifyPluginAsyncZod = async (app) => {
     return { ok: true }
   })
 
+  app.post('/sessions/revoke-others', { onRequest: [app.authenticate], schema: { tags: ['Auth'], summary: 'Revoke all other active sessions for the current user.' } }, async (req) => {
+    const revoked = await db.update(sessions)
+      .set({ revokedAt: new Date() })
+      .where(and(eq(sessions.userId, req.auth.userId), isNull(sessions.revokedAt), sql`${sessions.id} <> ${req.auth.sessionId}`))
+      .returning({ id: sessions.id })
+    await logActivity(db, { orgId: req.auth.orgId || null, userId: req.auth.userId, action: `Revoked ${revoked.length} other active sessions`, module: 'Auth', severity: 'warning', ip: req.ip })
+    return { ok: true, revoked: revoked.length }
+  })
+
   app.get('/me', { onRequest: [app.authenticate], schema: { tags: ['Auth'], summary: 'Current user, organization, branch, permissions and limits.' } }, async (req) => {
     const u = await db.query.users.findFirst({ where: eq(users.id, req.auth.userId) })
     if (!u) throw unauthorized()

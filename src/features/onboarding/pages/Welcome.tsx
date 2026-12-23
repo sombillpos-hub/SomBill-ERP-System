@@ -54,7 +54,7 @@ export default function WelcomePage() {
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface-3 px-3 py-1.5">🇸🇴 Af-Soomaali · English</span>
               </div>
               <div className="mt-8 flex flex-wrap gap-3">
-                <motion.button whileHover={{ y: -2 }} onClick={() => nav(s.launched ? '/launched' : `/setup/${started ? resumeAt : 'company'}`)} className="btn-3d inline-flex h-14 cursor-pointer items-center gap-2.5 rounded-2xl px-7 text-base font-bold">
+                <motion.button whileHover={{ y: -2 }} onClick={() => nav(s.launched ? '/onboarding/launched' : `/onboarding/setup/${started ? resumeAt : 'company'}`)} className="btn-3d inline-flex h-14 cursor-pointer items-center gap-2.5 rounded-2xl px-7 text-base font-bold">
                   <Sparkles className="size-5" />{s.launched ? L('Shirkaddaadu waa LIVE 🎉', 'You are LIVE 🎉') : started ? L(`Ka sii wad (${pct}%)`, `Continue setup (${pct}%)`) : L('Bilow dejinta', 'Start setup')}<ArrowRight className="size-5" />
                 </motion.button>
                 <button onClick={() => toast.success(L('Kooxda SomBill ayaa kula soo xiriiri doonta 15 daqiiqo gudahood', 'The SomBill team will call you within 15 minutes'))} className="inline-flex h-14 cursor-pointer items-center gap-2 rounded-2xl border border-line-strong bg-surface-3 px-6 text-sm font-bold hover:border-accent/50"><Headphones className="size-5 text-accent" />{L('Ha la ii dejiyo (bilaash)', 'Set it up for me (free)')}</button>

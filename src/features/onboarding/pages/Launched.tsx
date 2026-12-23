@@ -93,7 +93,7 @@ export default function LaunchedPage() {
               </div>
             </div>
           </div>
-          <div className="mt-6 text-center"><Link to="/setup/company" className="inline-flex items-center gap-2 text-sm font-bold text-muted hover:text-fg"><Settings2 className="size-4" />{L('Dib u eeg dejinta', 'Review setup')} · {fmtNum(skus)} SKU</Link></div>
+          <div className="mt-6 text-center"><Link to="/onboarding/setup/company" className="inline-flex items-center gap-2 text-sm font-bold text-muted hover:text-fg"><Settings2 className="size-4" />{L('Dib u eeg dejinta', 'Review setup')} · {fmtNum(skus)} SKU</Link></div>
         </section>
       </div>
     </div>

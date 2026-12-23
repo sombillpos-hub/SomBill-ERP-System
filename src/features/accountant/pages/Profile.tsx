@@ -1,5 +1,6 @@
+import { useState } from 'react'
 import { toast } from 'sonner'
-import { UserRound, ShieldCheck, Keyboard, Settings2, Check, X, BellRing, FileText, Award, Camera, Lock, Calculator } from 'lucide-react'
+import { UserRound, ShieldCheck, Keyboard, Settings2, Check, X, BellRing, FileText, Award, Lock, Calculator } from 'lucide-react'
 import { Card, CardHeader, PageHeader, Tilt3D } from '@accountant/components/three'
 import { Avatar, Badge, Button, Field, Input, Select, Switch } from '@accountant/components/ui/primitives'
 import { ShortcutsList } from '@accountant/components/layout/ShortcutsOverlay'
@@ -9,13 +10,35 @@ import { useAcct } from '@accountant/store/acct'
 import { ME } from '@accountant/data/acct'
 import { useT, useL } from '@accountant/i18n'
 import { fmtUSD, cn } from '@accountant/lib/utils'
+import { useSession } from '@/stores/session'
+import { sombillApi } from '@/lib/sombill-api'
+import { ImageUploadField } from '@/components/shared/ImageUploadField'
+import { ChangePasswordModal } from '@/components/auth/ChangePasswordModal'
 
 export default function ProfilePage() {
   const t = useT()
   const L = useL()
   const user = useAuth((s) => s.user)!
+  const { session, setSession } = useSession()
   const { lang, setLang, theme, setTheme } = useUI()
   const { journals, shifts, expenses } = useAcct()
+  const [phone, setPhone] = useState(session?.user?.phone || ME.phone)
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(session?.user?.avatarUrl ?? null)
+  const [saving, setSaving] = useState(false)
+  const [pwOpen, setPwOpen] = useState(false)
+
+  const saveProfile = async () => {
+    setSaving(true)
+    try {
+      const res = await sombillApi.patch<{ user: NonNullable<typeof session>['user'] }>('/auth/me', { phone: phone.trim(), avatarUrl })
+      if (session) setSession({ ...session, user: { ...session.user, ...res.user, avatarUrl } })
+      toast.success(L('Waa la kaydiyay', 'Profile saved to Supabase'))
+    } catch {
+      toast.error('Failed to save profile')
+    } finally {
+      setSaving(false)
+    }
+  }
   const mine = journals.filter((j) => j.by === ME.name).length
   const can = [
     [L('Samee & dhaji journal-yo', 'Create & post journal entries'), true],
@@ -35,7 +58,15 @@ export default function ProfilePage() {
         <Tilt3D max={7}>
           <div className="slab beam relative h-full overflow-hidden !p-0 text-center">
             <div className="h-28 bg-brand-gradient" />
-            <div className="-mt-14 flex justify-center"><div className="relative"><Avatar name={user.name} hue={user.avatarHue} size={108} className="!rounded-[30px] ring-4 ring-bg" /><button className="absolute -bottom-1 -right-1 grid size-9 place-items-center rounded-xl btn-3d cursor-pointer"><Camera className="size-4" /></button></div></div>
+            <div className="-mt-14 flex justify-center">
+              <div className="relative">
+                {avatarUrl ? (
+                  <img src={avatarUrl} alt={user.name} className="size-[108px] rounded-[30px] object-cover ring-4 ring-bg" />
+                ) : (
+                  <Avatar name={user.name} hue={user.avatarHue} size={108} className="!rounded-[30px] ring-4 ring-bg" />
+                )}
+              </div>
+            </div>
             <div className="p-6">
               <h2 className="font-display text-2xl font-bold">{user.name}</h2>
               <div className="mono text-sm text-muted">{user.email}</div>
@@ -48,22 +79,23 @@ export default function ProfilePage() {
         </Tilt3D>
         <Card className="xl:col-span-2">
           <CardHeader title={L('Xogta shakhsiga', 'Personal details')} icon={<UserRound />} />
+          <div className="mb-4">
+            <ImageUploadField label={L('Sawirka Profile-ka', 'Profile Photo')} value={avatarUrl} onChange={setAvatarUrl} shape="circle" />
+          </div>
           <div className="grid gap-4 md:grid-cols-2">
             <Field label={L('Magaca buuxa', 'Full name')} hint={L('Waxaa beddeli kara maamulaha', 'Only your manager can change this')}><Input defaultValue={user.name} disabled /></Field>
             <Field label="Email"><Input defaultValue={user.email} disabled /></Field>
-            <Field label={L('Telefoon / WhatsApp', 'Phone / WhatsApp')}><Input defaultValue={ME.phone} className="mono" /></Field>
+            <Field label={L('Telefoon / WhatsApp', 'Phone / WhatsApp')}><Input value={phone} onChange={(e) => setPhone(e.target.value)} className="mono" /></Field>
             <Field label={L('Xadka', 'Scope')}><Input defaultValue={L('Dhammaan laamaha (isku-dar) · USD + SOS', 'All branches (consolidated) · USD + SOS')} disabled /></Field>
             <Field label={L('Luqadda', 'Language')}><Select value={lang} onChange={(e) => setLang(e.target.value as 'so' | 'en')}><option value="so">Soomaali</option><option value="en">English</option></Select></Field>
             <Field label={t('top.theme')}><Select value={theme} onChange={(e) => setTheme(e.target.value as 'dark' | 'light')}><option value="dark">Dark</option><option value="light">Light</option></Select></Field>
           </div>
-          <div className="mt-5 flex justify-end"><Button variant="primary" onClick={() => toast.success(L('Waa la kaydiyay', 'Saved'))}>{t('c.save')}</Button></div>
+          <div className="mt-5 flex justify-end"><Button variant="primary" disabled={saving} onClick={() => void saveProfile()}>{saving ? 'Saving…' : t('c.save')}</Button></div>
         </Card>
         <Card>
           <CardHeader title={L('Amniga', 'Security')} subtitle={L('Furaha sirta & 2FA', 'Password & 2FA')} icon={<Lock />} />
           <div className="space-y-3">
-            <Field label={L('Furaha hadda', 'Current password')}><Input type="password" /></Field>
-            <Field label={L('Furaha cusub', 'New password')}><Input type="password" /></Field>
-            <Button className="w-full" onClick={() => toast.success(L('Furaha waa la beddelay', 'Password changed'))}><Lock />{L('Beddel', 'Update')}</Button>
+            <Button className="w-full" variant="primary" onClick={() => setPwOpen(true)}><Lock />{L('Beddel Furaha Sirta', 'Change Password')}</Button>
             <div className="flex items-center justify-between rounded-xl bg-surface-3 p-3 text-sm"><span>2FA (SMS)</span><Switch defaultChecked /></div>
           </div>
         </Card>
@@ -82,6 +114,7 @@ export default function ProfilePage() {
           {[[BellRing, L('Ogeysii farqiga shift > $10', 'Alert on shift variance > $10'), true], [Calculator, L('Auto-match bangiga (≥ 95% kalsooni)', 'Auto-match bank lines (≥ 95% confidence)'), true], [FileText, L('Warbixinada ku daabac Soomaali', 'Print statements in Somali'), false], [BellRing, L('Xasuusin biilasha 7 maalmood kahor', 'Supplier bill reminders 7 days ahead'), true]].map(([I, l, on]) => { const Icon = I as typeof BellRing; return <div key={String(l)} className="flex items-center gap-3 border-b border-line py-3 last:border-0"><Icon className="size-4 text-accent" /><span className="flex-1 text-sm">{String(l)}</span><Switch defaultChecked={Boolean(on)} /></div> })}
         </Card>
       </div>
+      <ChangePasswordModal open={pwOpen} onClose={() => setPwOpen(false)} />
     </div>
   )
 }

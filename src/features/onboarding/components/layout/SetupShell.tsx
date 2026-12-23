@@ -17,7 +17,7 @@ import logo from '@onboarding/assets/sombill-logo.jpeg'
 
 export function Logo({ compact }: { compact?: boolean }) {
   return (
-    <Link to="/welcome" className="group flex items-center gap-3" aria-label="SomBill">
+    <Link to="/onboarding/welcome" className="group flex items-center gap-3" aria-label="SomBill">
       <motion.img src={logo} alt="" className="size-10 rounded-[13px] object-cover" whileHover={{ rotateY: 25, rotateX: -10, scale: 1.08 }} style={{ boxShadow: '0 1px 0 #8a0005,0 2px 0 #7a0005,0 3px 0 #6a0004,0 10px 22px -6px rgba(188,0,7,.8)' }} />
       {!compact && (
         <div className="leading-none">
@@ -144,9 +144,9 @@ export function Topbar({ onHelp }: { onHelp?: () => void }) {
             </DropdownTrigger>
             <DropdownContent>
               <DropdownLabel>{owner} · {L('Milkiile', 'Owner')}</DropdownLabel>
-              <DropdownItem onSelect={() => { toast.success(L('Waa la kaydiyay — waad ka sii wadan kartaa meesha aad joogtay', 'Saved — you can resume where you left off')); nav('/welcome') }}><Save />{L('Kaydi & ka bax', 'Save & exit')}</DropdownItem>
-              <DropdownItem onSelect={() => nav('/join/HDN-7Q2K')}><Eye />{L('Horu-eeg casuumaadda shaqaalaha', 'Preview staff invite')}</DropdownItem>
-              <DropdownItem onSelect={() => { reset(); toast(L('Dejinta dib ayaa loo bilaabay', 'Setup restarted')); nav('/welcome') }}><RotateCcw />{L('Dib u bilow dejinta', 'Restart setup')}</DropdownItem>
+              <DropdownItem onSelect={() => { toast.success(L('Waa la kaydiyay — waad ka sii wadan kartaa meesha aad joogtay', 'Saved — you can resume where you left off')); nav('/onboarding/welcome') }}><Save />{L('Kaydi & ka bax', 'Save & exit')}</DropdownItem>
+              <DropdownItem onSelect={() => nav('/onboarding/join/HDN-7Q2K')}><Eye />{L('Horu-eeg casuumaadda shaqaalaha', 'Preview staff invite')}</DropdownItem>
+              <DropdownItem onSelect={() => { reset(); toast(L('Dejinta dib ayaa loo bilaabay', 'Setup restarted')); nav('/onboarding/welcome') }}><RotateCcw />{L('Dib u bilow dejinta', 'Restart setup')}</DropdownItem>
               <DropdownSeparator />
               <DropdownItem danger onSelect={() => toast(L('Waad ka baxday', 'Signed out'))}><LogOut />{L('Ka bax', 'Log out')}</DropdownItem>
             </DropdownContent>
