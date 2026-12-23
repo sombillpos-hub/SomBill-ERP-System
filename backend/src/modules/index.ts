@@ -1,5 +1,6 @@
 import type { FastifyPluginAsync } from 'fastify'
 import { accountingRoutes } from './accounting.js'
+import { aiRoutes } from './ai.js'
 import { approvalRoutes } from './approvals.js'
 import { authRoutes } from './auth.js'
 import { billingAdminRoutes, billingRoutes } from './billing.js'
@@ -30,5 +31,6 @@ export const routes: FastifyPluginAsync = async (app) => {
   await app.register(payrollRoutes)
   await app.register(approvalRoutes)
   await app.register(recycleBinRoutes, { prefix: '/recycle-bin' })
+  await app.register(aiRoutes, { prefix: '/ai' })
   await app.register(dashboardRoutes)
 }

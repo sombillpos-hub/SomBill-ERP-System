@@ -6,6 +6,7 @@ import { MessageCircle } from 'lucide-react'
 import { Navbar } from './Navbar'
 import { Footer } from './Footer'
 import { CommandPalette } from './CommandPalette'
+import { WebsiteAiChatbot } from './AiChatbot'
 import '@website/styles/website.css'
 import { ScrollProgress } from '@website/components/web/motion'
 import { CONTACT } from '@website/data/site'
@@ -107,6 +108,7 @@ export function WebsiteLayout() {
         </motion.main>
       </AnimatePresence>
       <div className="relative z-10"><Footer /></div>
+      <WebsiteAiChatbot />
       <WhatsAppFab />
       <CommandPalette />
     </div>

@@ -6,6 +6,7 @@ import { useSession } from '@/stores/session';
 import { authApi, roleToDashboardRoute, type BackendRole } from '@/lib/sombill-api';
 import { IdleLockGuard } from './IdleLockGuard';
 import { SubscriptionGuard } from './SubscriptionGuard';
+import { SomBillAiCopilot } from '@/components/shared/SomBillAiCopilot';
 
 interface RequireAuthProps {
   allowedRoles?: BackendRole[];
@@ -71,7 +72,10 @@ export function RequireAuth({ allowedRoles, children }: RequireAuthProps) {
 
   return (
     <SubscriptionGuard>
-      <IdleLockGuard>{children}</IdleLockGuard>
+      <IdleLockGuard>
+        {children}
+        <SomBillAiCopilot />
+      </IdleLockGuard>
     </SubscriptionGuard>
   );
 }
