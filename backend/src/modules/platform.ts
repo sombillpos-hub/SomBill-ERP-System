@@ -5,6 +5,7 @@ import { and, desc, eq, ilike, or, sql, count, sum } from 'drizzle-orm'
 import { db } from '../db/index.js'
 import { activityLogs, branches, inquiries, organizations, plans, products, subscriptionInvoices, users } from '../db/schema.js'
 import { notFound } from '../lib/errors.js'
+import { hashSecret } from '../lib/crypto.js'
 import { logActivity } from '../lib/notify.js'
 import { provisionOrganization } from '../lib/provision.js'
 import { paginate } from '../lib/util.js'
@@ -66,6 +67,99 @@ export const platformRoutes: FastifyPluginAsyncZod = async (app) => {
     await logActivity(db, { orgId: null, userId: req.auth.userId, action: 'tenant.created', module: 'Tenants', target: out.organization.name })
     reply.code(201)
     return out.organization
+  })
+
+  /** 1-Click Multi-Branch Business Group Provisioning: Organization + Owner HQ + N Branches + N Branch Managers. */
+  app.post('/tenants/group', {
+    schema: {
+      ...T,
+      summary: '1-Click Multi-Branch Business Group Provisioning (Company + Owner HQ + multiple branches & branch managers).',
+      body: z.object({
+        name: z.string().min(2),
+        industry: z.string().default('Retail'),
+        city: z.string().min(2),
+        plan: z.enum(['starter', 'pro', 'enterprise']).default('enterprise'),
+        status: z.enum(['trial', 'active']).default('active'),
+        logoUrl: z.string().nullable().optional(),
+        tin: z.string().nullable().optional(),
+        ownerName: z.string().min(2),
+        ownerEmail: z.string().email(),
+        ownerPhone: z.string().min(5),
+        tempPassword: z.string().min(8).default('SomBill@2026'),
+        branches: z.array(z.object({
+          name: z.string().min(2),
+          code: z.string().min(2).max(20),
+          city: z.string().optional(),
+          isWarehouse: z.boolean().default(false),
+          managerName: z.string().min(2),
+          managerEmail: z.string().email(),
+          managerPhone: z.string().optional(),
+        })).min(1).max(20),
+      }),
+    },
+  }, async (req, reply) => {
+    const b = req.body
+    const result = await db.transaction(async (tx) => {
+      const out = await provisionOrganization(tx, {
+        name: b.name,
+        industry: b.industry,
+        city: b.city,
+        planId: b.plan,
+        status: b.status,
+        owner: { name: b.ownerName, email: b.ownerEmail, phone: b.ownerPhone, password: b.tempPassword },
+      })
+      if (b.logoUrl || b.tin) {
+        await tx.update(organizations).set({ logoUrl: b.logoUrl ?? null, tin: b.tin ?? null }).where(eq(organizations.id, out.organization.id))
+      }
+      const pwHash = await hashSecret(b.tempPassword)
+      const createdBranches: Array<{ id: string; name: string; code: string; managerEmail: string }> = []
+      for (let i = 0; i < b.branches.length; i++) {
+        const br = b.branches[i]!
+        const cleanCode = br.code.toLowerCase().replace(/[^a-z0-9-]/g, '-').slice(0, 20) || `br-${i + 1}`
+        let branchRow = i === 0 ? out.branch : undefined
+        if (i === 0 && branchRow) {
+          const [updated] = await tx.update(branches).set({ name: br.name, city: br.city || b.city, isWarehouse: br.isWarehouse }).where(eq(branches.id, branchRow.id)).returning()
+          branchRow = updated!
+        } else {
+          const [inserted] = await tx.insert(branches).values({
+            orgId: out.organization.id,
+            code: cleanCode === 'hq' ? `br-${i + 1}` : cleanCode,
+            name: br.name,
+            city: br.city || b.city,
+            isWarehouse: br.isWarehouse,
+            isMain: false,
+            status: 'open',
+            openedOn: new Date().toISOString().slice(0, 10),
+          }).returning()
+          branchRow = inserted!
+        }
+        await tx.insert(users).values({
+          orgId: out.organization.id,
+          branchId: branchRow.id,
+          code: `MGR-${String(i + 1).padStart(2, '0')}`,
+          name: br.managerName,
+          email: br.managerEmail.toLowerCase(),
+          phone: br.managerPhone ?? null,
+          role: 'manager',
+          title: `${br.name} Manager`,
+          passwordHash: pwHash,
+          status: 'active',
+          joinedOn: new Date().toISOString().slice(0, 10),
+        })
+        createdBranches.push({ id: branchRow.id, name: branchRow.name, code: branchRow.code, managerEmail: br.managerEmail.toLowerCase() })
+      }
+      return { organization: out.organization, ownerEmail: b.ownerEmail.toLowerCase(), branches: createdBranches }
+    })
+    await logActivity(db, {
+      orgId: null,
+      userId: req.auth.userId,
+      action: 'tenant.group_provisioned',
+      module: 'Tenants',
+      target: `${b.name} (${result.branches.length} branches)`,
+      severity: 'info',
+    })
+    reply.code(201)
+    return result
   })
 
   app.patch('/tenants/:id', { schema: { ...T, summary: 'Change plan / status (activate, suspend, reactivate).', params: z.object({ id: z.string().uuid() }), body: z.object({ status: z.enum(['active', 'trial', 'suspended', 'pending']).optional(), planId: z.enum(['starter', 'pro', 'enterprise']).optional(), health: z.number().int().min(0).max(100).optional() }) } }, async (req) => {
@@ -131,12 +225,12 @@ export const platformRoutes: FastifyPluginAsyncZod = async (app) => {
     const opts = req.body ?? { plan: 'pro' as const, status: 'trial' as const, tempPassword: 'SomBill@2026' }
     const out = await db.transaction((tx) =>
       provisionOrganization(tx, {
-        name: lead.business,
+        name: lead.company,
         industry: 'Retail',
-        city: 'Hargeisa',
+        city: lead.city || 'Hargeisa',
         planId: opts.plan,
         status: opts.status,
-        owner: { name: lead.name, email: lead.email, phone: lead.phone, password: opts.tempPassword },
+        owner: { name: lead.name, email: lead.email ?? `owner-${Date.now()}@sombill.so`, phone: lead.phone, password: opts.tempPassword },
       }),
     )
     await db.update(inquiries).set({ stage: 'won' }).where(eq(inquiries.id, lead.id))
@@ -145,11 +239,11 @@ export const platformRoutes: FastifyPluginAsyncZod = async (app) => {
       userId: req.auth.userId,
       action: 'inquiry.approved_and_provisioned',
       module: 'Inquiries',
-      target: `${lead.business} (${lead.email})`,
+      target: `${lead.company} (${lead.email ?? lead.phone})`,
       severity: 'info',
     })
     reply.code(201)
-    return { organization: out.organization, owner: { email: lead.email, tempPassword: opts.tempPassword } }
+    return { organization: out.organization, owner: { email: lead.email ?? lead.phone, tempPassword: opts.tempPassword } }
   })
 
   app.get('/audit', { schema: { ...T, summary: 'Platform-wide audit log.', querystring: z.object({ severity: z.string().optional(), orgId: z.string().uuid().optional(), ...page }) } }, async (req) => {

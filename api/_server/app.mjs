@@ -92875,6 +92875,9 @@ var organizations = pgTable("organizations", {
   region: text("region"),
   phone: text("phone"),
   email: text("email"),
+  logoUrl: text("logo_url"),
+  tin: text("tin"),
+  receiptFooter: text("receipt_footer"),
   planId: text("plan_id").notNull().references(() => plans.id),
   billingCycle: text("billing_cycle").notNull().default("monthly"),
   status: orgStatusEnum("status").notNull().default("trial"),
@@ -92936,6 +92939,7 @@ var branches = pgTable("branches", {
   name: text("name").notNull(),
   city: text("city"),
   phone: text("phone"),
+  logoUrl: text("logo_url"),
   isWarehouse: boolean4("is_warehouse").notNull().default(false),
   isMain: boolean4("is_main").notNull().default(false),
   status: text("status").notNull().default("open"),
@@ -92955,6 +92959,7 @@ var users = pgTable("users", {
   name: text("name").notNull(),
   email: text("email"),
   phone: text("phone"),
+  avatarUrl: text("avatar_url"),
   role: roleEnum("role").notNull(),
   title: text("title"),
   branchId: uuid3("branch_id").references(() => branches.id, { onDelete: "set null" }),
@@ -94388,7 +94393,7 @@ async function issueTokens(app, req, u, method, terminal) {
     refreshToken: `${s.id}.${secret}`,
     expiresIn: env.ACCESS_TOKEN_TTL,
     user: publicUser(u, ctx),
-    organization: org ? { id: org.id, name: org.name, slug: org.slug, plan: org.planId, status: org.status, baseCurrency: org.baseCurrency, secondCurrency: org.secondCurrency, fxRate: org.fxRate } : null,
+    organization: org ? { id: org.id, name: org.name, slug: org.slug, plan: org.planId, status: org.status, baseCurrency: org.baseCurrency, secondCurrency: org.secondCurrency, fxRate: org.fxRate, logoUrl: org.logoUrl, tin: org.tin, receiptFooter: org.receiptFooter } : null,
     home: ROLE_HOME[u.role]
   };
 }
@@ -94398,6 +94403,7 @@ var publicUser = (u, ctx) => ({
   name: u.name,
   email: u.email,
   phone: u.phone,
+  avatarUrl: u.avatarUrl,
   role: u.role,
   title: u.title,
   branchId: u.branchId,
@@ -94488,7 +94494,7 @@ var authRoutes = async (app) => {
     const br = u.branchId ? await db.query.branches.findFirst({ where: eq(branches.id, u.branchId) }) : null;
     return { user: publicUser(u), organization: org, branch: br, home: ROLE_HOME[u.role] };
   });
-  app.patch("/me", { onRequest: [app.authenticate], schema: { tags: ["Auth"], summary: "Update own profile.", body: external_exports.object({ name: external_exports.string().min(2).optional(), phone: external_exports.string().optional(), locale: external_exports.enum(["so", "en"]).optional(), twoFactor: external_exports.boolean().optional() }) } }, async (req) => {
+  app.patch("/me", { onRequest: [app.authenticate], schema: { tags: ["Auth"], summary: "Update own profile (including avatarUrl photo upload).", body: external_exports.object({ name: external_exports.string().min(2).optional(), phone: external_exports.string().optional(), avatarUrl: external_exports.string().nullable().optional(), locale: external_exports.enum(["so", "en"]).optional(), twoFactor: external_exports.boolean().optional() }) } }, async (req) => {
     const [u] = await db.update(users).set(req.body).where(eq(users.id, req.auth.userId)).returning();
     return { user: publicUser(u) };
   });
@@ -95827,14 +95833,17 @@ var orgRoutes = async (app) => {
   app.addHook("onRequest", app.authenticate);
   const T2 = { tags: ["Organization"] };
   app.get("/organization", { preHandler: can(), schema: { ...T2, summary: "Current business profile & settings." } }, async (req) => db.query.organizations.findFirst({ where: eq(organizations.id, req.auth.orgId) }));
-  app.patch("/organization", { preHandler: can("settings"), schema: { ...T2, summary: "Update business profile, currency, tax, receipt & WhatsApp settings (onboarding wizard writes here).", body: external_exports.object({
+  app.patch("/organization", { preHandler: can("settings"), schema: { ...T2, summary: "Update business profile, branding (logoUrl, tin, receiptFooter), currency, tax, receipt & WhatsApp settings.", body: external_exports.object({
     name: external_exports.string().min(2).optional(),
     legalName: external_exports.string().optional(),
     phone: external_exports.string().optional(),
     email: external_exports.string().email().optional(),
     city: external_exports.string().optional(),
-    baseCurrency: external_exports.enum(["USD", "SOS"]).optional(),
-    secondCurrency: external_exports.enum(["USD", "SOS"]).nullable().optional(),
+    logoUrl: external_exports.string().nullable().optional(),
+    tin: external_exports.string().nullable().optional(),
+    receiptFooter: external_exports.string().nullable().optional(),
+    baseCurrency: external_exports.enum(["USD", "SOS", "SLSH"]).optional(),
+    secondCurrency: external_exports.enum(["USD", "SOS", "SLSH"]).nullable().optional(),
     fxRate: external_exports.number().positive().optional(),
     taxRate: external_exports.number().min(0).max(1).optional(),
     settings: external_exports.record(external_exports.string(), external_exports.unknown()).optional(),
@@ -95855,7 +95864,7 @@ var orgRoutes = async (app) => {
         (select u.name from users u where u.branch_id = b.id and u.role = 'manager' limit 1) as manager
       from branches b where b.org_id = ${req.auth.orgId} order by b.is_warehouse, b.opened_on nulls last`);
   });
-  const branchBody = external_exports.object({ code: external_exports.string().regex(/^[a-z0-9-]{2,20}$/), name: external_exports.string().min(2), city: external_exports.string().optional(), phone: external_exports.string().optional(), isWarehouse: external_exports.boolean().default(false), monthlyTarget: external_exports.number().min(0).default(0), status: external_exports.enum(["open", "closed"]).default("open") });
+  const branchBody = external_exports.object({ code: external_exports.string().regex(/^[a-z0-9-]{2,20}$/), name: external_exports.string().min(2), city: external_exports.string().optional(), phone: external_exports.string().optional(), logoUrl: external_exports.string().nullable().optional(), isWarehouse: external_exports.boolean().default(false), monthlyTarget: external_exports.number().min(0).default(0), status: external_exports.enum(["open", "closed"]).default("open") });
   app.post("/branches", { preHandler: can("branches"), schema: { ...T2, summary: "Create branch / warehouse. 402 plan_limit when the plan + add-ons allow no more branches.", body: branchBody } }, async (req, reply) => {
     await assertWithinLimit(db, req.auth.orgId, "branches");
     const [row] = await db.insert(branches).values({ ...req.body, orgId: req.auth.orgId, openedOn: (/* @__PURE__ */ new Date()).toISOString().slice(0, 10) }).returning();
@@ -96200,6 +96209,97 @@ var platformRoutes = async (app) => {
     reply.code(201);
     return out.organization;
   });
+  app.post("/tenants/group", {
+    schema: {
+      ...T2,
+      summary: "1-Click Multi-Branch Business Group Provisioning (Company + Owner HQ + multiple branches & branch managers).",
+      body: external_exports.object({
+        name: external_exports.string().min(2),
+        industry: external_exports.string().default("Retail"),
+        city: external_exports.string().min(2),
+        plan: external_exports.enum(["starter", "pro", "enterprise"]).default("enterprise"),
+        status: external_exports.enum(["trial", "active"]).default("active"),
+        logoUrl: external_exports.string().nullable().optional(),
+        tin: external_exports.string().nullable().optional(),
+        ownerName: external_exports.string().min(2),
+        ownerEmail: external_exports.string().email(),
+        ownerPhone: external_exports.string().min(5),
+        tempPassword: external_exports.string().min(8).default("SomBill@2026"),
+        branches: external_exports.array(external_exports.object({
+          name: external_exports.string().min(2),
+          code: external_exports.string().min(2).max(20),
+          city: external_exports.string().optional(),
+          isWarehouse: external_exports.boolean().default(false),
+          managerName: external_exports.string().min(2),
+          managerEmail: external_exports.string().email(),
+          managerPhone: external_exports.string().optional()
+        })).min(1).max(20)
+      })
+    }
+  }, async (req, reply) => {
+    const b2 = req.body;
+    const result = await db.transaction(async (tx) => {
+      const out = await provisionOrganization(tx, {
+        name: b2.name,
+        industry: b2.industry,
+        city: b2.city,
+        planId: b2.plan,
+        status: b2.status,
+        owner: { name: b2.ownerName, email: b2.ownerEmail, phone: b2.ownerPhone, password: b2.tempPassword }
+      });
+      if (b2.logoUrl || b2.tin) {
+        await tx.update(organizations).set({ logoUrl: b2.logoUrl ?? null, tin: b2.tin ?? null }).where(eq(organizations.id, out.organization.id));
+      }
+      const pwHash = await hashSecret(b2.tempPassword);
+      const createdBranches = [];
+      for (let i = 0; i < b2.branches.length; i++) {
+        const br = b2.branches[i];
+        const cleanCode = br.code.toLowerCase().replace(/[^a-z0-9-]/g, "-").slice(0, 20) || `br-${i + 1}`;
+        let branchRow = i === 0 ? out.branch : void 0;
+        if (i === 0 && branchRow) {
+          const [updated] = await tx.update(branches).set({ name: br.name, city: br.city || b2.city, isWarehouse: br.isWarehouse }).where(eq(branches.id, branchRow.id)).returning();
+          branchRow = updated;
+        } else {
+          const [inserted] = await tx.insert(branches).values({
+            orgId: out.organization.id,
+            code: cleanCode === "hq" ? `br-${i + 1}` : cleanCode,
+            name: br.name,
+            city: br.city || b2.city,
+            isWarehouse: br.isWarehouse,
+            isMain: false,
+            status: "open",
+            openedOn: (/* @__PURE__ */ new Date()).toISOString().slice(0, 10)
+          }).returning();
+          branchRow = inserted;
+        }
+        await tx.insert(users).values({
+          orgId: out.organization.id,
+          branchId: branchRow.id,
+          code: `MGR-${String(i + 1).padStart(2, "0")}`,
+          name: br.managerName,
+          email: br.managerEmail.toLowerCase(),
+          phone: br.managerPhone ?? null,
+          role: "manager",
+          title: `${br.name} Manager`,
+          passwordHash: pwHash,
+          status: "active",
+          joinedOn: (/* @__PURE__ */ new Date()).toISOString().slice(0, 10)
+        });
+        createdBranches.push({ id: branchRow.id, name: branchRow.name, code: branchRow.code, managerEmail: br.managerEmail.toLowerCase() });
+      }
+      return { organization: out.organization, ownerEmail: b2.ownerEmail.toLowerCase(), branches: createdBranches };
+    });
+    await logActivity(db, {
+      orgId: null,
+      userId: req.auth.userId,
+      action: "tenant.group_provisioned",
+      module: "Tenants",
+      target: `${b2.name} (${result.branches.length} branches)`,
+      severity: "info"
+    });
+    reply.code(201);
+    return result;
+  });
   app.patch("/tenants/:id", { schema: { ...T2, summary: "Change plan / status (activate, suspend, reactivate).", params: external_exports.object({ id: external_exports.string().uuid() }), body: external_exports.object({ status: external_exports.enum(["active", "trial", "suspended", "pending"]).optional(), planId: external_exports.enum(["starter", "pro", "enterprise"]).optional(), health: external_exports.number().int().min(0).max(100).optional() }) } }, async (req) => {
     const patch = { ...req.body };
     if (req.body.planId || req.body.status) {
@@ -96257,12 +96357,12 @@ var platformRoutes = async (app) => {
     const opts = req.body ?? { plan: "pro", status: "trial", tempPassword: "SomBill@2026" };
     const out = await db.transaction(
       (tx) => provisionOrganization(tx, {
-        name: lead.business,
+        name: lead.company,
         industry: "Retail",
-        city: "Hargeisa",
+        city: lead.city || "Hargeisa",
         planId: opts.plan,
         status: opts.status,
-        owner: { name: lead.name, email: lead.email, phone: lead.phone, password: opts.tempPassword }
+        owner: { name: lead.name, email: lead.email ?? `owner-${Date.now()}@sombill.so`, phone: lead.phone, password: opts.tempPassword }
       })
     );
     await db.update(inquiries).set({ stage: "won" }).where(eq(inquiries.id, lead.id));
@@ -96271,11 +96371,11 @@ var platformRoutes = async (app) => {
       userId: req.auth.userId,
       action: "inquiry.approved_and_provisioned",
       module: "Inquiries",
-      target: `${lead.business} (${lead.email})`,
+      target: `${lead.company} (${lead.email ?? lead.phone})`,
       severity: "info"
     });
     reply.code(201);
-    return { organization: out.organization, owner: { email: lead.email, tempPassword: opts.tempPassword } };
+    return { organization: out.organization, owner: { email: lead.email ?? lead.phone, tempPassword: opts.tempPassword } };
   });
   app.get("/audit", { schema: { ...T2, summary: "Platform-wide audit log.", querystring: external_exports.object({ severity: external_exports.string().optional(), orgId: external_exports.string().uuid().optional(), ...page3 }) } }, async (req) => {
     const { limit, offset, ...pg } = paginate(req.query);

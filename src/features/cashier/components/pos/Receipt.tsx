@@ -12,23 +12,37 @@ import { ME, SOS_RATE, type MySale } from '@cashier/data/cashier'
 import { usePos } from '@cashier/store/pos'
 import { useL } from '@cashier/i18n'
 import { fmtUSD } from '@cashier/lib/utils'
+import { useSession } from '@/stores/session'
 
-/** 80mm thermal receipt. */
+/** 80mm thermal receipt with White-Label Tenant Branding (Logo, Business Name, TIN, Currency FX, Footer). */
 export const Receipt = forwardRef<HTMLDivElement, { sale: MySale; copy?: boolean; lang?: 'so' | 'en' }>(({ sale: s, copy, lang = 'so' }, ref) => {
   const T = (so: string, en: string) => (lang === 'so' ? so : en)
+  const sessionOrg = useSession((st) => st.organization)
+  const sessionUser = useSession((st) => st.user)
+  const businessName = (sessionOrg?.name || 'SOMBill ERP').toUpperCase()
+  const cashierName = sessionUser?.name || ME.first
+  const fxCurrency = sessionOrg?.secondCurrency || 'SLSH'
+  const fxRate = Number(sessionOrg?.fxRate) || SOS_RATE
   const paid = s.tenders.filter((t) => t.method !== 'credit').reduce((a, t) => a + t.amount, 0)
   const credit = s.tenders.filter((t) => t.method === 'credit').reduce((a, t) => a + t.amount, 0)
   return (
     <div ref={ref} className="receipt-paper mx-auto w-full max-w-[310px] p-5 pb-8 font-mono text-[11px] leading-relaxed shadow-[0_30px_60px_-20px_rgba(0,0,0,.7)]">
       <div className="text-center">
-        <div className="text-sm font-black tracking-wider">HODAN FASHION & FOOTWEAR</div>
+        {sessionOrg?.logoUrl && (
+          <img
+            src={sessionOrg.logoUrl}
+            alt={businessName}
+            className="mx-auto mb-2 size-12 rounded-lg object-contain"
+          />
+        )}
+        <div className="text-sm font-black tracking-wider">{businessName}</div>
         <div>{branchName(s.branch)} · {BUSINESS.city}</div>
-        <div>Tel {BUSINESS.phone}</div>
+        <div>Tel {BUSINESS.phone}{sessionOrg?.tin ? ` · TIN ${sessionOrg.tin}` : ''}</div>
         {copy && <div className="mt-1 inline-block border border-black px-2 font-black">{T('NUQUL · REPRINT', 'COPY · REPRINT')}</div>}
         <div className="my-2 border-t border-dashed border-black/40" />
       </div>
       <div className="flex justify-between"><span className="font-bold">{s.id}</span><span>{s.date} {s.time}</span></div>
-      <div className="flex justify-between"><span>{T('Khasnaji', 'Cashier')}: {ME.first}</span><span>{ME.terminal}</span></div>
+      <div className="flex justify-between"><span>{T('Khasnaji', 'Cashier')}: {cashierName}</span><span>{ME.terminal}</span></div>
       <div>{T('Macmiil', 'Customer')}: {s.customer === 'Walk-in' ? T('Macmiil socod', 'Walk-in') : s.customer}</div>
       <div className="my-2 border-t border-dashed border-black/40" />
       {s.lines.map((l, i) => (
@@ -42,7 +56,7 @@ export const Receipt = forwardRef<HTMLDivElement, { sale: MySale; copy?: boolean
       <div className="flex justify-between"><span>{T('Wadar-hoosaad', 'Subtotal')}</span><span>{s.subtotal.toFixed(2)}</span></div>
       {s.discount > 0 && <div className="flex justify-between"><span>{T('Qiimo-dhimis', 'Discount')}</span><span>-{s.discount.toFixed(2)}</span></div>}
       <div className="mt-1 flex justify-between text-[15px] font-black"><span>{T('WADARTA', 'TOTAL')} USD</span><span>{s.total.toFixed(2)}</span></div>
-      <div className="flex justify-between"><span>≈ SOS</span><span>{Math.round(s.total * SOS_RATE).toLocaleString('en-US')}</span></div>
+      <div className="flex justify-between"><span>≈ {fxCurrency} (@{fxRate.toLocaleString('en-US')})</span><span>{Math.round(s.total * fxRate).toLocaleString('en-US')}</span></div>
       <div className="my-2 border-t border-dashed border-black/40" />
       {s.tenders.map((t, i) => (
         <div key={i} className="flex justify-between"><span>{payMeta[t.method].label}{t.ref ? ` · ${t.ref}` : ''}</span><span>{t.amount.toFixed(2)}</span></div>
@@ -55,8 +69,8 @@ export const Receipt = forwardRef<HTMLDivElement, { sale: MySale; copy?: boolean
         <QRCodeSVG value={`https://sombill.so/r/${s.id}`} size={62} bgColor="transparent" fgColor="#1c0f0c" />
         <div className="text-[9.5px] leading-snug">{T('Scan si aad u hesho rasiidka dijitaalka ah. Celinta: 7 maalmood gudahood, rasiidkan la keen.', 'Scan for your digital receipt. Returns within 7 days with this receipt.')}</div>
       </div>
-      <div className="mt-3 text-center font-bold">{T('Mahadsanid! Soo noqo mar kale', 'Thank you! Come again')} 🙏</div>
-      <div className="text-center text-[9px] opacity-70">Powered by SomBill · Trusted Hospitality Partner</div>
+      <div className="mt-3 text-center font-bold">{sessionOrg?.receiptFooter || T('Mahadsanid! Soo noqo mar kale', 'Thank you! Come again')} 🙏</div>
+      <div className="text-center text-[9px] opacity-70">Powered by SomBill ERP</div>
     </div>
   )
 })

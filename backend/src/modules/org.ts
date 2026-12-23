@@ -22,9 +22,10 @@ export const orgRoutes: FastifyPluginAsyncZod = async (app) => {
   app.get('/organization', { preHandler: can(), schema: { ...T, summary: 'Current business profile & settings.' } }, async (req) =>
     db.query.organizations.findFirst({ where: eq(organizations.id, req.auth.orgId) }))
 
-  app.patch('/organization', { preHandler: can('settings'), schema: { ...T, summary: 'Update business profile, currency, tax, receipt & WhatsApp settings (onboarding wizard writes here).', body: z.object({
+  app.patch('/organization', { preHandler: can('settings'), schema: { ...T, summary: 'Update business profile, branding (logoUrl, tin, receiptFooter), currency, tax, receipt & WhatsApp settings.', body: z.object({
     name: z.string().min(2).optional(), legalName: z.string().optional(), phone: z.string().optional(), email: z.string().email().optional(), city: z.string().optional(),
-    baseCurrency: z.enum(['USD', 'SOS']).optional(), secondCurrency: z.enum(['USD', 'SOS']).nullable().optional(), fxRate: z.number().positive().optional(), taxRate: z.number().min(0).max(1).optional(),
+    logoUrl: z.string().nullable().optional(), tin: z.string().nullable().optional(), receiptFooter: z.string().nullable().optional(),
+    baseCurrency: z.enum(['USD', 'SOS', 'SLSH']).optional(), secondCurrency: z.enum(['USD', 'SOS', 'SLSH']).nullable().optional(), fxRate: z.number().positive().optional(), taxRate: z.number().min(0).max(1).optional(),
     settings: z.record(z.string(), z.unknown()).optional(), setupCompleted: z.boolean().optional(),
   }) } }, async (req) => {
     const { setupCompleted, settings, ...rest } = req.body
@@ -45,7 +46,7 @@ export const orgRoutes: FastifyPluginAsyncZod = async (app) => {
         (select u.name from users u where u.branch_id = b.id and u.role = 'manager' limit 1) as manager
       from branches b where b.org_id = ${req.auth.orgId} order by b.is_warehouse, b.opened_on nulls last`)
   })
-  const branchBody = z.object({ code: z.string().regex(/^[a-z0-9-]{2,20}$/), name: z.string().min(2), city: z.string().optional(), phone: z.string().optional(), isWarehouse: z.boolean().default(false), monthlyTarget: z.number().min(0).default(0), status: z.enum(['open', 'closed']).default('open') })
+  const branchBody = z.object({ code: z.string().regex(/^[a-z0-9-]{2,20}$/), name: z.string().min(2), city: z.string().optional(), phone: z.string().optional(), logoUrl: z.string().nullable().optional(), isWarehouse: z.boolean().default(false), monthlyTarget: z.number().min(0).default(0), status: z.enum(['open', 'closed']).default('open') })
   app.post('/branches', { preHandler: can('branches'), schema: { ...T, summary: 'Create branch / warehouse. 402 plan_limit when the plan + add-ons allow no more branches.', body: branchBody } }, async (req, reply) => {
     await assertWithinLimit(db, req.auth.orgId, 'branches')
     const [row] = await db.insert(branches).values({ ...req.body, orgId: req.auth.orgId, openedOn: new Date().toISOString().slice(0, 10) }).returning()

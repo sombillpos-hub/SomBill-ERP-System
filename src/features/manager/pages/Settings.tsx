@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { motion } from 'framer-motion'
 import { toast } from 'sonner'
-import { Settings, Building2, Coins, Receipt, Bell, Plug, Upload, RefreshCw, ArrowRightLeft, Hash, Printer, ShieldCheck } from 'lucide-react'
+import { Settings, Building2, Coins, Receipt, Bell, Plug, RefreshCw, ArrowRightLeft, Hash, Printer, ShieldCheck } from 'lucide-react'
 import { Card, CardHeader, PageHeader, Tilt3D } from '@manager/components/three'
 import { Barcode } from '@manager/components/three/extra'
 import { Badge, Button, Field, Input, Select, Switch, Tabs, TabsContent, TabsList, TabsTrigger, Textarea } from '@manager/components/ui/primitives'
@@ -9,21 +9,60 @@ import { useL, useT } from '@manager/i18n'
 import { BUSINESS } from '@manager/data/mock'
 import { cn } from '@manager/lib/utils'
 import logo from '@manager/assets/sombill-logo.jpeg'
+import { useSession } from '@/stores/session'
+import { sombillApi } from '@/lib/sombill-api'
+import { ImageUploadField } from '@/components/shared/ImageUploadField'
 
 export default function SettingsPage() {
   const L = useL()
   const t = useT()
-  const [rate, setRate] = useState(BUSINESS.rate)
+  const { session, setSession } = useSession()
+  const org = session?.organization
+  const [bizName, setBizName] = useState(org?.name || 'SomBill ERP')
+  const [tin, setTin] = useState(org?.tin || '')
+  const [logoUrl, setLogoUrl] = useState<string | null>(org?.logoUrl ?? null)
+  const [rate, setRate] = useState(Number(org?.fxRate) || BUSINESS.rate)
   const [slsh, setSlsh] = useState(8600)
   const [usd, setUsd] = useState(100)
-  const [rc, setRc] = useState({ header: 'HODAN FASHION & FOOTWEAR', footer: 'Mahadsanid! Alaabta lama celin karo 7 maalmood kadib.', showSos: true, showBarcode: true, showLogo: true, width: '80' })
-  const save = () => toast.success(L('Dejinta waa la kaydiyay', 'Settings saved'))
+  const [saving, setSaving] = useState(false)
+  const [rc, setRc] = useState({ header: (org?.name || 'SomBill ERP').toUpperCase(), footer: org?.receiptFooter || 'Mahadsanid! Alaabta lama celin karo 7 maalmood kadib.', showSos: true, showBarcode: true, showLogo: true, width: '80' })
+
+  const save = async () => {
+    setSaving(true)
+    try {
+      await sombillApi.patch('/organization', {
+        name: bizName.trim() || 'SomBill ERP',
+        tin: tin.trim() || null,
+        logoUrl,
+        receiptFooter: rc.footer.trim() || null,
+        fxRate: rate,
+      })
+      if (session?.organization) {
+        setSession({
+          ...session,
+          organization: {
+            ...session.organization,
+            name: bizName.trim() || 'SomBill ERP',
+            tin: tin.trim() || null,
+            logoUrl,
+            receiptFooter: rc.footer.trim() || null,
+            fxRate: rate,
+          },
+        })
+      }
+      toast.success(L('Dejinta & Branding-ka waa la kaydiyay', 'White-label branding & settings saved to Supabase'))
+    } catch {
+      toast.error(L('Kaydinta dejinta way fashilantay', 'Failed to save settings'))
+    } finally {
+      setSaving(false)
+    }
+  }
 
   return (
     <div className="space-y-6">
       <PageHeader crumbs={['Manager', t('g.admin'), t('nav.settings')]} title={t('nav.settings')} icon={<Settings />}
         subtitle={L('Profile-ka ganacsiga, logo, lacagta & sarifka, qaabka rasiidka iyo ogeysiisyada.', 'Business profile, logo, currency & exchange rates, receipt template and notifications.')}
-        actions={<Button variant="primary" onClick={save}>{t('c.save')}</Button>} />
+        actions={<Button variant="primary" disabled={saving} onClick={() => void save()}>{saving ? 'Saving…' : t('c.save')}</Button>} />
 
       <Tabs defaultValue="profile">
         <TabsList className="mb-5">
@@ -39,20 +78,22 @@ export default function SettingsPage() {
             <Tilt3D max={10}>
               <div className="slab beam h-full p-6 text-center">
                 <div className="relative mx-auto size-36" style={{ transform: 'translateZ(50px)' }}>
-                  <img src={logo} className="size-full rounded-[32px] object-cover" style={{ boxShadow: '0 1px 0 #7a0005,0 2px 0 #6a0004,0 3px 0 #5a0003,0 4px 0 #4a0003,0 24px 40px -10px rgba(188,0,7,.8)' }} />
-                  <label className="absolute -bottom-2 -right-2 grid size-10 cursor-pointer place-items-center rounded-xl btn-3d"><Upload className="size-4" /><input type="file" className="hidden" accept="image/*" onChange={() => toast.success(L('Logo waa la beddelay', 'Logo updated'))} /></label>
+                  <img src={logoUrl || logo} alt={bizName} className="size-full rounded-[32px] object-cover" style={{ boxShadow: '0 1px 0 #7a0005,0 2px 0 #6a0004,0 3px 0 #5a0003,0 4px 0 #4a0003,0 24px 40px -10px rgba(188,0,7,.8)' }} />
                 </div>
-                <div className="mt-5 font-display text-xl font-bold">{BUSINESS.name}</div>
-                <div className="text-sm text-muted">{BUSINESS.legal}</div>
+                <div className="mt-5 font-display text-xl font-bold">{bizName}</div>
+                <div className="text-sm text-muted">{tin ? `TIN: ${tin}` : 'White-Label ERP Tenant'}</div>
                 <div className="mt-3 flex justify-center gap-2"><Badge tone="brand">Business Pro</Badge><Badge tone="success" dot>{L('Firfircoon', 'Active')}</Badge></div>
                 <div className="mt-4 text-xs text-muted">{L('Xirmada waxay dhacaysaa', 'Plan renews')} 12 Jan 2027</div>
               </div>
             </Tilt3D>
             <Card>
-              <CardHeader icon={<Building2 />} title={L('Profile-ka ganacsiga', 'Business profile')} />
+              <CardHeader icon={<Building2 />} title={L('Profile-ka ganacsiga & White-Label Branding', 'Business profile & White-Label Branding')} />
+              <div className="mb-4">
+                <ImageUploadField label={L('Logo-da Shirkadda (PDF, Excel & 80mm Receipts)', 'Business Logo (PDF, Excel & 80mm Receipts)')} value={logoUrl} onChange={setLogoUrl} />
+              </div>
               <div className="grid gap-4 md:grid-cols-2">
-                <Field label={L('Magaca ganacsiga', 'Business name')}><Input defaultValue={BUSINESS.name} /></Field>
-                <Field label={L('Magaca sharciga', 'Legal name')}><Input defaultValue={BUSINESS.legal} /></Field>
+                <Field label={L('Magaca ganacsiga', 'Business name')}><Input value={bizName} onChange={(e) => setBizName(e.target.value)} /></Field>
+                <Field label={L('Lambarka Canshuurta (TIN)', 'Tax / TIN Number')}><Input className="mono" value={tin} onChange={(e) => setTin(e.target.value)} placeholder="SL-TIN-2026-0041" /></Field>
                 <Field label={L('Telefoon', 'Phone')}><Input className="mono" defaultValue={BUSINESS.phone} /></Field>
                 <Field label="Email"><Input defaultValue="info@hodanfashion.so" /></Field>
                 <Field label={L('Magaalada', 'City')}><Input defaultValue="Mogadishu" /></Field>

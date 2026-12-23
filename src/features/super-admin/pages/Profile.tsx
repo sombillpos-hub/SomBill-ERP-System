@@ -1,15 +1,43 @@
+import { useState } from 'react'
 import { toast } from 'sonner'
-import { Fingerprint, KeyRound, Laptop, LogOut, Smartphone, UserRound, ShieldCheck, Camera } from 'lucide-react'
+import { Fingerprint, KeyRound, Laptop, LogOut, Smartphone, UserRound, ShieldCheck } from 'lucide-react'
 import { Card, CardHeader, PageHeader, Tilt3D } from '@super-admin/components/three'
 import { Avatar, Badge, Button, Field, Input, Select, Switch } from '@super-admin/components/ui/primitives'
 import { useAuth } from '@super-admin/store/auth'
 import { useUI } from '@super-admin/store/ui'
 import { useT } from '@super-admin/i18n'
+import { useSession } from '@/stores/session'
+import { sombillApi } from '@/lib/sombill-api'
+import { ImageUploadField } from '@/components/shared/ImageUploadField'
 
 export default function ProfilePage() {
   const t = useT()
   const user = useAuth((s) => s.user)!
+  const { session, setSession } = useSession()
   const { lang, setLang, theme, setTheme } = useUI()
+  const [fullName, setFullName] = useState(session?.user?.name || user.name)
+  const [phone, setPhone] = useState(session?.user?.phone || '+252 63 848 6667')
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(session?.user?.avatarUrl ?? null)
+  const [saving, setSaving] = useState(false)
+
+  const saveProfile = async () => {
+    setSaving(true)
+    try {
+      const res = await sombillApi.patch<{ user: NonNullable<typeof session>['user'] }>('/auth/me', {
+        name: fullName.trim() || user.name,
+        phone: phone.trim(),
+        avatarUrl,
+      })
+      if (session) {
+        setSession({ ...session, user: { ...session.user, ...res.user, avatarUrl } })
+      }
+      toast.success(t('st.saved'))
+    } catch {
+      toast.error('Failed to update profile')
+    } finally {
+      setSaving(false)
+    }
+  }
   return (
     <div className="space-y-5">
       <PageHeader crumbs={['Super Admin', t('nav.account'), t('pr.title')]} title={t('pr.title')} subtitle={t('pr.sub')} icon={<UserRound />} />
@@ -17,7 +45,15 @@ export default function ProfilePage() {
         <Tilt3D max={7}>
           <div className="slab beam relative h-full overflow-hidden !p-0 text-center">
             <div className="h-28 bg-brand-gradient" />
-            <div className="-mt-14 flex justify-center"><div className="relative"><Avatar name={user.name} hue={user.avatarHue} size={108} className="!rounded-[30px] ring-4 ring-bg" /><button className="absolute -bottom-1 -right-1 grid size-9 place-items-center rounded-xl btn-3d cursor-pointer"><Camera className="size-4" /></button></div></div>
+            <div className="-mt-14 flex justify-center">
+              <div className="relative">
+                {avatarUrl ? (
+                  <img src={avatarUrl} alt={fullName} className="size-[108px] rounded-[30px] object-cover ring-4 ring-bg" />
+                ) : (
+                  <Avatar name={fullName} hue={user.avatarHue} size={108} className="!rounded-[30px] ring-4 ring-bg" />
+                )}
+              </div>
+            </div>
             <div className="p-6">
               <h2 className="font-display text-2xl font-bold">{user.name}</h2>
               <div className="mono text-sm text-muted">{user.email}</div>
@@ -30,15 +66,18 @@ export default function ProfilePage() {
         </Tilt3D>
         <Card className="xl:col-span-2">
           <CardHeader title="Personal details" icon={<UserRound />} />
+          <div className="mb-4">
+            <ImageUploadField label="Profile Photo" value={avatarUrl} onChange={setAvatarUrl} shape="circle" />
+          </div>
           <div className="grid gap-4 md:grid-cols-2">
-            <Field label="Full name"><Input defaultValue={user.name} /></Field>
-            <Field label="Email"><Input defaultValue={user.email} /></Field>
-            <Field label="Phone"><Input defaultValue="+252 61 555 0101" className="mono" /></Field>
+            <Field label="Full name"><Input value={fullName} onChange={(e) => setFullName(e.target.value)} /></Field>
+            <Field label="Email"><Input defaultValue={user.email} disabled /></Field>
+            <Field label="Phone"><Input value={phone} onChange={(e) => setPhone(e.target.value)} className="mono" /></Field>
             <Field label="Title"><Input defaultValue="Platform Owner & CEO" /></Field>
             <Field label={t('top.language')}><Select value={lang} onChange={(e) => setLang(e.target.value as 'so' | 'en')}><option value="so">Soomaali</option><option value="en">English</option></Select></Field>
             <Field label={t('top.theme')}><Select value={theme} onChange={(e) => setTheme(e.target.value as 'dark' | 'light')}><option value="dark">Dark</option><option value="light">Light</option></Select></Field>
           </div>
-          <div className="mt-5 flex justify-end"><Button variant="primary" onClick={() => toast.success(t('st.saved'))}>{t('c.save')}</Button></div>
+          <div className="mt-5 flex justify-end"><Button variant="primary" disabled={saving} onClick={() => void saveProfile()}>{saving ? 'Saving…' : t('c.save')}</Button></div>
         </Card>
         <Card>
           <CardHeader title="Security" icon={<ShieldCheck />} />

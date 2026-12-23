@@ -6,7 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { toast } from 'sonner'
 import type { ColumnDef } from '@tanstack/react-table'
-import { Ban, Building2, Check, Eye, LayoutGrid, List, LogIn, MapPin, MoreHorizontal, Package, Play, Plus, Store, Users } from 'lucide-react'
+import { Ban, Building2, Check, Eye, GitBranch, LayoutGrid, List, LogIn, MapPin, MoreHorizontal, Package, Play, Plus, Store, Users } from 'lucide-react'
 import { PageHeader, Tilt3D } from '@super-admin/components/three'
 import { Avatar, Badge, Button, Field, Input, Meter, PillTabs, Select, StatusBadge } from '@super-admin/components/ui/primitives'
 import { Dialog, Dropdown, DropdownContent, DropdownItem, DropdownSeparator, DropdownTrigger } from '@super-admin/components/ui/overlays'
@@ -15,6 +15,8 @@ import { useT } from '@super-admin/i18n'
 import { cities, planLabel, plans, tenants as seed, type PlanId, type Tenant, type TenantStatus } from '@super-admin/data/mock'
 import { cn, fmtUSD } from '@super-admin/lib/utils'
 import { useCreatePlatformTenant, usePlatformTenants, useUpdateTenantStatus } from '@/hooks/useLiveErp'
+import { queryClient } from '@/lib/query-client'
+import { MultiBranchGroupModal } from '@super-admin/components/MultiBranchGroupModal'
 
 const limits: Record<PlanId, { b: number; u: number; p: number }> = {
   starter: { b: 1, u: 3, p: 500 }, pro: { b: 5, u: 15, p: 5000 }, enterprise: { b: 25, u: 150, p: 50000 },
@@ -182,6 +184,7 @@ export default function OrganizationsPage() {
   const [q, setQ] = useState('')
   const [confirm, setConfirm] = useState<Tenant | null>(null)
   const [wizard, setWizard] = useState(false)
+  const [groupOpen, setGroupOpen] = useState(false)
 
   useEffect(() => { if (params.get('new')) { setWizard(true); setParams({}, { replace: true }) } }, [params, setParams])
 
@@ -255,7 +258,10 @@ export default function OrganizationsPage() {
   return (
     <div>
       <PageHeader crumbs={['Super Admin', t('nav.tenants'), t('o.title')]} title={t('o.title')} subtitle={t('o.sub')} icon={<Building2 />}
-        actions={<Button variant="primary" onClick={() => setWizard(true)}><Plus />{t('o.new')}</Button>} />
+        actions={<>
+          <Button onClick={() => setGroupOpen(true)}><GitBranch />Multi-Branch Group</Button>
+          <Button variant="primary" onClick={() => setWizard(true)}><Plus />{t('o.new')}</Button>
+        </>} />
 
       <div className="mb-5 grid grid-cols-2 gap-4 md:grid-cols-4">
         {[
@@ -338,6 +344,13 @@ export default function OrganizationsPage() {
           }
         )
       }} />
+      <MultiBranchGroupModal
+        open={groupOpen}
+        onOpenChange={setGroupOpen}
+        onCreated={() => {
+          void queryClient.invalidateQueries({ queryKey: ['platform', 'tenants'] })
+        }}
+      />
     </div>
   )
 }

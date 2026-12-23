@@ -42,12 +42,12 @@ async function issueTokens(app: FastifyInstance, req: FastifyRequest, u: UserRow
     refreshToken: `${s!.id}.${secret}`,
     expiresIn: env.ACCESS_TOKEN_TTL,
     user: publicUser(u, ctx),
-    organization: org ? { id: org.id, name: org.name, slug: org.slug, plan: org.planId, status: org.status, baseCurrency: org.baseCurrency, secondCurrency: org.secondCurrency, fxRate: org.fxRate } : null,
+    organization: org ? { id: org.id, name: org.name, slug: org.slug, plan: org.planId, status: org.status, baseCurrency: org.baseCurrency, secondCurrency: org.secondCurrency, fxRate: org.fxRate, logoUrl: org.logoUrl, tin: org.tin, receiptFooter: org.receiptFooter } : null,
     home: ROLE_HOME[u.role as Role],
   }
 }
 const publicUser = (u: UserRow, ctx?: Pick<AuthCtx, 'perms' | 'limits'>) => ({
-  id: u.id, code: u.code, name: u.name, email: u.email, phone: u.phone, role: u.role, title: u.title, branchId: u.branchId, locale: u.locale, hue: u.hue,
+  id: u.id, code: u.code, name: u.name, email: u.email, phone: u.phone, avatarUrl: u.avatarUrl, role: u.role, title: u.title, branchId: u.branchId, locale: u.locale, hue: u.hue,
   twoFactor: u.twoFactor, permissions: ctx?.perms ?? effectivePerms(u.role as Role, u.permissions), limits: ctx?.limits ?? effectiveLimits(u.role as Role, u.limits),
 })
 
@@ -143,7 +143,7 @@ export const authRoutes: FastifyPluginAsyncZod = async (app) => {
     return { user: publicUser(u), organization: org, branch: br, home: ROLE_HOME[u.role as Role] }
   })
 
-  app.patch('/me', { onRequest: [app.authenticate], schema: { tags: ['Auth'], summary: 'Update own profile.', body: z.object({ name: z.string().min(2).optional(), phone: z.string().optional(), locale: z.enum(['so', 'en']).optional(), twoFactor: z.boolean().optional() }) } }, async (req) => {
+  app.patch('/me', { onRequest: [app.authenticate], schema: { tags: ['Auth'], summary: 'Update own profile (including avatarUrl photo upload).', body: z.object({ name: z.string().min(2).optional(), phone: z.string().optional(), avatarUrl: z.string().nullable().optional(), locale: z.enum(['so', 'en']).optional(), twoFactor: z.boolean().optional() }) } }, async (req) => {
     const [u] = await db.update(users).set(req.body).where(eq(users.id, req.auth.userId)).returning()
     return { user: publicUser(u!) }
   })

@@ -25,6 +25,8 @@ function getOrgContext() {
   const session = loadSession();
   return {
     orgName: session?.organization?.name || 'SomBill ERP',
+    logoUrl: session?.organization?.logoUrl || null,
+    tin: session?.organization?.tin || null,
     userName: session?.user?.name || 'SomBill Executive',
     currency: session?.organization?.baseCurrency || 'USD',
   };
@@ -154,10 +156,10 @@ export function exportLuxuryJSON(table: ExportTable, filename: string): void {
 /** 3. Ultra-Luxury Branded Excel (.xlsx) Workbook Export via ExcelJS */
 export async function exportLuxuryExcel(table: ExportTable, filename: string): Promise<void> {
   const cleanName = filename.replace(/\.xlsx$/i, '');
-  const { orgName, userName } = getOrgContext();
+  const { orgName, tin, userName } = getOrgContext();
   const ExcelJS = (await import('exceljs')).default;
   const wb = new ExcelJS.Workbook();
-  wb.creator = `${userName} — SomBill ERP`;
+  wb.creator = `${userName} — ${orgName} (Powered by SomBill ERP)`;
   wb.created = new Date();
   wb.modified = new Date();
 
@@ -172,7 +174,7 @@ export async function exportLuxuryExcel(table: ExportTable, filename: string): P
   // Row 1: Crimson Executive Brand Banner
   ws.mergeCells(1, 1, 1, colCount);
   const titleCell = ws.getCell(1, 1);
-  titleCell.value = `SomBill ERP  ·  ${orgName.toUpperCase()}  —  ${table.title}`;
+  titleCell.value = `${orgName.toUpperCase()}${tin ? `  (TIN: ${tin})` : ''}  —  ${table.title}  ·  Powered by SomBill ERP`;
   titleCell.font = { name: 'Calibri', size: 15, bold: true, color: { argb: 'FFFFFFFF' } };
   titleCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFBC0007' } };
   titleCell.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
@@ -301,7 +303,7 @@ export async function exportLuxuryExcel(table: ExportTable, filename: string): P
 /** 4. Ultra-Luxury Branded Executive PDF Export via jsPDF + autoTable */
 export async function exportLuxuryPDF(table: ExportTable, filename: string): Promise<void> {
   const cleanName = filename.replace(/\.pdf$/i, '');
-  const { orgName, userName } = getOrgContext();
+  const { orgName, logoUrl, tin, userName } = getOrgContext();
   const { jsPDF } = await import('jspdf');
   const autoTable = (await import('jspdf-autotable')).default;
 
@@ -343,26 +345,40 @@ export async function exportLuxuryPDF(table: ExportTable, filename: string): Pro
   doc.setFillColor(252, 131, 33);
   doc.rect(0, bannerH - 4, pageW, 4, 'F');
 
-  // Brand Monogram Cube
+  // Brand Monogram Cube or White-Label Tenant Logo
   doc.setFillColor(255, 255, 255);
   doc.roundedRect(margin, 20, 42, 42, 10, 10, 'F');
-  doc.setTextColor(188, 0, 7);
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(17);
-  doc.text('SB', margin + 9, 47);
+  let drewLogo = false;
+  if (logoUrl && logoUrl.startsWith('data:image/')) {
+    try {
+      const fmt = logoUrl.includes('image/png') ? 'PNG' : logoUrl.includes('image/webp') ? 'WEBP' : 'JPEG';
+      doc.addImage(logoUrl, fmt, margin + 2, 22, 38, 38);
+      drewLogo = true;
+    } catch {
+      drewLogo = false;
+    }
+  }
+  if (!drewLogo) {
+    doc.setTextColor(188, 0, 7);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(17);
+    doc.text(orgName.slice(0, 2).toUpperCase() || 'SB', margin + 9, 47);
+  }
 
-  // SomBill Brand Wordmark + Org Name
+  // White-Label Business Name + Powered by SomBill ERP
   doc.setTextColor(255, 255, 255);
-  doc.setFontSize(20);
-  doc.text('Som', margin + 54, 39);
-  const somW = doc.getTextWidth('Som');
-  doc.setTextColor(255, 200, 145);
-  doc.text('Bill', margin + 54 + somW, 39);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(18);
+  doc.text(orgName, margin + 54, 39);
 
   doc.setTextColor(255, 238, 230);
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(9.5);
-  doc.text(`${orgName}  ·  Enterprise ERP Executive Report`, margin + 54, 56);
+  doc.text(
+    `${tin ? `TIN: ${tin}  ·  ` : ''}Powered by SomBill ERP`,
+    margin + 54,
+    56
+  );
 
   // Right-side Document Ref Pill
   doc.setFillColor(255, 255, 255);

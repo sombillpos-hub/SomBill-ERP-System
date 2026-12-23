@@ -16,6 +16,7 @@ export interface SessionUser {
   name: string;
   email: string;
   phone?: string | null;
+  avatarUrl?: string | null;
   role: BackendRole;
   title?: string | null;
   branchId?: string | null;
@@ -35,6 +36,9 @@ export interface SessionOrganization {
   baseCurrency: string;
   secondCurrency?: string | null;
   fxRate: number;
+  logoUrl?: string | null;
+  tin?: string | null;
+  receiptFooter?: string | null;
 }
 
 export interface AuthSession {
