@@ -80,7 +80,7 @@ export default function InvoicesPage() {
 
       <SideSheet open={!!view} onOpenChange={(v) => !v && setView(null)} title={view?.number} subtitle={view ? <span className="flex items-center gap-2"><StatusBadge status={view.status} />{view.period}</span> as unknown as string : ''} width={640}
         footer={<>
-          <Button onClick={() => toast.success(L('Biilka waxaa loo diray WhatsApp', 'Invoice sent to WhatsApp'), { description: '+252 61 555 0142' })}><MessageCircle />WhatsApp</Button>
+          <Button onClick={() => { if (!view) return; const msg = encodeURIComponent(`SomBill ERP Invoice ${view.number}\nPeriod: ${view.period}\nTotal: ${fmtUSD(view.total, 2)}\nStatus: ${view.status.toUpperCase()}`); window.open(`https://wa.me/252638486667?text=${msg}`, '_blank', 'noopener,noreferrer'); toast.success(L('Biilka waxaa lagu furay WhatsApp', 'Invoice opened in WhatsApp')) }}><MessageCircle />WhatsApp</Button>
           <Button onClick={() => window.print()}><Printer />{L('Daabac / PDF', 'Print / PDF')}</Button>
           {view && ['open', 'overdue', 'failed'].includes(view.status) && <Button variant="primary" onClick={() => { setPaying(view); setView(null) }}><Wallet />{L('Bixi', 'Pay')} {fmtUSD(view.total, 2)}</Button>}
         </>}>

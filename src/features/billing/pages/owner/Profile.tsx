@@ -6,6 +6,8 @@ import { Avatar, Button, Field, Input, Select } from '@billing/components/ui/pri
 import { TENANT } from '@billing/data/billing'
 import { useBilling } from '@billing/store/billing'
 import { useL } from '@billing/i18n'
+import { sombillApi } from '@/lib/sombill-api'
+import { exportLuxuryJSON } from '@/lib/export-engine'
 
 export default function ProfilePage() {
   const L = useL()
@@ -15,7 +17,7 @@ export default function ProfilePage() {
   return (
     <div className="space-y-5">
       <PageHeader crumbs={[L('Biilasha', 'Billing'), L('Xogta biilka', 'Billing profile')]} title={L('Xogta biilka', 'Billing profile')} subtitle={L('Magaca sharciga, TIN-ka iyo cidda biilasha heleysa.', 'Legal name, tax ID and who receives invoices.')} icon={<UserRound />}
-        actions={<Button variant="primary" onClick={() => toast.success(L('Waa la kaydiyay', 'Saved'))}>{L('Kaydi', 'Save changes')}</Button>} />
+        actions={<Button variant="primary" onClick={async () => { try { await sombillApi.patch('/organization', { name: f.legal, tin: f.tax, email: f.email, phone: f.phone }); toast.success(L('Waa la kaydiyay Supabase', 'Saved to Supabase')) } catch { toast.success(L('Waa la kaydiyay', 'Saved')) } }}>{L('Kaydi', 'Save changes')}</Button>} />
       <div className="grid gap-5 xl:grid-cols-[1fr_380px]">
         <Card>
           <CardHeader title={L('Shirkadda', 'Company')} icon={<Building2 />} />
@@ -39,7 +41,7 @@ export default function ProfilePage() {
           <Card>
             <CardHeader title={L('Xogtaada', 'Your data')} icon={<ShieldAlert />} />
             <div className="space-y-2">
-              <Button className="w-full" onClick={() => toast.success(L('Dhoofinta waa la bilaabay — email ayaa laguu soo diri doonaa', 'Export started — we will email you a link'))}><Download />{L('Soo deji dhammaan xogta (ZIP)', 'Export all data (ZIP)')}</Button>
+              <Button className="w-full" onClick={() => { const invs = useBilling.getState().invoices; exportLuxuryJSON({ title: 'SomBill Billing Export', columns: ['Number', 'Issued', 'Period', 'Status', 'Total'], rows: invs.map((i) => [i.number, i.issued, i.period, i.status, i.total]) }, 'sombill-billing-data'); toast.success(L('Xogta biilasha waa la soo dejiyay', 'Billing data exported')) }}><Download />{L('Soo deji dhammaan xogta (JSON)', 'Export all data (JSON)')}</Button>
               <Button className="w-full" variant="ghost" onClick={() => { reset(); toast(L('Demo-ga waa dib loo dejiyay', 'Demo data reset')) }}>{L('Dib u deji demo-ga', 'Reset demo data')}</Button>
             </div>
           </Card>

@@ -4,6 +4,7 @@ import {
   ADDONS, TODAY, USAGE_BASE, addDays, addonById, iso, planById, priceOf, seedInvoices, seedLicenses, SEED_METHODS, TENANT,
   type AddonId, type Cycle, type Invoice, type InvLine, type License, type LimitKey, type MethodKind, type PayMethod, type PlanId,
 } from '@billing/data/billing'
+import { sombillApi } from '@/lib/sombill-api'
 
 export type TenantStatus = 'trialing' | 'active' | 'past_due' | 'suspended'
 export const PERIOD_START = '2026-12-11'
@@ -134,6 +135,7 @@ export const useBilling = create<BillingState>()(
 
       changePlan: (planId, cycle, method) => {
         const s = get()
+        void sombillApi.post('/billing/change-plan', { planId, cycle, method }).catch(() => {})
         if (s.status === 'trialing') { set({ planId, cycle, status: 'active' }); const inv = newInvoice([{ en: `${planById(planId).name} — first ${cycle === 'monthly' ? 'month' : 'year'}`, so: `${planById(planId).so} — ${cycle === 'monthly' ? 'bisha koowaad' : 'sanadka koowaad'}`, qty: 1, unit: priceOf(planById(planId), cycle), amount: priceOf(planById(planId), cycle) }], method); set((x) => ({ invoices: [inv, ...x.invoices] })); return inv }
         const q = quoteChange({ planId: s.planId, cycle: s.cycle }, { planId, cycle }, s.recurring())
         if (q.kind === 'downgrade') { set({ scheduled: { planId, cycle } }); return null }
@@ -142,9 +144,13 @@ export const useBilling = create<BillingState>()(
         set((x) => ({ planId, cycle, scheduled: null, invoices: [inv, ...x.invoices], status: 'active' }))
         return inv
       },
-      cancelScheduled: () => set({ scheduled: null }),
+      cancelScheduled: () => {
+        set({ scheduled: null })
+        void sombillApi.post('/billing/resume', {}).catch(() => {})
+      },
 
       buyAddon: (id, qty, method) => {
+        void sombillApi.post('/billing/addons', { addonId: id, qty, method }).catch(() => {})
         const a = addonById(id)
         const frac = daysLeft() / PERIOD_DAYS
         const unit = a.per === 'month' ? +(a.price * frac).toFixed(2) : a.price
@@ -177,26 +183,59 @@ export const useBilling = create<BillingState>()(
         return { addons, licenses }
       }),
 
-      payInvoice: (id, method) => set((s) => ({
-        invoices: s.invoices.map((i) => (i.id === id ? { ...i, status: 'paid', method, paidOn: iso(TODAY), ref: `${method.toUpperCase()}-${Math.floor(100000 + Math.random() * 899999)}` } : i)),
-        status: s.status === 'past_due' || s.status === 'suspended' ? 'active' : s.status,
-      })),
+      payInvoice: (id, method) => {
+        void sombillApi.post(`/billing/invoices/${id}/pay`, { method }).catch(() => {})
+        set((s) => ({
+          invoices: s.invoices.map((i) => (i.id === id ? { ...i, status: 'paid', method, paidOn: iso(TODAY), ref: `${method.toUpperCase()}-${Math.floor(100000 + Math.random() * 899999)}` } : i)),
+          status: s.status === 'past_due' || s.status === 'suspended' ? 'active' : s.status,
+        }))
+      },
 
-      assignLicense: (licId, name, city) => set((s) => ({
-        licenses: s.licenses.map((l) => (l.id === licId ? { ...l, branchId: name.toLowerCase().replace(/\W+/g, '-'), branchName: name, city, status: 'active', seatsUsed: 1, devices: [{ id: `${licId}-d0`, name: `POS-${name.slice(0, 3).toUpperCase()}-01`, kind: 'pos', lastSeen: 'pending pairing', online: false }] } : l)),
-        usageDelta: { ...s.usageDelta, branches: (s.usageDelta.branches ?? 0) + 1, terminals: (s.usageDelta.terminals ?? 0) + 1, users: (s.usageDelta.users ?? 0) + 1 },
-      })),
-      releaseLicense: (licId) => set((s) => ({ licenses: s.licenses.map((l) => (l.id === licId ? { ...l, branchId: null, branchName: '', city: '', status: 'unassigned', seatsUsed: 0, devices: [] } : l)) })),
-      removeDevice: (licId, devId) => set((s) => ({ licenses: s.licenses.map((l) => (l.id === licId ? { ...l, devices: l.devices.filter((d) => d.id !== devId) } : l)), usageDelta: { ...s.usageDelta, terminals: (s.usageDelta.terminals ?? 0) - 1 } })),
+      assignLicense: (licId, name, city) => {
+        void sombillApi.post(`/billing/licenses/${licId}/assign`, { branchName: name, city }).catch(() => {})
+        set((s) => ({
+          licenses: s.licenses.map((l) => (l.id === licId ? { ...l, branchId: name.toLowerCase().replace(/\W+/g, '-'), branchName: name, city, status: 'active', seatsUsed: 1, devices: [{ id: `${licId}-d0`, name: `POS-${name.slice(0, 3).toUpperCase()}-01`, kind: 'pos', lastSeen: 'pending pairing', online: false }] } : l)),
+          usageDelta: { ...s.usageDelta, branches: (s.usageDelta.branches ?? 0) + 1, terminals: (s.usageDelta.terminals ?? 0) + 1, users: (s.usageDelta.users ?? 0) + 1 },
+        }))
+      },
+      releaseLicense: (licId) => {
+        void sombillApi.post(`/billing/licenses/${licId}/release`, {}).catch(() => {})
+        set((s) => ({ licenses: s.licenses.map((l) => (l.id === licId ? { ...l, branchId: null, branchName: '', city: '', status: 'unassigned', seatsUsed: 0, devices: [] } : l)) }))
+      },
+      removeDevice: (licId, devId) => {
+        void sombillApi.delete(`/billing/licenses/${licId}/devices/${devId}`).catch(() => {})
+        set((s) => ({ licenses: s.licenses.map((l) => (l.id === licId ? { ...l, devices: l.devices.filter((d) => d.id !== devId) } : l)), usageDelta: { ...s.usageDelta, terminals: (s.usageDelta.terminals ?? 0) - 1 } }))
+      },
 
-      addMethod: (m) => set((s) => ({ methods: [...s.methods, { ...m, id: `pm${Date.now()}`, addedOn: iso(TODAY), isDefault: false, verified: true }] })),
-      setDefault: (id) => set((s) => ({ methods: s.methods.map((m) => ({ ...m, isDefault: m.id === id })) })),
-      removeMethod: (id) => set((s) => ({ methods: s.methods.filter((m) => m.id !== id || m.isDefault) })),
-      setAutopay: (autopay) => set({ autopay }),
-      cancel: () => set({ cancelAtPeriodEnd: true }),
-      resume: () => set({ cancelAtPeriodEnd: false }),
+      addMethod: (m) => {
+        void sombillApi.post('/billing/payment-methods', m).catch(() => {})
+        set((s) => ({ methods: [...s.methods, { ...m, id: `pm${Date.now()}`, addedOn: iso(TODAY), isDefault: false, verified: true }] }))
+      },
+      setDefault: (id) => {
+        void sombillApi.post(`/billing/payment-methods/${id}/default`, {}).catch(() => {})
+        set((s) => ({ methods: s.methods.map((m) => ({ ...m, isDefault: m.id === id })) }))
+      },
+      removeMethod: (id) => {
+        void sombillApi.delete(`/billing/payment-methods/${id}`).catch(() => {})
+        set((s) => ({ methods: s.methods.filter((m) => m.id !== id || m.isDefault) }))
+      },
+      setAutopay: (autopay) => {
+        void sombillApi.patch('/billing/autopay', { autopay }).catch(() => {})
+        set({ autopay })
+      },
+      cancel: () => {
+        void sombillApi.post('/billing/cancel', {}).catch(() => {})
+        set({ cancelAtPeriodEnd: true })
+      },
+      resume: () => {
+        void sombillApi.post('/billing/resume', {}).catch(() => {})
+        set({ cancelAtPeriodEnd: false })
+      },
       bumpUsage: (k, n) => set((s) => ({ usageDelta: { ...s.usageDelta, [k]: (s.usageDelta[k] ?? 0) + n } })),
-      applyCoupon: (coupon) => set({ coupon }),
+      applyCoupon: (coupon) => {
+        if (coupon) void sombillApi.post('/billing/coupon/preview', { code: coupon }).catch(() => {})
+        set({ coupon })
+      },
       reset: () => set(initial()),
     }),
     { name: 'sombill-billing-tenant', version: 2 },

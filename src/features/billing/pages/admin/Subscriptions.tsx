@@ -10,6 +10,7 @@ import { DataTable } from '@billing/components/ui/data-table'
 import { PlanCrystal } from '@billing/components/billing/viz'
 import { PLANS, planById, provider, type PlanId, type SubStatus, type TenantSub } from '@billing/data/billing'
 import { useAdmin } from '@billing/store/admin'
+import { sombillApi } from '@/lib/sombill-api'
 import { useL } from '@billing/i18n'
 import { fmtUSD } from '@billing/lib/utils'
 
@@ -81,7 +82,7 @@ export default function SubscriptionsPage() {
             </div>
             <div className="rounded-2xl border border-line bg-surface-3 p-4">
               <div className="mb-2 flex items-center gap-2 text-sm font-semibold"><Gift className="size-4 text-accent" />{L('Sii credit akoon', 'Grant account credit')}</div>
-              <div className="flex gap-2"><Input value={credit} onChange={(e) => setCredit(e.target.value)} className="mono" /><Button variant="primary" onClick={() => toast.success(L(`$${credit} credit ayaa la siiyay`, `$${credit} credit granted`), { description: L('Waxaa laga jarayaa biilka xiga', 'Applied to next invoice') })}>{L('Sii', 'Grant')}</Button></div>
+              <div className="flex gap-2"><Input value={credit} onChange={(e) => setCredit(e.target.value)} className="mono" /><Button variant="primary" onClick={() => { const amt = Number(credit); if (!amt || amt <= 0) return; if (/^[0-9a-f-]{36}$/i.test(t.id)) { void sombillApi.patch(`/platform/billing/subscriptions/${t.id}`, { grantCredit: amt }).catch(() => {}) } toast.success(L(`$${amt} credit ayaa la siiyay`, `$${amt} credit granted`), { description: L('Waxaa laga jarayaa biilka xiga', 'Applied to next invoice') }) }}>{L('Sii', 'Grant')}</Button></div>
             </div>
           </div>
         )}

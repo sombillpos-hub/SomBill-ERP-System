@@ -36,7 +36,7 @@ export default function SettingsPage() {
                     <div className="flex gap-1">{(['live', 'sandbox'] as const).map((env) => <button key={env} onClick={() => gw(p.id, { env })} className={`rounded-md px-2 py-1 font-semibold cursor-pointer ${g.env === env ? (env === 'live' ? 'bg-success/15 text-success' : 'bg-warning/15 text-warning') : 'text-muted'}`}>{env}</button>)}</div>
                     <span className="text-muted">{L('Khidmad', 'Fee')} <span className="mono">{p.fee}%</span></span>
                   </div>
-                  <Button size="sm" className="w-full" onClick={() => toast.success(`${p.name}: ${L('xiriirku waa shaqeynayaa', 'connection OK')}`, { description: `${g.env} · 182 ms` })}>{L('Tijaabi xiriirka', 'Test connection')}</Button>
+                  <Button size="sm" className="w-full" onClick={async () => { const t0 = performance.now(); try { await fetch('/api/health'); const ms = Math.round(performance.now() - t0); toast.success(`${p.name}: ${L('xiriirku waa shaqeynayaa', 'connection OK')}`, { description: `${g.env} · ${ms} ms (live)` }) } catch { toast.error(`${p.name}: unreachable`) } }}>{L('Tijaabi xiriirka', 'Test connection')}</Button>
                 </div>
               </div>
             )

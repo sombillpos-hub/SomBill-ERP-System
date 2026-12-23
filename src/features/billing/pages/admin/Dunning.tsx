@@ -85,7 +85,7 @@ export default function DunningPage() {
                     {col.id !== 'recovered' && (
                       <div className="mt-2.5 flex gap-1.5">
                         <Button size="sm" variant="primary" className="flex-1" onClick={() => doRetry(c)}><RefreshCcw />{L('Isku day', 'Retry')}</Button>
-                        <Button size="icon-sm" title="WhatsApp" onClick={() => toast.success(L('Xasuusin WhatsApp ayaa la diray', 'WhatsApp reminder sent'), { description: `${c.tenant} · ${fmtUSD(c.amount)}` })}><MessageCircle /></Button>
+                        <Button size="icon-sm" title="WhatsApp" onClick={() => { const msg = encodeURIComponent(`Asc ${c.tenant}, xasuusin biilka SomBill ERP ee aan la bixin (${fmtUSD(c.amount)}). Fadlan bixi si adeeggu u sii socdo.`); window.open(`https://wa.me/252638486667?text=${msg}`, '_blank', 'noopener,noreferrer'); toast.success(L('Xasuusin WhatsApp ayaa la furay', 'WhatsApp reminder opened'), { description: `${c.tenant} · ${fmtUSD(c.amount)}` }) }}><MessageCircle /></Button>
                       </div>
                     )}
                   </div>

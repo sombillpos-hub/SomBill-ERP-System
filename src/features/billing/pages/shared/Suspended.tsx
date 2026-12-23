@@ -31,7 +31,7 @@ export default function SuspendedPage() {
           {due && <div className="mx-auto mt-6 max-w-xs rounded-2xl p-4 text-white" style={{ background: 'var(--sb-gradient)' }}><div className="mono text-xs opacity-80">{due.number}</div><div className="mono text-3xl font-extrabold">{fmtUSD(due.total, 2)}</div></div>}
           <div className="mt-6 flex flex-wrap justify-center gap-2">
             {due && <Button variant="primary" size="lg" onClick={() => setOpen(true)}><Wallet />{L('Bixi & dib u fur', 'Pay & restore')}</Button>}
-            <Button size="lg" onClick={() => toast.success(L('Taageerada ayaa lagula soo xiriiri doonaa', 'Support will WhatsApp you shortly'))}><MessageCircle />{L('La xiriir taageerada', 'Contact support')}</Button>
+            <Button size="lg" onClick={() => { window.open(`https://wa.me/252638486667?text=${encodeURIComponent('Asc SomBill Support, fadlan naga caawi dib-u-furidda akoonkeenna SomBill ERP.')}`, '_blank', 'noopener,noreferrer'); toast.success(L('WhatsApp-ka taageerada waa la furay', 'Support WhatsApp opened')) }}><MessageCircle />{L('La xiriir taageerada', 'Contact support')}</Button>
             <Button size="lg" variant="ghost" onClick={() => toast(L('Dhoofinta xogta waa la bilaabay', 'Data export started'))}><Download />{L('Soo deji xogta', 'Export data')}</Button>
           </div>
           <button onClick={() => nav('/billing')} className="mt-6 text-xs text-muted underline cursor-pointer">{L('Ku noqo albaabka biilasha (akhris-kaliya)', 'Back to billing portal (read-only)')}</button>
