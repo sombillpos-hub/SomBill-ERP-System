@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { motion } from 'framer-motion'
 import { toast } from 'sonner'
 import type { ColumnDef } from '@tanstack/react-table'
@@ -10,6 +10,7 @@ import { DataTable } from '@super-admin/components/ui/data-table'
 import { inquiries as seed, type Inquiry, type InquiryStage } from '@super-admin/data/mock'
 import { useT, type TKey } from '@super-admin/i18n'
 import { cn, fmtUSD } from '@super-admin/lib/utils'
+import { sombillApi } from '@/lib/sombill-api'
 
 const STAGES: { id: InquiryStage; key: TKey; icon: typeof Inbox; color: string; cube: string }[] = [
   { id: 'new', key: 'i.new', icon: Sparkles, color: '#FC8321', cube: '' },
@@ -28,8 +29,62 @@ export default function InquiriesPage() {
   const [drag, setDrag] = useState<string | null>(null)
   const [over, setOver] = useState<InquiryStage | null>(null)
   const [reply, setReply] = useState('')
+  const [approving, setApproving] = useState(false)
 
-  const move = (id: string, stage: InquiryStage) => setData((d) => d.map((x) => (x.id === id ? { ...x, stage } : x)))
+  useEffect(() => {
+    sombillApi
+      .get<Array<{ id: string; number: string; name: string; business: string; phone: string; email: string; type: string; branches: string; message?: string; stage: InquiryStage; value?: number; createdAt: string }>>('/platform/inquiries')
+      .then((rows) => {
+        if (Array.isArray(rows) && rows.length > 0) {
+          const mapped: Inquiry[] = rows.map((r) => ({
+            id: r.id,
+            company: r.business,
+            name: r.name,
+            phone: r.phone,
+            email: r.email,
+            city: 'Hargeisa',
+            branches: Math.max(1, Number(r.branches) || 1),
+            type: r.type === 'partnership' ? 'Partnership' : r.type === 'sales' ? 'Pricing' : 'Demo',
+            source: 'Website',
+            stage: r.stage,
+            value: Number(r.value) || 79,
+            message: r.message || 'Website onboarding request',
+            received: r.createdAt?.slice(0, 10) || 'Today',
+          }))
+          setData([...mapped, ...seed])
+        }
+      })
+      .catch(() => {})
+  }, [])
+
+  const isUuid = (id: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)
+
+  const move = (id: string, stage: InquiryStage) => {
+    setData((d) => d.map((x) => (x.id === id ? { ...x, stage } : x)))
+    if (isUuid(id)) {
+      sombillApi.patch(`/platform/inquiries/${id}`, { stage }).catch(() => {})
+    }
+  }
+
+  const approveAndProvision = async (q: Inquiry) => {
+    setApproving(true)
+    try {
+      if (isUuid(q.id)) {
+        const res = await sombillApi.post<{ organization: { name: string }; owner: { email: string; tempPassword: string } }>(`/platform/inquiries/${q.id}/approve`, { plan: 'pro', status: 'trial' })
+        toast.success(`${res.organization.name} approved & provisioned in Supabase!`, {
+          description: `Owner: ${res.owner.email} · Temp Password: ${res.owner.tempPassword}`,
+        })
+      } else {
+        toast.success(`${q.company} converted to tenant`, { description: 'Workspace provisioned · 14-day trial' })
+      }
+      move(q.id, 'won')
+      setOpen(null)
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to provision tenant')
+    } finally {
+      setApproving(false)
+    }
+  }
   const sources = ['Website', 'WhatsApp', 'Facebook', 'Referral', 'TikTok'].map((s) => ({ s, n: data.filter((d) => d.source === s).length }))
 
   const columns = useMemo<ColumnDef<Inquiry, any>[]>(() => [
@@ -120,7 +175,7 @@ export default function InquiriesPage() {
       <SideSheet open={!!open} onOpenChange={(v) => !v && setOpen(null)} title={open?.company} subtitle={`${open?.id} · ${open?.type} request · ${open?.received}`}
         footer={<>
           <Button onClick={() => { if (open) { move(open.id, 'lost'); setOpen(null) } }}><XCircle />{t('i.lost')}</Button>
-          <Button variant="primary" onClick={() => { if (open) { move(open.id, 'won'); toast.success(`${open.company} converted to tenant`, { description: 'Workspace provisioned · 14-day trial' }); setOpen(null) } }}><Building2 />{t('i.convert')}</Button>
+          <Button variant="primary" disabled={approving} onClick={() => { if (open) void approveAndProvision(open) }}><Building2 />{approving ? 'Provisioning…' : t('i.convert')}</Button>
         </>}>
         {open && (
           <div className="space-y-5">

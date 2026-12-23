@@ -590,3 +590,21 @@ export const coupons = pgTable('coupons', {
   maxRedemptions: integer('max_redemptions'), redeemed: integer('redeemed').notNull().default(0),
   expiresOn: date('expires_on'), active: boolean('active').notNull().default(true), createdAt: createdAt(),
 })
+
+/** Soft-delete Recycle Bin for ERP-grade governance and 1-click / bulk restore. */
+export const recycleBin = pgTable('recycle_bin', {
+  id: id(),
+  orgId: uuid('org_id').references(() => organizations.id, { onDelete: 'cascade' }),
+  branchId: uuid('branch_id').references(() => branches.id, { onDelete: 'set null' }),
+  entityType: text('entity_type').notNull(), // product | customer | supplier | invoice | expense | employee | branch | tenant
+  entityId: text('entity_id').notNull(),
+  label: text('label').notNull(),
+  subtitle: text('subtitle'),
+  module: text('module').notNull(),
+  payload: jsonb('payload').$type<Record<string, unknown>>().notNull().default({}),
+  deletedBy: uuid('deleted_by').references(() => users.id, { onDelete: 'set null' }),
+  deletedByName: text('deleted_by_name'),
+  deletedAt: timestamp('deleted_at', { withTimezone: true }).notNull().defaultNow(),
+  restoredAt: timestamp('restored_at', { withTimezone: true }),
+  restoredBy: uuid('restored_by').references(() => users.id, { onDelete: 'set null' }),
+}, (t) => [index('recycle_bin_org_idx').on(t.orgId, t.deletedAt)])

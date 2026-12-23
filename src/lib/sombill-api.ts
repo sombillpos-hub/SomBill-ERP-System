@@ -71,21 +71,44 @@ export const API_BASE_URL =
   import.meta.env.VITE_API_URL?.replace(/\/$/, '') || '/api/v1';
 
 const SESSION_KEY = 'sombill-session';
+const REMEMBER_KEY = 'sombill-remember-me';
 
+/**
+ * Per-Tab Session Security (default): stores session in `sessionStorage` so
+ * opening a new browser tab always asks for email & password.
+ * Only uses `localStorage` when the user explicitly opts into `rememberMe = true`.
+ */
 export function loadSession(): AuthSession | null {
   try {
-    const raw = localStorage.getItem(SESSION_KEY);
-    return raw ? (JSON.parse(raw) as AuthSession) : null;
+    const tabRaw = sessionStorage.getItem(SESSION_KEY);
+    if (tabRaw) return JSON.parse(tabRaw) as AuthSession;
+    const remembered = localStorage.getItem(REMEMBER_KEY) === '1';
+    if (remembered) {
+      const persisted = localStorage.getItem(SESSION_KEY);
+      if (persisted) return JSON.parse(persisted) as AuthSession;
+    }
+    return null;
   } catch {
     return null;
   }
 }
 
-export function saveSession(session: AuthSession | null): void {
+export function saveSession(session: AuthSession | null, rememberMe?: boolean): void {
   if (session) {
-    localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+    const serialized = JSON.stringify(session);
+    sessionStorage.setItem(SESSION_KEY, serialized);
+    const persist = rememberMe ?? (localStorage.getItem(REMEMBER_KEY) === '1');
+    if (persist) {
+      localStorage.setItem(REMEMBER_KEY, '1');
+      localStorage.setItem(SESSION_KEY, serialized);
+    } else {
+      localStorage.removeItem(REMEMBER_KEY);
+      localStorage.removeItem(SESSION_KEY);
+    }
   } else {
+    sessionStorage.removeItem(SESSION_KEY);
     localStorage.removeItem(SESSION_KEY);
+    localStorage.removeItem(REMEMBER_KEY);
   }
 }
 
@@ -214,13 +237,13 @@ export const sombillApi = {
 export const authApi = {
   session: loadSession,
 
-  async login(email: string, password: string): Promise<AuthSession | MfaChallenge> {
+  async login(email: string, password: string, rememberMe = false): Promise<AuthSession | MfaChallenge> {
     const res = await request<AuthSession | MfaChallenge>('POST', '/auth/login', {
       email,
       password,
     });
     if (!('mfaRequired' in res)) {
-      saveSession(res);
+      saveSession(res, rememberMe);
     }
     return res;
   },
@@ -260,5 +283,67 @@ export const authApi = {
   async logout(): Promise<void> {
     await request('POST', '/auth/logout').catch(() => {});
     saveSession(null);
+  },
+
+  requestRecoveryOtp(email: string) {
+    return request<{ challengeId: string; email: string; maskedEmail: string; expiresIn: number; devCode?: string }>(
+      'POST',
+      '/auth/recovery/request',
+      { email }
+    );
+  },
+
+  resetPasswordWithOtp(challengeId: string, code: string, newPassword: string) {
+    return request<{ ok: boolean; email: string }>('POST', '/auth/recovery/reset', {
+      challengeId,
+      code,
+      newPassword,
+    });
+  },
+
+  verifyUnlock(secret: string) {
+    return request<{ ok: boolean }>('POST', '/auth/verify-unlock', { secret });
+  },
+};
+
+export interface RecycleBinRecord {
+  id: string;
+  orgId: string | null;
+  branchId: string | null;
+  entityType: string;
+  entityId: string;
+  label: string;
+  subtitle: string | null;
+  module: string;
+  payload: Record<string, unknown>;
+  deletedBy: string | null;
+  deletedByName: string | null;
+  deletedAt: string;
+  restoredAt: string | null;
+  restoredBy: string | null;
+}
+
+export const recycleBinApi = {
+  list(params?: { entityType?: string; includeRestored?: boolean }) {
+    return request<{ items: RecycleBinRecord[] }>('GET', '/recycle-bin', undefined, params);
+  },
+  archive(input: {
+    entityType: string;
+    entityId: string;
+    label: string;
+    subtitle?: string;
+    module: string;
+    payload?: Record<string, unknown>;
+  }) {
+    return request<RecycleBinRecord>('POST', '/recycle-bin', input);
+  },
+  restore(id: string) {
+    return request<RecycleBinRecord>('POST', `/recycle-bin/${id}/restore`, {});
+  },
+  bulkRestore(ids: string[]) {
+    return request<{ restored: number }>('POST', '/recycle-bin/bulk-restore', { ids });
+  },
+  purge(id: string) {
+    return request<{ ok: boolean; id: string }>('DELETE', `/recycle-bin/${id}`);
   },
 };

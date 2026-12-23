@@ -17,6 +17,7 @@ export const en = {
   'nav.close': 'Month-End Close',
   'nav.notifications': 'Notifications',
   'nav.profile': 'My Profile',
+  'nav.recycleBin': 'Recycle Bin',
   'nav.collapse': 'Collapse',
   'top.search': 'Search accounts, journals, invoices, parties…',
   'top.branch': 'Books for',

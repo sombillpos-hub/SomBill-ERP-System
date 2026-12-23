@@ -225,6 +225,7 @@ const BillingAdminSubscriptions = lazy(() => import('@billing/pages/admin/Subscr
 const BillingAdminDunning = lazy(() => import('@billing/pages/admin/Dunning'));
 const BillingAdminCoupons = lazy(() => import('@billing/pages/admin/Coupons'));
 const BillingAdminSettings = lazy(() => import('@billing/pages/admin/Settings'));
+const RecycleBinPage = lazy(() => import('@/components/shared/RecycleBinPage'));
 
 function PageLoader({ children }: { children: ReactNode }) {
   return (
@@ -270,6 +271,7 @@ export const appRouter = createBrowserRouter([
       { path: 'audit-logs', element: <PageLoader><SuperAdminAuditLogs /></PageLoader> },
       { path: 'settings', element: <PageLoader><SuperAdminSettings /></PageLoader> },
       { path: 'notifications', element: <PageLoader><SuperAdminNotifications /></PageLoader> },
+      { path: 'recycle-bin', element: <PageLoader><RecycleBinPage dashboardLabel="Super Admin" /></PageLoader> },
       { path: 'profile', element: <PageLoader><SuperAdminProfile /></PageLoader> },
       { path: '*', element: <PageLoader><SuperAdminNotFound /></PageLoader> },
     ],
@@ -307,6 +309,7 @@ export const appRouter = createBrowserRouter([
       { path: 'activity', element: <PageLoader><ManagerActivity /></PageLoader> },
       { path: 'settings', element: <PageLoader><ManagerSettings /></PageLoader> },
       { path: 'notifications', element: <PageLoader><ManagerNotifications /></PageLoader> },
+      { path: 'recycle-bin', element: <PageLoader><RecycleBinPage dashboardLabel="Manager" /></PageLoader> },
       { path: 'profile', element: <PageLoader><ManagerProfile /></PageLoader> },
       { path: '*', element: <PageLoader><ManagerNotFound /></PageLoader> },
     ],
@@ -334,6 +337,7 @@ export const appRouter = createBrowserRouter([
       { path: 'shifts', element: <PageLoader><CashierShifts /></PageLoader> },
       { path: 'customer-display', element: <PageLoader><CashierCustomerDisplay /></PageLoader> },
       { path: 'notifications', element: <PageLoader><CashierNotifications /></PageLoader> },
+      { path: 'recycle-bin', element: <PageLoader><RecycleBinPage dashboardLabel="Cashier" /></PageLoader> },
       { path: 'profile', element: <PageLoader><CashierProfile /></PageLoader> },
       { path: '*', element: <PageLoader><CashierNotFound /></PageLoader> },
     ],
@@ -359,6 +363,7 @@ export const appRouter = createBrowserRouter([
       { path: 'tax-zakat', element: <PageLoader><AccountantTaxZakat /></PageLoader> },
       { path: 'period-close', element: <PageLoader><AccountantPeriodClose /></PageLoader> },
       { path: 'notifications', element: <PageLoader><AccountantNotifications /></PageLoader> },
+      { path: 'recycle-bin', element: <PageLoader><RecycleBinPage dashboardLabel="Accountant" /></PageLoader> },
       { path: 'profile', element: <PageLoader><AccountantProfile /></PageLoader> },
       { path: '*', element: <PageLoader><AccountantNotFound /></PageLoader> },
     ],
@@ -383,6 +388,7 @@ export const appRouter = createBrowserRouter([
       { path: 'alerts', element: <PageLoader><InventoryAlerts /></PageLoader> },
       { path: 'reports', element: <PageLoader><InventoryReports /></PageLoader> },
       { path: 'notifications', element: <PageLoader><InventoryNotifications /></PageLoader> },
+      { path: 'recycle-bin', element: <PageLoader><RecycleBinPage dashboardLabel="Inventory Manager" /></PageLoader> },
       { path: 'profile', element: <PageLoader><InventoryProfile /></PageLoader> },
       { path: '*', element: <PageLoader><InventoryNotFound /></PageLoader> },
     ],
@@ -406,6 +412,7 @@ export const appRouter = createBrowserRouter([
       { path: 'price-list', element: <PageLoader><SalesPriceList /></PageLoader> },
       { path: 'commissions', element: <PageLoader><SalesCommissions /></PageLoader> },
       { path: 'notifications', element: <PageLoader><SalesNotifications /></PageLoader> },
+      { path: 'recycle-bin', element: <PageLoader><RecycleBinPage dashboardLabel="Sales Person" /></PageLoader> },
       { path: 'profile', element: <PageLoader><SalesProfile /></PageLoader> },
       { path: '*', element: <PageLoader><SalesNotFound /></PageLoader> },
     ],

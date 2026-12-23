@@ -15,6 +15,7 @@ export const en = {
   'nav.commissions': 'Targets & Commission',
   'nav.notifications': 'Notifications',
   'nav.profile': 'My Profile',
+  'nav.recycleBin': 'Recycle Bin',
   'nav.collapse': 'Collapse',
   'top.search': 'Search customers, orders, quotes, products…',
   'top.branch': 'Selling from',

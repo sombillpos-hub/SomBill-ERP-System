@@ -11,6 +11,7 @@ import { payrollRoutes } from './payroll.js'
 import { platformRoutes } from './platform.js'
 import { publicRoutes } from './public.js'
 import { purchasingRoutes } from './purchasing.js'
+import { recycleBinRoutes } from './recycle-bin.js'
 import { salesRoutes } from './sales.js'
 
 /** All API routes, mounted under /api/v1. */
@@ -28,5 +29,6 @@ export const routes: FastifyPluginAsync = async (app) => {
   await app.register(accountingRoutes)
   await app.register(payrollRoutes)
   await app.register(approvalRoutes)
+  await app.register(recycleBinRoutes, { prefix: '/recycle-bin' })
   await app.register(dashboardRoutes)
 }

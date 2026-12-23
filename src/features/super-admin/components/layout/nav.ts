@@ -1,5 +1,5 @@
 import {
-  LayoutDashboard, Building2, Layers, CreditCard, Inbox, BarChart3, ShieldCheck, Settings, Activity, Bell, UserRound, TrendingUp,
+  LayoutDashboard, Building2, Layers, CreditCard, Inbox, BarChart3, ShieldCheck, Settings, Activity, Bell, UserRound, TrendingUp, Trash2,
   type LucideIcon,
 } from 'lucide-react'
 import type { TKey } from '@super-admin/i18n'
@@ -32,6 +32,7 @@ export const NAV: NavGroup[] = [
     key: 'nav.account',
     items: [
       { key: 'nav.notifications', to: '/super-admin/notifications', icon: Bell },
+      { key: 'nav.recycleBin', to: '/super-admin/recycle-bin', icon: Trash2 },
       { key: 'nav.profile', to: '/super-admin/profile', icon: UserRound },
     ],
   },

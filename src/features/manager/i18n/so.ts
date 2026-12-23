@@ -34,6 +34,7 @@ export const so: Dict = {
   'nav.settings': 'Dejinta',
   'nav.notifications': 'Ogeysiisyada',
   'nav.profile': 'Profile-kayga',
+  'nav.recycleBin': 'Qashin-qubka (Recycle Bin)',
   'nav.collapse': 'Yaree',
   'nav.pulseTitle': 'Garaaca Ganacsiga',
   'nav.pulseBody': '4 laamood online · la isku waafajiyay',

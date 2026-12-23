@@ -1,4 +1,4 @@
-import { LayoutDashboard, PackagePlus, FileText, KanbanSquare, History, Users, MessageCircle, Tags, Trophy, Bell, UserRound, type LucideIcon } from 'lucide-react'
+import { LayoutDashboard, PackagePlus, FileText, KanbanSquare, History, Users, MessageCircle, Tags, Trophy, Bell, UserRound, Trash2, type LucideIcon } from 'lucide-react'
 import type { TKey } from '@sales/i18n'
 
 export interface NavItem { key: TKey; to: string; icon: LucideIcon; badge?: { value: string; tone: 'brand' | 'danger' | 'success' }; kbd?: string; extra?: boolean }
@@ -25,6 +25,7 @@ export const NAV: NavGroup[] = [
   ] },
   { key: 'g.account', items: [
     { key: 'nav.notifications', to: `${S}/notifications`, icon: Bell },
+    { key: 'nav.recycleBin', to: `${S}/recycle-bin`, icon: Trash2 },
     { key: 'nav.profile', to: `${S}/profile`, icon: UserRound },
   ] },
 ]

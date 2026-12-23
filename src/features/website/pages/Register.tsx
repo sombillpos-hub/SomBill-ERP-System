@@ -4,12 +4,12 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { useForm, type FieldPath } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { toast } from 'sonner'
-import { ArrowLeft, ArrowRight, Building2, Check, Crown, Eye, EyeOff, Lock, Mail, MapPin, Phone, Rocket, Sparkles, Store, User, Building, CheckCircle2, LogIn, Copy, PartyPopper, GitBranch, ShieldCheck } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Building2, Check, Crown, Eye, EyeOff, Lock, Mail, MapPin, Phone, Rocket, Sparkles, Store, User, Building, CheckCircle2, LogIn, PartyPopper, GitBranch, ShieldCheck } from 'lucide-react'
 import { useL } from '@website/i18n'
 import { useUI } from '@website/store/ui'
 import { cn } from '@website/lib/utils'
 import { PLANS } from '@website/data/site'
-import { BUSINESS_TYPES, tenantSchema, useRegisterTenant, type TenantInput } from '@website/lib/api'
+import { BUSINESS_TYPES, tenantSchema, useInquiry, type TenantInput } from '@website/lib/api'
 import { Field, Input, Select } from '@website/components/ui/primitives'
 import { Tilt3D } from '@website/components/three'
 import { yearlyMonthly } from '@website/components/web/pricing'
@@ -35,7 +35,8 @@ export default function RegisterPage() {
   const [step, setStep] = React.useState(0)
   const [dir, setDir] = React.useState(1)
   const [show, setShow] = React.useState(false)
-  const mut = useRegisterTenant()
+  const mut = useInquiry()
+  const [submittedInfo, setSubmittedInfo] = React.useState<{ number: string; business: string; city: string; owner: string; email: string; plan: string } | null>(null)
 
   const planParam = params.get('plan')
   const { register, handleSubmit, watch, setValue, trigger, formState: { errors } } = useForm<TenantInput>({
@@ -51,7 +52,37 @@ export default function RegisterPage() {
 
   const next = async () => { if (await trigger(STEP_FIELDS[step])) { setDir(1); setStep((s) => s + 1) } }
   const back = () => { setDir(-1); setStep((s) => s - 1) }
-  const onSubmit = handleSubmit((data) => mut.mutate(data, { onSuccess: () => { setDir(1); setStep(3); toast.success(L('Shirkaddaada waa la abuuray! 🎉', 'Your company is live! 🎉')) } }))
+  const onSubmit = handleSubmit((data) => {
+    mut.mutate(
+      {
+        name: data.owner_name,
+        business: data.business_name,
+        phone: data.phone,
+        email: data.email,
+        type: 'demo',
+        branches: String(data.branches),
+        message: `Onboarding request · Industry: ${data.business_type} · City: ${data.city} · Plan: ${data.plan} (${data.billing}) · Currency: ${data.currency}`,
+      },
+      {
+        onSuccess: (res) => {
+          setSubmittedInfo({
+            number: res.number || 'REQ-NEW',
+            business: data.business_name,
+            city: data.city,
+            owner: data.owner_name,
+            email: data.email,
+            plan: data.plan,
+          })
+          setDir(1)
+          setStep(3)
+          toast.success(L('Codsigaaga waa la diray! Super Admin ayaa kula soo xidhiidhi doona.', 'Application submitted! Super Admin will review & activate your workspace.'))
+        },
+        onError: () => {
+          toast.error(L('Dirista codsigu way fashilantay, fadlan isku day mar kale.', 'Failed to submit application, please try again.'))
+        },
+      },
+    )
+  })
 
   const plan = PLANS.find((p) => p.key === v.plan)!
   const price = v.billing === 'yearly' ? yearlyMonthly(plan.price) : plan.price
@@ -158,7 +189,7 @@ export default function RegisterPage() {
                     </div>
                   </div>
                 )}
-                {step === 3 && mut.data && <Success data={mut.data} />}
+                {step === 3 && submittedInfo && <Success data={submittedInfo} />}
               </motion.div>
             </AnimatePresence>
 
@@ -169,13 +200,13 @@ export default function RegisterPage() {
                   <button type="button" onClick={next} className="btn-3d inline-flex h-12 cursor-pointer items-center gap-2 rounded-2xl px-6 text-sm font-bold">{L('Xiga', 'Continue')}<ArrowRight className="size-4" /></button>
                 ) : (
                   <button type="submit" disabled={mut.isPending} className="btn-3d inline-flex h-12 min-w-56 cursor-pointer items-center justify-center gap-2 rounded-2xl px-6 text-sm font-bold disabled:opacity-80">
-                    {mut.isPending ? <><span className="size-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />{L('Waa la abuurayaa…', 'Creating…')}</> : <><Sparkles className="size-4" />{L('Abuur shirkaddayda', 'Create my company')}</>}
+                    {mut.isPending ? <><span className="size-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />{L('Waa la dirayaa…', 'Submitting…')}</> : <><Sparkles className="size-4" />{L('Dir codsiga oggolaanshaha', 'Request workspace approval')}</>}
                   </button>
                 )}
               </div>
             )}
           </form>
-          <p className="mt-4 text-center text-[11px] text-muted mono">POST /api/tenants → organization + main branch + manager</p>
+          <p className="mt-4 text-center text-[11px] text-muted mono">Approval-Only Onboarding · Reviewed by SomBill Super Admin HQ</p>
         </div>
 
         {/* ───── live 3D preview ───── */}
@@ -216,8 +247,9 @@ export default function RegisterPage() {
   )
 }
 
-function Success({ data }: { data: NonNullable<ReturnType<typeof useRegisterTenant>['data']> }) {
+function Success({ data }: { data: { number: string; business: string; city: string; owner: string; email: string; plan: string } }) {
   const L = useL()
+  const waText = encodeURIComponent(`Asc SomBill Team, waxaan soo diray codsiga diiwaangelinta (${data.number}) ee shirkadda ${data.business} (${data.city}). Fadlan ii eega.`)
   return (
     <div className="relative text-center">
       {Array.from({ length: 28 }).map((_, i) => (
@@ -225,23 +257,22 @@ function Success({ data }: { data: NonNullable<ReturnType<typeof useRegisterTena
           initial={{ x: 0, y: 0, opacity: 1, rotate: 0 }} animate={{ x: (Math.random() - 0.5) * 600, y: Math.random() * 380 - 60, opacity: 0, rotate: 540 }} transition={{ duration: 1.8, delay: i * 0.015, ease: 'easeOut' }} />
       ))}
       <motion.div initial={{ scale: 0, rotate: -40 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: 'spring', stiffness: 160 }} className="cube c-success mx-auto grid size-20 !rounded-3xl"><PartyPopper className="size-9" /></motion.div>
-      <h2 className="mt-6 font-display text-3xl font-black">{L('Hambalyo! Shirkaddaadu waa diyaar.', 'Congrats! Your company is live.')}</h2>
-      <p className="mt-2 text-fg-2">{L('Waxaan kuu dirnay OTP 6-god ah iyo xidhiidhka galitaanka email-kaaga.', 'We sent a 6-digit OTP and your login link to your email.')}</p>
+      <h2 className="mt-6 font-display text-3xl font-black">{L('Codsigaaga waa la helay!', 'Application received!')}</h2>
+      <p className="mt-2 text-fg-2">{L('Codsigaagu wuxuu toos ugu dhacay SomBill Super Admin HQ. Marka la oggolaado waxaa email-kaaga laguu soo diri doonaa xogta galitaanka.', 'Your onboarding request is queued for Super Admin approval. Once approved, your credentials will be activated immediately.')}</p>
       <div className="mt-6 space-y-2 text-left">
         {[
-          ['Organization', `${data.organization.name}`, data.organization.id],
-          [L('Laanta koowaad', 'Main branch'), data.branch.name, data.branch.id],
-          ['Manager', `${data.manager.name} · ${data.manager.email}`, data.manager.id],
+          ['Request ID', data.number, 'PENDING APPROVAL'],
+          ['Organization', data.business, data.city],
+          ['Applicant', `${data.owner} · ${data.email}`, data.plan.toUpperCase()],
         ].map(([k, t, id], i) => (
           <motion.div key={k} initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.3 + i * 0.15 }} className="flex items-center gap-3 rounded-2xl border border-success/25 bg-success/8 p-3">
             <CheckCircle2 className="size-5 shrink-0 text-success" /><div className="min-w-0"><div className="text-[10px] font-bold uppercase tracking-wider text-muted">{k}</div><div className="truncate text-sm font-bold">{t}</div></div><span className="mono ml-auto hidden text-[10px] text-muted sm:block">{id}</span>
           </motion.div>
         ))}
       </div>
-      <div className="mono mt-4 flex items-center justify-between gap-2 rounded-xl bg-surface-3 px-3 py-2 text-xs"><span className="truncate">{data.login_url}</span><button type="button" onClick={() => { navigator.clipboard?.writeText(data.login_url); toast.success(L('La koobiyeeyay', 'Copied')) }} className="cursor-pointer text-accent"><Copy className="size-4" /></button></div>
       <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
-        <Link to="/login" className="btn-3d inline-flex h-12 items-center justify-center gap-2 rounded-2xl px-6 font-bold"><LogIn className="size-4" />{L('Gal dashboard-ka', 'Open my dashboard')}</Link>
-        <Link to="/contact?type=demo" className="inline-flex h-12 items-center justify-center gap-2 rounded-2xl border border-line px-6 font-bold">{L('Qabso tababar bilaash', 'Book free onboarding')}</Link>
+        <a href={`https://wa.me/252638486667?text=${waText}`} target="_blank" rel="noreferrer" className="btn-3d inline-flex h-12 items-center justify-center gap-2 rounded-2xl px-6 font-bold"><Sparkles className="size-4" />{L('Ku dedeji WhatsApp (+252638486667)', 'Fast-track on WhatsApp')}</a>
+        <Link to="/login" className="inline-flex h-12 items-center justify-center gap-2 rounded-2xl border border-line px-6 font-bold"><LogIn className="size-4" />{L('Bogga Galitaanka', 'Sign In Page')}</Link>
       </div>
     </div>
   )

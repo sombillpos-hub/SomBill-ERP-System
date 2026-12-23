@@ -34,6 +34,7 @@ export const en = {
   'nav.settings': 'Settings',
   'nav.notifications': 'Notifications',
   'nav.profile': 'My Profile',
+  'nav.recycleBin': 'Recycle Bin',
   'nav.collapse': 'Collapse',
   'nav.pulseTitle': 'Business Pulse',
   'nav.pulseBody': '4 branches online · synced',

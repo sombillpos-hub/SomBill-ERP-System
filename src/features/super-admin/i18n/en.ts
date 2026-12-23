@@ -16,6 +16,7 @@ export const en = {
   'nav.account': 'Account',
   'nav.notifications': 'Notifications',
   'nav.profile': 'My Profile',
+  'nav.recycleBin': 'Recycle Bin',
   'nav.collapse': 'Collapse',
   'nav.upgradeTitle': 'Platform Pulse',
   'nav.upgradeBody': 'All 12 services operational',

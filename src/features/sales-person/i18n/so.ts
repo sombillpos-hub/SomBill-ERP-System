@@ -17,6 +17,7 @@ export const so: Dict = {
   'nav.commissions': 'Hadafka & Komishanka',
   'nav.notifications': 'Ogeysiisyada',
   'nav.profile': 'Profile-kayga',
+  'nav.recycleBin': 'Qashin-qubka (Recycle Bin)',
   'nav.collapse': 'Yaree',
   'top.search': 'Raadi macmiil, dalab, qiimo-sheeg, alaab…',
   'top.branch': 'Laga iibinayo',

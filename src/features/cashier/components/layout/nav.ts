@@ -1,4 +1,4 @@
-import { LayoutDashboard, ScanBarcode, PackageSearch, History, ReceiptText, Users, Undo2, Vault, MonitorSmartphone, Bell, UserRound, type LucideIcon } from 'lucide-react'
+import { LayoutDashboard, ScanBarcode, PackageSearch, History, ReceiptText, Users, Undo2, Vault, MonitorSmartphone, Bell, UserRound, Trash2, type LucideIcon } from 'lucide-react'
 import type { TKey } from '@cashier/i18n'
 
 export interface NavItem { key: TKey; to: string; icon: LucideIcon; badge?: { value: string; tone: 'brand' | 'danger' | 'success' }; kbd?: string }
@@ -23,6 +23,7 @@ export const NAV: NavGroup[] = [
   ] },
   { key: 'g.account', items: [
     { key: 'nav.notifications', to: `${C}/notifications`, icon: Bell },
+    { key: 'nav.recycleBin', to: `${C}/recycle-bin`, icon: Trash2 },
     { key: 'nav.profile', to: `${C}/profile`, icon: UserRound },
   ] },
 ]

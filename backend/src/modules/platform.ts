@@ -113,6 +113,45 @@ export const platformRoutes: FastifyPluginAsyncZod = async (app) => {
     return row
   })
 
+  /** Approval-Only Onboarding: 1-click approve lead and provision Organization + Owner in Supabase. */
+  app.post('/inquiries/:id/approve', {
+    schema: {
+      ...T,
+      summary: 'Approve a website onboarding inquiry and provision a new tenant + owner account.',
+      params: z.object({ id: z.string().uuid() }),
+      body: z.object({
+        plan: z.enum(['starter', 'pro', 'enterprise']).default('pro'),
+        status: z.enum(['trial', 'active']).default('trial'),
+        tempPassword: z.string().min(8).default('SomBill@2026'),
+      }).optional(),
+    },
+  }, async (req, reply) => {
+    const lead = await db.query.inquiries.findFirst({ where: eq(inquiries.id, req.params.id) })
+    if (!lead) throw notFound('Inquiry')
+    const opts = req.body ?? { plan: 'pro' as const, status: 'trial' as const, tempPassword: 'SomBill@2026' }
+    const out = await db.transaction((tx) =>
+      provisionOrganization(tx, {
+        name: lead.business,
+        industry: 'Retail',
+        city: 'Hargeisa',
+        planId: opts.plan,
+        status: opts.status,
+        owner: { name: lead.name, email: lead.email, phone: lead.phone, password: opts.tempPassword },
+      }),
+    )
+    await db.update(inquiries).set({ stage: 'won' }).where(eq(inquiries.id, lead.id))
+    await logActivity(db, {
+      orgId: null,
+      userId: req.auth.userId,
+      action: 'inquiry.approved_and_provisioned',
+      module: 'Inquiries',
+      target: `${lead.business} (${lead.email})`,
+      severity: 'info',
+    })
+    reply.code(201)
+    return { organization: out.organization, owner: { email: lead.email, tempPassword: opts.tempPassword } }
+  })
+
   app.get('/audit', { schema: { ...T, summary: 'Platform-wide audit log.', querystring: z.object({ severity: z.string().optional(), orgId: z.string().uuid().optional(), ...page }) } }, async (req) => {
     const { limit, offset, ...pg } = paginate(req.query)
     const items = await db.select({ log: activityLogs, user: users.name, tenant: organizations.name }).from(activityLogs)

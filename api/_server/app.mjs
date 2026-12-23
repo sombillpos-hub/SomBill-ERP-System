@@ -92815,6 +92815,7 @@ __export(schema_exports, {
   products: () => products,
   purchaseOrders: () => purchaseOrders,
   quotations: () => quotations,
+  recycleBin: () => recycleBin,
   returns: () => returns,
   roleEnum: () => roleEnum,
   saleLines: () => saleLines,
@@ -93641,6 +93642,23 @@ var coupons = pgTable("coupons", {
   active: boolean4("active").notNull().default(true),
   createdAt: createdAt()
 });
+var recycleBin = pgTable("recycle_bin", {
+  id: id(),
+  orgId: uuid3("org_id").references(() => organizations.id, { onDelete: "cascade" }),
+  branchId: uuid3("branch_id").references(() => branches.id, { onDelete: "set null" }),
+  entityType: text("entity_type").notNull(),
+  // product | customer | supplier | invoice | expense | employee | branch | tenant
+  entityId: text("entity_id").notNull(),
+  label: text("label").notNull(),
+  subtitle: text("subtitle"),
+  module: text("module").notNull(),
+  payload: jsonb("payload").$type().notNull().default({}),
+  deletedBy: uuid3("deleted_by").references(() => users.id, { onDelete: "set null" }),
+  deletedByName: text("deleted_by_name"),
+  deletedAt: timestamp("deleted_at", { withTimezone: true }).notNull().defaultNow(),
+  restoredAt: timestamp("restored_at", { withTimezone: true }),
+  restoredBy: uuid3("restored_by").references(() => users.id, { onDelete: "set null" })
+}, (t) => [index("recycle_bin_org_idx").on(t.orgId, t.deletedAt)]);
 
 // backend/src/db/index.ts
 var isSupabase = /supabase\.(co|com)/.test(env.DATABASE_URL);
@@ -94483,6 +94501,49 @@ var authRoutes = async (app) => {
   });
   app.post("/me/pin", { onRequest: [app.authenticate], schema: { tags: ["Auth"], summary: "Set own POS PIN (4\u20136 digits).", body: external_exports.object({ pin: external_exports.string().regex(/^\d{4,6}$/) }) } }, async (req) => {
     await db.update(users).set({ pinHash: await hashSecret(req.body.pin) }).where(eq(users.id, req.auth.userId));
+    return { ok: true };
+  });
+  app.post("/recovery/request", { ...strict, schema: { ...T2, summary: "Request an 8-digit password recovery OTP via email.", body: external_exports.object({ email: external_exports.string().email() }) } }, async (req) => {
+    const u = await db.query.users.findFirst({ where: and(sql`lower(${users.email}) = lower(${req.body.email})`, eq(users.status, "active")) });
+    const code = String(Math.floor(1e7 + Math.random() * 9e7));
+    const [row] = await db.insert(otpCodes).values({
+      userId: u?.id ?? null,
+      destination: req.body.email.toLowerCase(),
+      channel: "email",
+      purpose: "recovery",
+      codeHash: sha2562(code),
+      expiresAt: new Date(Date.now() + 10 * 6e4)
+    }).returning();
+    if (u) await sendOtp(req.body.email, "email", code);
+    return {
+      challengeId: row.id,
+      email: req.body.email.toLowerCase(),
+      maskedEmail: mask(req.body.email),
+      expiresIn: 600,
+      ...env.OTP_ECHO && u ? { devCode: code } : {}
+    };
+  });
+  app.post("/recovery/reset", { ...strict, schema: { ...T2, summary: "Verify 8-digit recovery OTP and update password.", body: external_exports.object({ challengeId: external_exports.string().uuid(), code: external_exports.string().regex(/^\d{8}$/), newPassword: external_exports.string().min(8) }) } }, async (req) => {
+    const c = await db.query.otpCodes.findFirst({ where: and(eq(otpCodes.id, req.body.challengeId), eq(otpCodes.purpose, "recovery"), isNull(otpCodes.consumedAt), gt(otpCodes.expiresAt, /* @__PURE__ */ new Date())) });
+    if (!c || !c.userId || c.attempts >= 5) throw unauthorized("Recovery code expired or invalid");
+    if (c.codeHash !== sha2562(req.body.code)) {
+      await db.update(otpCodes).set({ attempts: c.attempts + 1 }).where(eq(otpCodes.id, c.id));
+      throw unauthorized("Wrong 8-digit recovery code");
+    }
+    await db.update(otpCodes).set({ consumedAt: /* @__PURE__ */ new Date() }).where(eq(otpCodes.id, c.id));
+    const u = await db.query.users.findFirst({ where: eq(users.id, c.userId) });
+    if (!u) throw unauthorized();
+    await db.update(users).set({ passwordHash: await hashSecret(req.body.newPassword), failedAttempts: 0, lockedUntil: null }).where(eq(users.id, u.id));
+    await db.update(sessions).set({ revokedAt: /* @__PURE__ */ new Date() }).where(eq(sessions.userId, u.id));
+    await logActivity(db, { orgId: u.orgId, userId: u.id, action: "Password reset via 8-digit recovery OTP", module: "Auth", severity: "warning", ip: req.ip });
+    return { ok: true, email: u.email };
+  });
+  app.post("/verify-unlock", { onRequest: [app.authenticate], ...strict, schema: { tags: ["Auth"], summary: "Verify password or PIN to unlock an idle screen.", body: external_exports.object({ secret: external_exports.string().min(4) }) } }, async (req) => {
+    const u = await db.query.users.findFirst({ where: eq(users.id, req.auth.userId) });
+    if (!u || u.status === "disabled") throw unauthorized("Account unavailable");
+    const okPassword = await verifySecret(req.body.secret, u.passwordHash);
+    const okPin = u.pinHash ? await verifySecret(req.body.secret, u.pinHash) : false;
+    if (!okPassword && !okPin) throw unauthorized("Wrong password or PIN");
     return { ok: true };
   });
   app.post("/override", { onRequest: [app.authenticate], ...strict, schema: { tags: ["Auth"], summary: "Manager PIN override \u2192 short-lived override token (discounts above limit, voids, price changes at POS).", body: external_exports.object({ pin: external_exports.string().regex(/^\d{4,6}$/), action: external_exports.string() }) } }, async (req) => {
@@ -96179,6 +96240,43 @@ var platformRoutes = async (app) => {
     if (!row) throw notFound("Inquiry");
     return row;
   });
+  app.post("/inquiries/:id/approve", {
+    schema: {
+      ...T2,
+      summary: "Approve a website onboarding inquiry and provision a new tenant + owner account.",
+      params: external_exports.object({ id: external_exports.string().uuid() }),
+      body: external_exports.object({
+        plan: external_exports.enum(["starter", "pro", "enterprise"]).default("pro"),
+        status: external_exports.enum(["trial", "active"]).default("trial"),
+        tempPassword: external_exports.string().min(8).default("SomBill@2026")
+      }).optional()
+    }
+  }, async (req, reply) => {
+    const lead = await db.query.inquiries.findFirst({ where: eq(inquiries.id, req.params.id) });
+    if (!lead) throw notFound("Inquiry");
+    const opts = req.body ?? { plan: "pro", status: "trial", tempPassword: "SomBill@2026" };
+    const out = await db.transaction(
+      (tx) => provisionOrganization(tx, {
+        name: lead.business,
+        industry: "Retail",
+        city: "Hargeisa",
+        planId: opts.plan,
+        status: opts.status,
+        owner: { name: lead.name, email: lead.email, phone: lead.phone, password: opts.tempPassword }
+      })
+    );
+    await db.update(inquiries).set({ stage: "won" }).where(eq(inquiries.id, lead.id));
+    await logActivity(db, {
+      orgId: null,
+      userId: req.auth.userId,
+      action: "inquiry.approved_and_provisioned",
+      module: "Inquiries",
+      target: `${lead.business} (${lead.email})`,
+      severity: "info"
+    });
+    reply.code(201);
+    return { organization: out.organization, owner: { email: lead.email, tempPassword: opts.tempPassword } };
+  });
   app.get("/audit", { schema: { ...T2, summary: "Platform-wide audit log.", querystring: external_exports.object({ severity: external_exports.string().optional(), orgId: external_exports.string().uuid().optional(), ...page3 }) } }, async (req) => {
     const { limit, offset, ...pg } = paginate(req.query);
     const items = await db.select({ log: activityLogs, user: users.name, tenant: organizations.name }).from(activityLogs).leftJoin(users, eq(users.id, activityLogs.userId)).leftJoin(organizations, eq(organizations.id, activityLogs.orgId)).where(and(req.query.severity ? eq(activityLogs.severity, req.query.severity) : void 0, req.query.orgId ? eq(activityLogs.orgId, req.query.orgId) : void 0)).orderBy(desc(activityLogs.createdAt)).limit(limit).offset(offset);
@@ -96452,6 +96550,137 @@ registerApprovalHandler("purchase", {
     await tx.update(purchaseOrders).set({ status: "cancelled" }).where(and(eq(purchaseOrders.id, a.entityId), eq(purchaseOrders.orgId, d.orgId)));
   }
 });
+
+// backend/src/modules/recycle-bin.ts
+async function restoreEntityRecord(item) {
+  const isUuid = external_exports.string().uuid().safeParse(item.entityId).success;
+  if (!isUuid) return;
+  if (item.entityType === "product") {
+    await db.update(products).set({ status: "active" }).where(eq(products.id, item.entityId));
+  } else if (item.entityType === "customer") {
+    await db.update(customers).set({ status: "active" }).where(eq(customers.id, item.entityId));
+  } else if (item.entityType === "supplier") {
+    await db.update(suppliers).set({ status: "active" }).where(eq(suppliers.id, item.entityId));
+  } else if (item.entityType === "employee") {
+    await db.update(users).set({ status: "active" }).where(eq(users.id, item.entityId));
+  }
+}
+var recycleBinRoutes = async (app) => {
+  app.addHook("onRequest", app.authenticate);
+  const T2 = { tags: ["RecycleBin"] };
+  app.get("/", {
+    schema: {
+      ...T2,
+      summary: "List active soft-deleted records in the Recycle Bin for the current organization.",
+      querystring: external_exports.object({ entityType: external_exports.string().optional(), includeRestored: external_exports.coerce.boolean().optional() })
+    }
+  }, async (req) => {
+    const orgFilter = req.auth.role === "super_admin" ? void 0 : eq(recycleBin.orgId, req.auth.orgId);
+    const where = and(
+      orgFilter,
+      req.query.entityType ? eq(recycleBin.entityType, req.query.entityType) : void 0,
+      req.query.includeRestored ? void 0 : isNull(recycleBin.restoredAt)
+    );
+    const items = await db.select().from(recycleBin).where(where).orderBy(desc(recycleBin.deletedAt)).limit(250);
+    return { items };
+  });
+  app.post("/", {
+    schema: {
+      ...T2,
+      summary: "Archive a soft-deleted record into the Recycle Bin.",
+      body: external_exports.object({
+        entityType: external_exports.string().min(1),
+        entityId: external_exports.string().min(1),
+        label: external_exports.string().min(1),
+        subtitle: external_exports.string().optional(),
+        module: external_exports.string().min(1),
+        payload: external_exports.record(external_exports.string(), external_exports.unknown()).optional()
+      })
+    }
+  }, async (req, reply) => {
+    const b2 = req.body;
+    const [row] = await db.insert(recycleBin).values({
+      orgId: req.auth.orgId || null,
+      branchId: req.auth.branchId,
+      entityType: b2.entityType,
+      entityId: b2.entityId,
+      label: b2.label,
+      subtitle: b2.subtitle ?? null,
+      module: b2.module,
+      payload: b2.payload ?? {},
+      deletedBy: req.auth.userId,
+      deletedByName: req.auth.name
+    }).returning();
+    await logActivity(db, {
+      orgId: req.auth.orgId || null,
+      userId: req.auth.userId,
+      action: `Moved ${b2.entityType} to Recycle Bin`,
+      module: b2.module,
+      target: b2.label,
+      severity: "warning",
+      ip: req.ip
+    });
+    reply.code(201);
+    return row;
+  });
+  app.post("/:id/restore", {
+    schema: { ...T2, summary: "Restore a single item from the Recycle Bin.", params: external_exports.object({ id: external_exports.string().uuid() }) }
+  }, async (req) => {
+    const orgFilter = req.auth.role === "super_admin" ? void 0 : eq(recycleBin.orgId, req.auth.orgId);
+    const item = await db.query.recycleBin.findFirst({ where: and(eq(recycleBin.id, req.params.id), orgFilter) });
+    if (!item) throw notFound("Recycle bin item");
+    await restoreEntityRecord(item);
+    const [updated] = await db.update(recycleBin).set({ restoredAt: /* @__PURE__ */ new Date(), restoredBy: req.auth.userId }).where(eq(recycleBin.id, item.id)).returning();
+    await logActivity(db, {
+      orgId: req.auth.orgId || null,
+      userId: req.auth.userId,
+      action: `Restored ${item.entityType} from Recycle Bin`,
+      module: item.module,
+      target: item.label,
+      severity: "info",
+      ip: req.ip
+    });
+    return updated;
+  });
+  app.post("/bulk-restore", {
+    schema: { ...T2, summary: "Restore multiple items from the Recycle Bin in one call.", body: external_exports.object({ ids: external_exports.array(external_exports.string().uuid()).min(1) }) }
+  }, async (req) => {
+    const orgFilter = req.auth.role === "super_admin" ? void 0 : eq(recycleBin.orgId, req.auth.orgId);
+    const rows = await db.select().from(recycleBin).where(and(inArray(recycleBin.id, req.body.ids), orgFilter, isNull(recycleBin.restoredAt)));
+    for (const item of rows) {
+      await restoreEntityRecord(item);
+    }
+    if (rows.length > 0) {
+      await db.update(recycleBin).set({ restoredAt: /* @__PURE__ */ new Date(), restoredBy: req.auth.userId }).where(inArray(recycleBin.id, rows.map((r) => r.id)));
+      await logActivity(db, {
+        orgId: req.auth.orgId || null,
+        userId: req.auth.userId,
+        action: `Bulk restored ${rows.length} items from Recycle Bin`,
+        module: "Recycle Bin",
+        severity: "info",
+        ip: req.ip
+      });
+    }
+    return { restored: rows.length };
+  });
+  app.delete("/:id", {
+    schema: { ...T2, summary: "Permanently delete an item from the Recycle Bin.", params: external_exports.object({ id: external_exports.string().uuid() }) }
+  }, async (req) => {
+    const orgFilter = req.auth.role === "super_admin" ? void 0 : eq(recycleBin.orgId, req.auth.orgId);
+    const [deleted] = await db.delete(recycleBin).where(and(eq(recycleBin.id, req.params.id), orgFilter)).returning();
+    if (!deleted) throw notFound("Recycle bin item");
+    await logActivity(db, {
+      orgId: req.auth.orgId || null,
+      userId: req.auth.userId,
+      action: `Permanently purged ${deleted.entityType}`,
+      module: deleted.module,
+      target: deleted.label,
+      severity: "critical",
+      ip: req.ip
+    });
+    return { ok: true, id: deleted.id };
+  });
+};
 
 // backend/src/modules/sales-core.ts
 async function createSale(tx, actor, input2) {
@@ -96973,6 +97202,7 @@ var routes = async (app) => {
   await app.register(accountingRoutes);
   await app.register(payrollRoutes);
   await app.register(approvalRoutes);
+  await app.register(recycleBinRoutes, { prefix: "/recycle-bin" });
   await app.register(dashboardRoutes);
 };
 

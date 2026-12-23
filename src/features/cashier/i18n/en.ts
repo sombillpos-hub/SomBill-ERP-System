@@ -16,6 +16,7 @@ export const en = {
   'nav.display': 'Customer Display',
   'nav.notifications': 'Notifications',
   'nav.profile': 'My Profile',
+  'nav.recycleBin': 'Recycle Bin',
   'nav.collapse': 'Collapse',
   // topbar
   'top.search': 'Search products, receipts, customers…',

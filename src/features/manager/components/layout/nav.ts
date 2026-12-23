@@ -1,6 +1,6 @@
 import {
   LayoutDashboard, Package, FolderTree, Award, Warehouse, ArrowLeftRight, Truck, ShoppingCart, Receipt, FileText, Users, CheckCircle2,
-  Wallet, HandCoins, BookOpen, LineChart, UserCog, MessageCircle, FileBarChart, Store, ShieldCheck, Settings, Bell, UserRound, History, CreditCard,
+  Wallet, HandCoins, BookOpen, LineChart, UserCog, MessageCircle, FileBarChart, Store, ShieldCheck, Settings, Bell, UserRound, History, CreditCard, Trash2,
   type LucideIcon,
 } from 'lucide-react'
 import type { TKey } from '@manager/i18n'
@@ -48,6 +48,7 @@ export const NAV: NavGroup[] = [
   ] },
   { key: 'g.account', items: [
     { key: 'nav.notifications', to: `${M}/notifications`, icon: Bell },
+    { key: 'nav.recycleBin', to: `${M}/recycle-bin`, icon: Trash2 },
     { key: 'nav.profile', to: `${M}/profile`, icon: UserRound },
   ] },
 ]

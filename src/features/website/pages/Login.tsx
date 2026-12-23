@@ -14,7 +14,8 @@ import { BrowserFrame } from '@website/components/web/motion'
 import { Tilt3D } from '@website/components/three'
 import { useAuth as useSuperAdminAuth } from '@super-admin/store/auth'
 import { useSession } from '@/stores/session'
-import { ApiError, roleToDashboardRoute } from '@/lib/sombill-api'
+import { ApiError, authApi, roleToDashboardRoute } from '@/lib/sombill-api'
+import { PasswordStrengthMeter } from '@/components/auth/PasswordStrengthMeter'
 
 export default function LoginPage() {
   const L = useL()
@@ -28,11 +29,17 @@ export default function LoginPage() {
   const [previewRole, setPreviewRole] = React.useState<RoleKey>('manager')
   const [email, setEmail] = React.useState('')
   const [password, setPassword] = React.useState('')
+  const [rememberMe, setRememberMe] = React.useState(false)
   const [show, setShow] = React.useState(false)
   const [loading, setLoading] = React.useState(false)
   const [error, setError] = React.useState<string | null>(null)
   const [mfa, setMfa] = React.useState<{ challengeId: string; destination: string } | null>(null)
   const [otp, setOtp] = React.useState('')
+  const [recoveryMode, setRecoveryMode] = React.useState<'none' | 'request' | 'reset'>('none')
+  const [recoveryChallenge, setRecoveryChallenge] = React.useState<{ challengeId: string; email: string; maskedEmail: string } | null>(null)
+  const [recoveryCode, setRecoveryCode] = React.useState('')
+  const [newPassword, setNewPassword] = React.useState('')
+  const [showNew, setShowNew] = React.useState(false)
 
   const r = ROLES.find((x) => x.key === previewRole)!
 
@@ -62,7 +69,7 @@ export default function LoginPage() {
         finishLogin(res.user.role, res.user.email, res.user.name)
         return
       }
-      const res = await sessionLogin(email.trim(), password)
+      const res = await sessionLogin(email.trim(), password, rememberMe)
       if ('mfaRequired' in res) {
         setMfa({ challengeId: res.challengeId, destination: res.destination })
         toast.info(L(`Koodhka xaqiijinta waxaa loo diray ${res.destination}`, `Verification code sent to ${res.destination}`))
@@ -76,6 +83,49 @@ export default function LoginPage() {
           : L('Email-ka ama furaha sirta waa khalad, ama xiriirka server-ku wuu go\'an yahay.', 'Invalid credentials or unable to reach authentication server.')
       setError(msg)
       toast.error(msg)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const requestRecovery = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setError(null)
+    if (!email.trim()) {
+      setError(L('Fadlan geli email-kaaga si koodhka 8-da god laguu diro.', 'Please enter your email to receive the 8-digit recovery code.'))
+      return
+    }
+    setLoading(true)
+    try {
+      const res = await authApi.requestRecoveryOtp(email.trim())
+      setRecoveryChallenge({ challengeId: res.challengeId, email: res.email, maskedEmail: res.maskedEmail })
+      setRecoveryMode('reset')
+      toast.success(L(`Koodhka 8-da god waxaa loo diray ${res.maskedEmail}`, `8-digit recovery OTP sent to ${res.maskedEmail}`))
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : L('Khalad ayaa dhacay.', 'Unable to send recovery code.'))
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const confirmRecovery = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setError(null)
+    if (!recoveryChallenge || recoveryCode.trim().length !== 8 || newPassword.length < 8) {
+      setError(L('Geli koodhka 8-da god iyo fure sir ah oo ugu yaraan 8 xaraf ah.', 'Enter the 8-digit OTP code and a new password (min 8 chars).'))
+      return
+    }
+    setLoading(true)
+    try {
+      await authApi.resetPasswordWithOtp(recoveryChallenge.challengeId, recoveryCode.trim(), newPassword)
+      toast.success(L('Furaha sirta waa la beddelay! Hadda soo gal.', 'Password updated! You can now sign in.'))
+      setRecoveryMode('none')
+      setRecoveryChallenge(null)
+      setRecoveryCode('')
+      setNewPassword('')
+      setPassword('')
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : L('Koodhku waa khalad ama wuu dhacay.', 'Invalid or expired 8-digit code.'))
     } finally {
       setLoading(false)
     }
@@ -132,6 +182,92 @@ export default function LoginPage() {
               ))}
             </div>
 
+            {recoveryMode !== 'none' ? (
+              <form onSubmit={recoveryMode === 'request' ? requestRecovery : confirmRecovery} className="mt-6 space-y-4">
+                <div className="flex items-center justify-between rounded-xl border border-info/30 bg-info/10 px-3.5 py-2.5 text-xs">
+                  <span className="font-semibold text-fg">
+                    {recoveryMode === 'request'
+                      ? L('Soo celinta Furaha Sirta (8-Digit OTP)', 'Password Recovery (8-Digit OTP)')
+                      : L('Xaqiiji 8-Digit OTP & Beddel Furaha', 'Verify 8-Digit OTP & Set New Password')}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => { setRecoveryMode('none'); setError(null) }}
+                    className="cursor-pointer font-bold text-accent hover:underline"
+                  >
+                    {L('Ku noqo', 'Back')}
+                  </button>
+                </div>
+
+                {recoveryMode === 'reset' && recoveryChallenge && (
+                  <div className="inline-flex items-center gap-2 rounded-full border border-line bg-surface-3 px-3 py-1.5 text-xs font-semibold">
+                    <Mail className="size-3.5 text-accent" />
+                    <span className="mono">{recoveryChallenge.email}</span>
+                  </div>
+                )}
+
+                {recoveryMode === 'request' ? (
+                  <Field label="Email">
+                    <Input
+                      icon={<Mail />}
+                      type="email"
+                      required
+                      placeholder="you@company.so"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                    />
+                  </Field>
+                ) : (
+                  <>
+                    <Field label={L('Koodhka 8-da god ee Email-ka', '8-Digit Recovery Code')}>
+                      <Input
+                        icon={<Lock />}
+                        type="text"
+                        inputMode="numeric"
+                        maxLength={8}
+                        required
+                        placeholder="12345678"
+                        value={recoveryCode}
+                        onChange={(e) => setRecoveryCode(e.target.value.replace(/\D/g, '').slice(0, 8))}
+                      />
+                    </Field>
+                    <Field label={L('Furaha Sirta Cusub', 'New Password')}>
+                      <div className="relative">
+                        <Input
+                          icon={<Lock />}
+                          type={showNew ? 'text' : 'password'}
+                          required
+                          placeholder="••••••••"
+                          value={newPassword}
+                          onChange={(e) => setNewPassword(e.target.value)}
+                        />
+                        <button type="button" onClick={() => setShowNew(!showNew)} className="absolute right-3 top-3 cursor-pointer text-muted" aria-label="Toggle new password visibility">
+                          {showNew ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+                        </button>
+                      </div>
+                      <PasswordStrengthMeter password={newPassword} lang={lang} />
+                    </Field>
+                  </>
+                )}
+
+                {error && (
+                  <div className="rounded-xl border border-danger/30 bg-danger/10 px-3.5 py-2.5 text-xs font-semibold text-danger">
+                    {error}
+                  </div>
+                )}
+
+                <button type="submit" disabled={loading} className="btn-3d flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-2xl font-bold disabled:opacity-60">
+                  {loading ? (
+                    <span className="size-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
+                  ) : (
+                    <>
+                      {recoveryMode === 'request' ? L('Dir Koodhka 8-da God', 'Send 8-Digit Code') : L('Cusboonaysii Furaha Sirta', 'Update Password')}
+                      <ArrowRight className="size-4" />
+                    </>
+                  )}
+                </button>
+              </form>
+            ) : (
             <form onSubmit={submit} className="mt-6 space-y-4">
               {mfa ? (
                 <Field label={L(`Koodhka 6-da god (${mfa.destination})`, `6-digit verification code (${mfa.destination})`)}>
@@ -175,6 +311,24 @@ export default function LoginPage() {
                       </button>
                     </div>
                   </Field>
+                  <div className="flex items-center justify-between text-xs">
+                    <label className="inline-flex cursor-pointer items-center gap-2 text-muted">
+                      <input
+                        type="checkbox"
+                        checked={rememberMe}
+                        onChange={(e) => setRememberMe(e.target.checked)}
+                        className="size-3.5 rounded accent-[#E94312]"
+                      />
+                      <span>{L('I xusuuso tab-kan ka baxsan', 'Keep me signed in across tabs')}</span>
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => { setRecoveryMode('request'); setError(null) }}
+                      className="cursor-pointer font-semibold text-accent hover:underline"
+                    >
+                      {L('Ma ilowday furaha?', 'Forgot password?')}
+                    </button>
+                  </div>
                 </>
               )}
 
@@ -195,6 +349,7 @@ export default function LoginPage() {
                 )}
               </button>
             </form>
+            )}
 
             <p className="mt-6 text-center text-sm text-muted">
               {L('Akoon ma lihid?', 'No account yet?')}{' '}

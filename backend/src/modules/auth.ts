@@ -161,6 +161,55 @@ export const authRoutes: FastifyPluginAsyncZod = async (app) => {
     return { ok: true }
   })
 
+  /** 8-digit Email Recovery OTP request (for ResetPassword flow). */
+  app.post('/recovery/request', { ...strict, schema: { ...T, summary: 'Request an 8-digit password recovery OTP via email.', body: z.object({ email: z.string().email() }) } }, async (req) => {
+    const u = await db.query.users.findFirst({ where: and(sql`lower(${users.email}) = lower(${req.body.email})`, eq(users.status, 'active')) })
+    const code = String(Math.floor(10000000 + Math.random() * 90000000))
+    const [row] = await db.insert(otpCodes).values({
+      userId: u?.id ?? null,
+      destination: req.body.email.toLowerCase(),
+      channel: 'email',
+      purpose: 'recovery',
+      codeHash: sha256(code),
+      expiresAt: new Date(Date.now() + 10 * 60e3),
+    }).returning()
+    if (u) await sendOtp(req.body.email, 'email', code)
+    return {
+      challengeId: row!.id,
+      email: req.body.email.toLowerCase(),
+      maskedEmail: mask(req.body.email),
+      expiresIn: 600,
+      ...(env.OTP_ECHO && u ? { devCode: code } : {}),
+    }
+  })
+
+  /** Verify 8-digit Recovery OTP and set a new password. */
+  app.post('/recovery/reset', { ...strict, schema: { ...T, summary: 'Verify 8-digit recovery OTP and update password.', body: z.object({ challengeId: z.string().uuid(), code: z.string().regex(/^\d{8}$/), newPassword: z.string().min(8) }) } }, async (req) => {
+    const c = await db.query.otpCodes.findFirst({ where: and(eq(otpCodes.id, req.body.challengeId), eq(otpCodes.purpose, 'recovery'), isNull(otpCodes.consumedAt), gt(otpCodes.expiresAt, new Date())) })
+    if (!c || !c.userId || c.attempts >= 5) throw unauthorized('Recovery code expired or invalid')
+    if (c.codeHash !== sha256(req.body.code)) {
+      await db.update(otpCodes).set({ attempts: c.attempts + 1 }).where(eq(otpCodes.id, c.id))
+      throw unauthorized('Wrong 8-digit recovery code')
+    }
+    await db.update(otpCodes).set({ consumedAt: new Date() }).where(eq(otpCodes.id, c.id))
+    const u = await db.query.users.findFirst({ where: eq(users.id, c.userId) })
+    if (!u) throw unauthorized()
+    await db.update(users).set({ passwordHash: await hashSecret(req.body.newPassword), failedAttempts: 0, lockedUntil: null }).where(eq(users.id, u.id))
+    await db.update(sessions).set({ revokedAt: new Date() }).where(eq(sessions.userId, u.id))
+    await logActivity(db, { orgId: u.orgId, userId: u.id, action: 'Password reset via 8-digit recovery OTP', module: 'Auth', severity: 'warning', ip: req.ip })
+    return { ok: true, email: u.email }
+  })
+
+  /** Verify current user's password or POS PIN to unlock IdleLockGuard. */
+  app.post('/verify-unlock', { onRequest: [app.authenticate], ...strict, schema: { tags: ['Auth'], summary: 'Verify password or PIN to unlock an idle screen.', body: z.object({ secret: z.string().min(4) }) } }, async (req) => {
+    const u = await db.query.users.findFirst({ where: eq(users.id, req.auth.userId) })
+    if (!u || u.status === 'disabled') throw unauthorized('Account unavailable')
+    const okPassword = await verifySecret(req.body.secret, u.passwordHash)
+    const okPin = u.pinHash ? await verifySecret(req.body.secret, u.pinHash) : false
+    if (!okPassword && !okPin) throw unauthorized('Wrong password or PIN')
+    return { ok: true }
+  })
+
   /** Manager override: a supervisor types their PIN on the cashier's terminal. */
   app.post('/override', { onRequest: [app.authenticate], ...strict, schema: { tags: ['Auth'], summary: 'Manager PIN override → short-lived override token (discounts above limit, voids, price changes at POS).', body: z.object({ pin: z.string().regex(/^\d{4,6}$/), action: z.string() }) } }, async (req) => {
     const managers = await db.select().from(users).where(and(eq(users.orgId, req.auth.orgId), eq(users.status, 'active'), sql`${users.role} in ('owner','manager')`, sql`${users.pinHash} is not null`))

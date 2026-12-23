@@ -16,7 +16,7 @@ interface SessionState {
   user: SessionUser | null;
   organization: SessionOrganization | null;
   isAuthenticated: boolean;
-  login: (email: string, password: string) => Promise<AuthSession | MfaChallenge>;
+  login: (email: string, password: string, rememberMe?: boolean) => Promise<AuthSession | MfaChallenge>;
   loginWithPin: (org: string, branch: string, pin: string, terminal?: string) => Promise<AuthSession>;
   verifyOtp: (challengeId: string, code: string) => Promise<AuthSession>;
   setSession: (session: AuthSession | null) => void;
@@ -42,8 +42,8 @@ export const useSession = create<SessionState>((set, get) => ({
     });
   },
 
-  login: async (email, password) => {
-    const res = await authApi.login(email, password);
+  login: async (email, password, rememberMe = false) => {
+    const res = await authApi.login(email, password, rememberMe);
     if (!('mfaRequired' in res)) {
       set({
         session: res,
