@@ -10,6 +10,7 @@ import { Badge, Button, PillTabs, Select, StatusBadge } from '@manager/component
 import { DataTable } from '@manager/components/ui/data-table'
 import { SideSheet } from '@manager/components/ui/overlays'
 import { useL, useT } from '@manager/i18n'
+import { exportLuxuryPDF } from '@/lib/export-engine'
 import { useUI } from '@manager/store/ui'
 import { BUSINESS, branchName, daily, payMeta, sales as seed, shopBranches, type Sale } from '@manager/data/mock'
 import { fmtUSD } from '@manager/lib/utils'
@@ -99,7 +100,7 @@ export default function SalesPage() {
       <DataTable data={list} columns={cols} onRowClick={setOpen} exportName="sales" />
 
       <SideSheet open={!!open} onOpenChange={(v) => !v && setOpen(null)} width={560} title={open?.id ?? ''} subtitle={open ? `${open.customer} · ${branchName(open.branch)}` : ''}
-        footer={open && <><Button onClick={() => toast.success(L('Rasiidka waa la daabacay', 'Receipt sent to printer'))}><Printer />{L('Daabac', 'Print')}</Button><Button onClick={() => toast.success(L('Rasiidka WhatsApp ayaa loo diray', 'Receipt sent via WhatsApp'))}><MessageCircle />WhatsApp</Button></>}>
+        footer={open && <><Button onClick={() => { void exportLuxuryPDF({ title: `Invoice ${open.id}`, subtitle: `${open.customer} · ${open.date} · ${open.branch}`, columns: ['Metric', 'Value'], rows: [['Invoice #', open.id], ['Customer', open.customer], ['Items', open.items], ['Payment', open.method], ['Status', open.status]], totals: ['Total', open.total] }, open.id); toast.success(L('Rasiidka PDF waa la soo dejiyay', 'Receipt PDF downloaded')) }}><Printer />{L('Daabac / PDF', 'Print / PDF')}</Button><Button onClick={() => { const msg = encodeURIComponent(`SomBill ERP Receipt ${open.id}\nCustomer: ${open.customer}\nTotal: ${fmtUSD(open.total)}\nPayment: ${open.method}\nDate: ${open.date}`); window.open(`https://wa.me/252638486667?text=${msg}`, '_blank', 'noopener,noreferrer'); toast.success(L('Rasiidka WhatsApp waa la furay', 'Receipt opened in WhatsApp')) }}><MessageCircle />WhatsApp</Button></>}>
         {open && (
           <div className="space-y-5">
             <div className="flex flex-wrap gap-2"><StatusBadge status={open.status} /><Badge>{open.cashier}</Badge>{open.split && <Badge tone="info">Split: {payMeta[open.method].label} + {payMeta[open.split].label}</Badge>}</div>

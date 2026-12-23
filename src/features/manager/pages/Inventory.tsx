@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { useNavigate } from 'react-router'
 import { useSearchParams } from 'react-router'
 import { motion } from 'framer-motion'
 import { toast } from 'sonner'
@@ -24,6 +25,7 @@ const MOVE_META: Record<Movement['type'], { so: string; en: string; tone: 'succe
 export default function InventoryPage() {
   const L = useL()
   const t = useT()
+  const nav = useNavigate()
   const branch = useUI((s) => s.branch)
   const [sp] = useSearchParams()
   const [tab, setTab] = useState<Tab>((sp.get('tab') as Tab) ?? 'stock')
@@ -61,7 +63,7 @@ export default function InventoryPage() {
     <div className="space-y-6">
       <PageHeader crumbs={['Manager', t('g.catalog'), t('nav.inventory')]} title={t('nav.inventory')} icon={<Warehouse />}
         subtitle={L('Stock-ga laan kasta, hagaajinta, alaabta dhaawacantay, digniinaha stock yar & fadhiya, iyo taariikhda dhaqdhaqaaqa.', 'Stock per branch, adjustments, damaged stock, low & dead stock alerts and movement history.')}
-        actions={<><Button onClick={() => { setAdj(products[0]!); setAdjForm((f) => ({ ...f, variant: products[0]!.variants[0]!.sku, type: 'damaged' })) }}><AlertOctagon />{L('Diiwaangeli dhaawac', 'Record damage')}</Button><Button variant="primary" onClick={() => toast.success(L('Tirinta stock-ga (cycle count) waa la bilaabay', 'Cycle count started for all branches'))}><Boxes />{L('Tirin stock', 'Start stock count')}</Button></>} />
+        actions={<><Button onClick={() => { setAdj(products[0]!); setAdjForm((f) => ({ ...f, variant: products[0]!.variants[0]!.sku, type: 'damaged' })) }}><AlertOctagon />{L('Diiwaangeli dhaawac', 'Record damage')}</Button><Button variant="primary" onClick={() => nav('/inventory/stock-count')}><Boxes />{L('Tirin stock', 'Start stock count')}</Button></>} />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <KpiCard index={0} label={L('Qiimaha stock-ga', 'Stock value (cost)')} value={value} format={(n) => fmtUSD(n)} icon={<Warehouse />} foot={`${L('Qiimaha iibka', 'Retail value')} ${fmtUSD(retailValue)}`} />
@@ -125,8 +127,8 @@ export default function InventoryPage() {
                     <div className="text-xs text-muted">{L('Iibka 30d', 'Sold 30d')}: <span className="mono font-bold text-fg">{p.sold30}</span> · {L('Wuxuu dhammaanayaa', 'Runs out in')} ~<span className="mono font-bold text-danger">{Math.max(1, Math.round(st / Math.max(1, p.sold30 / 30)))}d</span></div>
                   )}
                   <div className="mt-auto flex gap-2">
-                    {tab === 'dead' ? <Button size="sm" className="flex-1" onClick={() => toast.success(L('Qiimo-dhimis 15% waa la dalbaday', '15% markdown requested'))}>{L('Qiimo dhimis', 'Markdown')}</Button> : <Button size="sm" variant="primary" className="flex-1" onClick={() => toast.success(L(`${p.name} waxaa lagu daray PO cusub`, `${p.name} added to a new PO`))}><ShoppingCart />{L('Dib u dalbo', 'Reorder')}</Button>}
-                    <Button size="sm" className="flex-1" onClick={() => toast.success(L('U-wareejin ayaa la sameeyay', 'Transfer drafted'))}>{L('U wareeji', 'Transfer')}</Button>
+                    {tab === 'dead' ? <Button size="sm" className="flex-1" onClick={() => { nav('/manager/approvals'); toast.success(L('Qiimo-dhimis 15% waxaa loo gudbiyay Approvals', '15% markdown sent to Approvals')) }}>{L('Qiimo dhimis', 'Markdown')}</Button> : <Button size="sm" variant="primary" className="flex-1" onClick={() => { nav('/manager/purchases'); toast.success(L(`${p.name} waxaa loo furay Purchase Order`, `Opened Purchases to reorder ${p.name}`)) }}><ShoppingCart />{L('Dib u dalbo', 'Reorder')}</Button>}
+                    <Button size="sm" className="flex-1" onClick={() => nav('/manager/stock-transfers')}>{L('U wareeji', 'Transfer')}</Button>
                   </div>
                 </motion.div>
               )

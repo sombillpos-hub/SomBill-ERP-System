@@ -6,6 +6,7 @@ import { Card, CardHeader, KpiCard, PageHeader, Tilt3D } from '@manager/componen
 import { Avatar, Badge, Button, Input, PillTabs, StatusBadge } from '@manager/components/ui/primitives'
 import { Dialog } from '@manager/components/ui/overlays'
 import { useL, useT } from '@manager/i18n'
+import { exportLuxuryPDF } from '@/lib/export-engine'
 import { attendance, branchName, employees, payrollRuns as seed, roleMeta, type Employee } from '@manager/data/mock'
 import { cn, fmtUSD } from '@manager/lib/utils'
 
@@ -131,7 +132,7 @@ export default function HrPayrollPage() {
       </motion.div>
 
       <Dialog open={!!slip} onOpenChange={(v) => !v && setSlip(null)} icon={<FileText className="size-5" />} title="Payslip" description={`${slip?.name} · ${draft.period}`}
-        footer={<><Button onClick={() => toast.success('Payslip PDF')}><Printer />PDF</Button><Button variant="primary" onClick={() => { toast.success(L('Payslip WhatsApp ayaa loo diray', 'Payslip sent via WhatsApp')); setSlip(null) }}><MessageCircle />WhatsApp</Button></>}>
+        footer={<><Button onClick={() => { if (!slip) return; void exportLuxuryPDF({ title: `Payslip — ${slip.name}`, subtitle: `${slip.role} · Base ${fmtUSD(slip.salary)}`, columns: ['Component', 'Amount (USD)'], rows: [['Base Salary', slip.salary], ['Tax / Deductions', 0]], totals: ['Net Pay', slip.salary] }, `Payslip-${slip.name.replace(/\s+/g, '-')}`); toast.success('Payslip PDF downloaded') }}><Printer />PDF</Button><Button variant="primary" onClick={() => { if (!slip) return; const msg = encodeURIComponent(`SomBill ERP Payslip\nEmployee: ${slip.name} (${slip.role})\nNet Salary: ${fmtUSD(slip.salary)}`); window.open(`https://wa.me/252638486667?text=${msg}`, '_blank', 'noopener,noreferrer'); toast.success(L('Payslip WhatsApp ayaa la furay', 'Payslip opened in WhatsApp')); setSlip(null) }}><MessageCircle />WhatsApp</Button></>}>
         {slip && (() => { const a = adj[slip.id] ?? { bonus: 0, ded: 0 }; return (
           <div className="rounded-2xl bg-white p-5 font-mono text-xs text-neutral-800">
             <div className="flex justify-between border-b pb-2"><b className="text-[#BC0007]">HODAN FASHION</b><span>{draft.id}</span></div>

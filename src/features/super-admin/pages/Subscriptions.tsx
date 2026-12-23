@@ -13,6 +13,7 @@ import { fmtUSD } from '@super-admin/lib/utils'
 import logo from '@super-admin/assets/sombill-logo.jpeg'
 import { UniversalExportMenu } from '@/components/shared/ExportMenu'
 import { exportLuxuryPDF } from '@/lib/export-engine'
+import { sombillApi } from '@/lib/sombill-api'
 
 export default function SubscriptionsPage() {
   const t = useT()
@@ -138,7 +139,7 @@ export default function SubscriptionsPage() {
               <div key={s.id} className="slab !p-5">
                 <div className="flex items-center gap-3"><Avatar name={s.name} hue={s.hue} size={42} /><div className="min-w-0 flex-1"><div className="truncate font-semibold">{s.name}</div><div className="text-xs text-muted">{planLabel[s.plan]} trial · {s.city}</div></div><Badge tone={left <= 3 ? 'danger' : 'info'}>{left}d left</Badge></div>
                 <Meter value={14 - left} max={14} className="mt-4" tone={left <= 3 ? 'danger' : 'info'} />
-                <div className="mt-4 flex gap-2"><Button size="sm" variant="primary" className="flex-1" onClick={() => toast.success(`Conversion offer sent to ${s.name}`)}><Send />Convert offer</Button><Button size="sm" onClick={() => toast(`Trial extended for ${s.name}`, { description: '+7 days' })}>+7 days</Button></div>
+                <div className="mt-4 flex gap-2"><Button size="sm" variant="primary" className="flex-1" onClick={() => { const msg = encodeURIComponent(`Asc ${s.name}, waxaan kuu haynaa dalab gaar ah oo aad ugu beddelato SomBill ERP Business Pro!`) ; window.open(`https://wa.me/252638486667?text=${msg}`, '_blank', 'noopener,noreferrer'); toast.success(`Conversion offer opened for ${s.name}`) }}><Send />Convert offer</Button><Button size="sm" onClick={async () => { if (/^[0-9a-f-]{36}$/i.test(s.id)) { await sombillApi.post(`/platform/tenants/${s.id}/renew`, { days: 7 }).catch(() => {}) } toast.success(`Trial extended +7 days for ${s.name}`) }}>+7 days</Button></div>
               </div>
             )
           })}

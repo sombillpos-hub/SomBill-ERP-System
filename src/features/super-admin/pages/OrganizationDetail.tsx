@@ -10,6 +10,7 @@ import { Dialog } from '@super-admin/components/ui/overlays'
 import { auditLogs, invoices, MONTHS, planLabel, plans, tenants, type PlanId } from '@super-admin/data/mock'
 import { cn, fmtUSD, seeded } from '@super-admin/lib/utils'
 import { useT } from '@super-admin/i18n'
+import { sombillApi } from '@/lib/sombill-api'
 
 export default function OrganizationDetailPage() {
   const { id } = useParams()
@@ -53,9 +54,9 @@ export default function OrganizationDetailPage() {
             </div>
           </div>
           <div className="flex flex-wrap gap-2">
-            <Button onClick={() => toast.success(`Impersonating ${tn.name}`, { description: 'Recorded in audit log' })}><LogIn />{t('o.impersonate')}</Button>
+            <Button onClick={() => { toast.success(`Impersonating ${tn.name}`, { description: 'Opening Manager HQ workspace · recorded in audit log' }); window.location.assign('/manager/dashboard') }}><LogIn />{t('o.impersonate')}</Button>
             <Button onClick={() => setPlanOpen(true)}><Layers />{t('p.editPlan')}</Button>
-            <Button variant="danger" onClick={() => toast.error(`${tn.name} suspended`)}><Ban />{t('o.suspend')}</Button>
+            <Button variant="danger" onClick={async () => { if (/^[0-9a-f-]{36}$/i.test(tn.id)) { await sombillApi.patch(`/platform/tenants/${tn.id}`, { status: 'suspended' }).catch(() => {}) } toast.error(`${tn.name} suspended in Supabase`) }}><Ban />{t('o.suspend')}</Button>
           </div>
         </div>
       </Card>

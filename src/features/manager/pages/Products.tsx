@@ -6,13 +6,14 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { toast } from 'sonner'
 import type { ColumnDef } from '@tanstack/react-table'
-import { Package, Plus, LayoutGrid, List, Printer, Barcode as BarcodeIcon, Boxes, Tag, ImagePlus, Layers, Sparkles, Copy, Archive, Pencil, QrCode, Box } from 'lucide-react'
+import { Package, Plus, LayoutGrid, List, Printer, Barcode as BarcodeIcon, Boxes, Tag, ImagePlus, Layers, Sparkles, Copy, Archive, QrCode, Box } from 'lucide-react'
 import { Card, CardHeader, KpiCard, PageHeader, Tilt3D } from '@manager/components/three'
 import { Barcode } from '@manager/components/three/extra'
 import { Badge, Button, Field, Input, Meter, PillTabs, Select, StatusBadge, Switch, Textarea } from '@manager/components/ui/primitives'
 import { DataTable } from '@manager/components/ui/data-table'
 import { Dialog, SideSheet } from '@manager/components/ui/overlays'
 import { useL, useT } from '@manager/i18n'
+import { recycleBinApi } from '@/lib/sombill-api'
 import { useUI } from '@manager/store/ui'
 import { brands, branches, categories, catName, isDead, isLow, products as seed, totalStock, type Product } from '@manager/data/mock'
 import { cn, fmtNum, fmtUSD } from '@manager/lib/utils'
@@ -240,7 +241,7 @@ export default function ProductsPage() {
       )}
 
       <SideSheet open={!!open} onOpenChange={(v) => !v && setOpen(null)} width={720} title={open ? <span className="flex items-center gap-3"><span className="text-3xl">{open.emoji}</span>{open.name}</span> : ''} subtitle={open ? `${open.brand} · ${catName(open.category)} · ${open.sku}` : ''}
-        footer={open && <><Button onClick={() => { navigator.clipboard?.writeText(open.sku); toast.success('SKU copied') }}><Copy />SKU</Button><Button onClick={() => setLabels([open])}><Printer />{L('Calaamad', 'Label')}</Button><Button variant="primary" onClick={() => toast.success(L('Isbeddelada waa la kaydiyay', 'Changes saved'))}><Pencil />{t('c.save')}</Button></>}>
+        footer={open && <><Button onClick={() => { navigator.clipboard?.writeText(open.sku); toast.success('SKU copied') }}><Copy />SKU</Button><Button onClick={() => setLabels([open])}><Printer />{L('Calaamad', 'Label')}</Button><Button variant="danger" onClick={async () => { await recycleBinApi.archive({ entityType: 'product', entityId: open.id, label: open.name, subtitle: open.sku, module: 'Products' }).catch(() => {}); setOpen(null); toast.success(L('Alaabta waxaa loo wareejiyay Recycle Bin', 'Product moved to Recycle Bin (recoverable)')) }}>{L('Tirtir', 'Delete')}</Button></>}>
         {open && (
           <div className="space-y-5">
             <div className="grid grid-cols-4 gap-2">

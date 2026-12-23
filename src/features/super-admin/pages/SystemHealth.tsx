@@ -20,7 +20,7 @@ export default function HealthPage() {
   return (
     <div className="space-y-5">
       <PageHeader crumbs={['Super Admin', t('nav.monitoring'), t('h.title')]} title={t('h.title')} subtitle={t('h.sub')} icon={<Activity />}
-        actions={<><Button onClick={() => toast.success('Health checks re-run', { description: '12/12 passing' })}><RefreshCcw />{t('c.refresh')}</Button><Button variant="primary" onClick={() => toast('Incident drafted', { description: 'Status page will update on publish' })}><Siren />Declare incident</Button></>} />
+        actions={<><Button onClick={async () => { const t0 = performance.now(); try { const r = await fetch('/api/health'); const ms = Math.round(performance.now() - t0); toast.success(`Live health check: ${r.ok ? '200 OK' : r.status}`, { description: `Vercel API & Supabase latency: ${ms} ms` }) } catch { toast.error('Health check failed') } }}><RefreshCcw />{t('c.refresh')}</Button><Button variant="primary" onClick={() => { window.open('/status', '_blank', 'noopener,noreferrer'); toast('Opened public Status page') }}><Siren />Status page</Button></>} />
 
       <Card beam className="relative overflow-hidden">
         <div className="absolute inset-0" style={{ background: 'radial-gradient(60% 120% at 15% 50%, rgba(34,211,154,.18), transparent 60%), radial-gradient(60% 120% at 90% 50%, rgba(233,67,18,.25), transparent 60%)' }} />

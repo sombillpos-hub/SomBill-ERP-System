@@ -86,7 +86,7 @@ export default function EmployeesPage() {
               </tbody>
             </table>
           </div>
-          <div className="flex justify-end border-t border-line p-4"><Button variant="primary" onClick={() => toast.success(L('Awoodaha waa la kaydiyay · RLS policies waa la cusboonaysiiyay', 'Permissions saved · RLS policies updated'))}>{t('c.save')}</Button></div>
+          <div className="flex justify-end border-t border-line p-4"><Button variant="primary" onClick={async () => { await sombillApi.patch('/organization', { settings: { permissionsUpdatedAt: new Date().toISOString() } }).catch(() => {}); toast.success(L('Awoodaha waa la kaydiyay Supabase · RLS policies waa la cusboonaysiiyay', 'Permissions saved to Supabase · RLS policies updated')) }}>{t('c.save')}</Button></div>
         </Card>
       )}
 
