@@ -5,6 +5,7 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { Toaster } from 'sonner';
 import { useUI } from '@website/store/ui';
 import { ErrorBoundary } from '@/components/common/ErrorBoundary';
+import { OfflineBanner } from '@/components/shared/OfflineBanner';
 import { queryClient } from '@/lib/query-client';
 import { appRouter } from './routes';
 
@@ -27,6 +28,7 @@ export function App() {
     <ErrorBoundary fallbackTitle="SomBill ERP encountered an unexpected error">
       <QueryClientProvider client={queryClient}>
         <ThemeSync />
+        <OfflineBanner />
         <RouterProvider router={appRouter} />
         <Toaster
           theme={theme}

@@ -4,7 +4,7 @@ import { motion } from 'framer-motion'
 import { toast } from 'sonner'
 import type { ColumnDef } from '@tanstack/react-table'
 import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis, ReferenceLine } from 'recharts'
-import { Vault, LockOpen, Lock, ArrowDownToLine, ArrowUpFromLine, FileText, Minus, Plus, Eye, EyeOff, CheckCircle2, AlertTriangle, Clock, Printer, Banknote, Smartphone, CreditCard, Scale } from 'lucide-react'
+import { Vault, LockOpen, Lock, ArrowDownToLine, ArrowUpFromLine, FileText, Minus, Plus, Eye, EyeOff, CheckCircle2, AlertTriangle, Clock, Printer, Banknote, Smartphone, CreditCard, Scale, MessageCircle } from 'lucide-react'
 import { PageHeader, Card, CardHeader, KpiCard, ChartTooltip } from '@cashier/components/three'
 import { CashDrawer3D } from '@cashier/components/pos/CashDrawer3D'
 import { DataTable } from '@cashier/components/ui/data-table'
@@ -16,6 +16,7 @@ import { branchName } from '@cashier/data/mock'
 import { useL, useT } from '@cashier/i18n'
 import { cn, fmtUSD } from '@cashier/lib/utils'
 import { exportLuxuryPDF } from '@/lib/export-engine'
+import { useSession } from '@/stores/session'
 
 type Counts = Record<string, number>
 const usdTotal = (c: Counts) => DENOMS_USD.reduce((a, d) => a + d * (c[`u${d}`] ?? 0), 0) + (c.coins ?? 0) + DENOMS_SOS.reduce((a, d) => a + (d * (c[`s${d}`] ?? 0)) / SOS_RATE, 0)
@@ -51,6 +52,36 @@ function DenomCounter({ counts, setCounts }: { counts: Counts; setCounts: (c: Co
 export default function ShiftsPage() {
   const L = useL()
   const t = useT()
+  const sessionOrg = useSession((s) => s.organization)
+  const sessionUser = useSession((s) => s.user)
+  const orgName = (sessionOrg?.name || 'SomBill ERP').toUpperCase()
+  const cashierName = sessionUser?.name || ME.first
+  const shareZReportWhatsApp = (rec: ShiftRec) => {
+    const totalSales = rec.cashSales + rec.mobileSales + rec.creditSales
+    const slshTotal = Math.round(totalSales * 8600).toLocaleString('en-US')
+    const varianceStr = `${(rec.variance ?? 0) >= 0 ? '+' : ''}${(rec.variance ?? 0).toFixed(2)}`
+    const msg = [
+      `*${orgName} — Z-REPORT (${rec.id})*`,
+      `Branch: ${branchName(rec.branch)} · ${rec.terminal}`,
+      `Cashier: ${cashierName}`,
+      `Date: ${rec.date} (${rec.openedAt}–${rec.closedAt ?? 'Now'})`,
+      `--------------------`,
+      `Transactions: ${rec.sales}`,
+      `Total Sales: $${totalSales.toFixed(2)} (≈ ${slshTotal} SLSH)`,
+      `Cash Sales: $${rec.cashSales.toFixed(2)}`,
+      `Mobile Money (ZAAD/eDahab/EVC): $${rec.mobileSales.toFixed(2)}`,
+      `Credit (Deyn): $${rec.creditSales.toFixed(2)}`,
+      `Refunds: -$${rec.refunds.toFixed(2)}`,
+      `Safe Drops: -$${rec.drops.toFixed(2)}`,
+      `--------------------`,
+      `Expected Cash: $${rec.expected.toFixed(2)}`,
+      `Counted Cash: $${(rec.counted ?? 0).toFixed(2)}`,
+      `Variance: $${varianceStr}`,
+      `_Powered by SomBill ERP_`,
+    ].join('\n')
+    window.open(`https://wa.me/252638486667?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer')
+    toast.success('Z-Report opened in WhatsApp')
+  }
   const [params, setParams] = useSearchParams()
   const { shift, sales, shifts, openShift, closeShift, cashDrop, payIn } = usePos()
   const d = shift ? drawer(sales, shift) : null
@@ -190,13 +221,16 @@ export default function ShiftsPage() {
       </Dialog>
 
       {/* Z report */}
-      <Dialog open={!!z} onOpenChange={(v) => !v && setZ(null)} icon={<FileText className="size-5" />} title={`Z-Report · ${z?.id ?? ''}`} description={z ? `${z.date} · ${z.openedAt}–${z.closedAt} · ${z.terminal}` : ''} footer={<Button variant="primary" onClick={() => { if (z) { void exportLuxuryPDF({ title: `POS Z-Report · ${z.id}`, subtitle: `${z.date} · ${z.openedAt}–${z.closedAt} · ${z.terminal}`, columns: ['Metric', 'Amount (USD)'], rows: [['Opening Float', z.opening], ['Cash Sales', z.cashSales], ['Mobile Money Sales', z.mobileSales], ['Credit Sales', z.creditSales], ['Refunds', -z.refunds], ['Safe Drops', -z.drops], ['Expected Cash', z.expected], ['Counted Cash', z.counted ?? 0]], totals: ['Variance', z.variance ?? 0] }, `Z-Report-${z.id}`) } toast.success('Z-Report PDF downloaded'); setZ(null) }}><Printer />{L('Daabac / PDF', 'Print / PDF')}</Button>}>
+      <Dialog open={!!z} onOpenChange={(v) => !v && setZ(null)} icon={<FileText className="size-5" />} title={`Z-Report · ${z?.id ?? ''}`} description={z ? `${z.date} · ${z.openedAt}–${z.closedAt} · ${z.terminal}` : ''} footer={<>
+        <Button variant="success" onClick={() => { if (z) shareZReportWhatsApp(z) }}><MessageCircle />{L('U dir WhatsApp', 'WhatsApp Z-Report')}</Button>
+        <Button variant="primary" onClick={() => { if (z) { void exportLuxuryPDF({ title: `POS Z-Report · ${z.id}`, subtitle: `${z.date} · ${z.openedAt}–${z.closedAt} · ${z.terminal}`, columns: ['Metric', 'Amount (USD)'], rows: [['Opening Float', z.opening], ['Cash Sales', z.cashSales], ['Mobile Money Sales', z.mobileSales], ['Credit Sales', z.creditSales], ['Refunds', -z.refunds], ['Safe Drops', -z.drops], ['Expected Cash', z.expected], ['Counted Cash', z.counted ?? 0]], totals: ['Variance', z.variance ?? 0] }, `Z-Report-${z.id}`) } toast.success('Z-Report PDF downloaded'); setZ(null) }}><Printer />{L('Daabac / PDF', 'Print / PDF')}</Button>
+      </>}>
         {z && (
           <div className="receipt-paper mx-auto max-w-[320px] p-5 pb-8 font-mono text-[11px]">
             <div className="text-center font-black">Z-REPORT · END OF SHIFT</div>
-            <div className="text-center">HODAN FASHION · {branchName(z.branch)}</div>
+            <div className="text-center">{orgName} · {branchName(z.branch)}</div>
             <div className="my-2 border-t border-dashed border-black/40" />
-            {[['Cashier', ME.first], ['Shift', z.id], ['Opened', z.openedAt], ['Closed', z.closedAt ?? ''], ['Transactions', String(z.sales)]].map(([a, b]) => <div key={a} className="flex justify-between"><span>{a}</span><span>{b}</span></div>)}
+            {[['Cashier', cashierName], ['Shift', z.id], ['Opened', z.openedAt], ['Closed', z.closedAt ?? ''], ['Transactions', String(z.sales)]].map(([a, b]) => <div key={a} className="flex justify-between"><span>{a}</span><span>{b}</span></div>)}
             <div className="my-2 border-t border-dashed border-black/40" />
             {[['Opening float', z.opening], ['Cash sales', z.cashSales], ['Mobile money', z.mobileSales], ['On credit', z.creditSales], ['Cash refunds', -z.refunds], ['Safe drops', -z.drops]].map(([a, b]) => <div key={String(a)} className="flex justify-between"><span>{a}</span><span>{(b as number).toFixed(2)}</span></div>)}
             <div className="my-2 border-t border-dashed border-black/40" />

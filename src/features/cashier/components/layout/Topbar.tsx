@@ -2,6 +2,7 @@ import { useLocation, useNavigate } from 'react-router'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Bell, Check, ChevronDown, Wallet, LogOut, Menu, Moon, Search, Server, Settings, Sun, UserRound, Receipt, Package, CheckCircle2, Store, Warehouse, Vault, Lock, ScanBarcode } from 'lucide-react'
 import { usePos, drawer } from '@cashier/store/pos'
+import { DualCurrencyCalc } from '@/components/shared/DualCurrencyCalc'
 import { ME } from '@cashier/data/cashier'
 import { fmtUSD } from '@cashier/lib/utils'
 import { branches } from '@cashier/data/mock'
@@ -229,6 +230,7 @@ export function Topbar() {
         </button>
 
         <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
+          <DualCurrencyCalc />
           <ShiftChip />
           <button onClick={() => navTo('/cashier/pos')} className="btn-3d hidden h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-3 text-xs font-bold lg:flex cursor-pointer"><ScanBarcode className="size-4" />POS<Kbd className="!border-white/30 !bg-white/15 !text-white">F2</Kbd></button>
           <BranchSwitcher />

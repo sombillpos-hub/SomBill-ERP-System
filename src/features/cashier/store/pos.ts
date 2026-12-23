@@ -3,6 +3,7 @@ import { persist } from 'zustand/middleware'
 import { customers as custSeed, type Customer, type PayMethod } from '@cashier/data/mock'
 import { heldSeed, ME, mySalesSeed, returnsSeed, shiftsSeed, TODAY, type MyLine, type MySale, type ReturnReq, type ShiftRec, type Tender } from '@cashier/data/cashier'
 import { sombillApi } from '@/lib/sombill-api'
+import { enqueueOfflineSale } from '@/lib/offline-queue'
 
 export interface CartLine extends MyLine { key: string; hue?: number }
 export interface Held { id: string; label: string; time: string; customerId: string | null; lines: MyLine[] }
@@ -105,13 +106,21 @@ export const usePos = create<PosState>()(
           sales: [sale, ...s.sales], seq: s.seq + 1, cart: [], disc: { type: 'pct', value: 0 }, customerId: null,
           customers: cust ? s.customers.map((c) => (c.id === cust.id ? { ...c, orders: c.orders + 1, totalSpent: c.totalSpent + t.total, balance: c.balance + credit, lastVisit: TODAY } : c)) : s.customers,
         })
-        // Sync completed POS sale to Supabase PostgreSQL + GL Journal in background
-        void sombillApi.post('/pos/sales', {
+        // Sync completed POS sale to Supabase PostgreSQL + GL Journal (auto-queues offline if disconnected)
+        const salePayload = {
+          clientRef: sale.id,
           lines: sale.lines.map((l) => ({ sku: l.sku, qty: l.qty, unitPrice: l.price, discount: l.discount ?? 0 })),
           payments: tenders.map((x) => ({ method: x.method, amount: x.amount, reference: x.ref })),
           discount: t.discount,
           channel: 'pos',
-        }).catch(() => {})
+        }
+        if (typeof navigator !== 'undefined' && !navigator.onLine) {
+          enqueueOfflineSale({ clientRef: sale.id, total: sale.total, customer: sale.customer, payload: salePayload })
+        } else {
+          void sombillApi.post('/pos/sales', salePayload).catch(() => {
+            enqueueOfflineSale({ clientRef: sale.id, total: sale.total, customer: sale.customer, payload: salePayload })
+          })
+        }
         return sale
       },
       addCustomer: (c) => {

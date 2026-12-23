@@ -1,5 +1,4 @@
 import { forwardRef, useRef, useState } from 'react'
-import { useReactToPrint } from 'react-to-print'
 import { QRCodeSVG } from 'qrcode.react'
 import { motion } from 'framer-motion'
 import { toast } from 'sonner'
@@ -13,6 +12,7 @@ import { usePos } from '@cashier/store/pos'
 import { useL } from '@cashier/i18n'
 import { fmtUSD } from '@cashier/lib/utils'
 import { useSession } from '@/stores/session'
+import { printElementDirectly } from '@/lib/direct-print'
 
 /** 80mm thermal receipt with White-Label Tenant Branding (Logo, Business Name, TIN, Currency FX, Footer). */
 export const Receipt = forwardRef<HTMLDivElement, { sale: MySale; copy?: boolean; lang?: 'so' | 'en' }>(({ sale: s, copy, lang = 'so' }, ref) => {
@@ -76,18 +76,19 @@ export const Receipt = forwardRef<HTMLDivElement, { sale: MySale; copy?: boolean
 })
 Receipt.displayName = 'Receipt'
 
-/** Hook that returns a hidden printable receipt + a print() trigger (react-to-print). */
+/** Hook that returns a hidden printable receipt + popup-free same-origin iframe 80mm print trigger. */
 export function useReceiptPrinter() {
   const ref = useRef<HTMLDivElement>(null)
   const [sale, setSale] = useState<MySale | null>(null)
   const [copy, setCopy] = useState(false)
   const markPrinted = usePos((s) => s.markPrinted)
-  const doPrint = useReactToPrint({ contentRef: ref, documentTitle: sale?.id ?? 'receipt', pageStyle: '@page { size: 80mm auto; margin: 0 } body { -webkit-print-color-adjust: exact }' })
   const print = (s: MySale, isCopy = false) => {
     setSale(s); setCopy(isCopy)
     markPrinted(s.id)
-    toast.success(`${s.id} → Epson TM-T20III`, { description: isCopy ? 'Reprint · copy' : 'Printing receipt…' })
-    setTimeout(() => doPrint(), 60)
+    toast.success(`${s.id} → 80mm Direct Thermal Print`, { description: isCopy ? 'Reprint · popup-free iframe' : 'Printing directly without popup…' })
+    setTimeout(() => {
+      printElementDirectly(ref.current, `Receipt-${s.id}`, 80)
+    }, 80)
   }
   const node = <div className="hidden">{sale && <Receipt ref={ref} sale={sale} copy={copy} />}</div>
   return { print, node }
