@@ -1,6 +1,6 @@
 import {
   LayoutDashboard, Package, FolderTree, Award, Warehouse, ArrowLeftRight, Truck, ShoppingCart, Receipt, FileText, Users, CheckCircle2,
-  Wallet, HandCoins, BookOpen, LineChart, UserCog, MessageCircle, FileBarChart, Store, ShieldCheck, Settings, Bell, UserRound, History, CreditCard, Trash2,
+  Wallet, HandCoins, BookOpen, LineChart, UserCog, MessageCircle, FileBarChart, Store, ShieldCheck, Settings, Bell, UserRound, History, CreditCard, Trash2, Rocket, ShoppingBag, Smartphone, Printer,
   type LucideIcon,
 } from 'lucide-react'
 import type { TKey } from '@manager/i18n'
@@ -44,6 +44,10 @@ export const NAV: NavGroup[] = [
     { key: 'nav.employees', to: `${M}/employees`, icon: ShieldCheck },
     { key: 'nav.activity', to: `${M}/activity`, icon: History },
     { key: 'nav.billing', to: '/billing', icon: CreditCard, badge: { value: 'PRO', tone: 'brand' } },
+    { key: 'nav.onboarding', to: '/onboarding/welcome', icon: Rocket },
+    { key: 'nav.storefront', to: '/store', icon: ShoppingBag, badge: { value: 'LIVE', tone: 'success' } },
+    { key: 'nav.mobileApp', to: '/mobile', icon: Smartphone },
+    { key: 'nav.printStudio', to: '/templates', icon: Printer },
     { key: 'nav.settings', to: `${M}/settings`, icon: Settings },
   ] },
   { key: 'g.account', items: [

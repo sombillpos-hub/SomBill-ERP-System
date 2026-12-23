@@ -16,6 +16,7 @@ export const so: Dict = {
   'nav.display': 'Shaashadda Macmiilka',
   'nav.notifications': 'Ogeysiisyada',
   'nav.profile': 'Profile-kayga',
+  'nav.printTemplates': 'Istuudiyaha Rasiidka 80mm',
   'nav.recycleBin': 'Qashin-qubka (Recycle Bin)',
   'nav.collapse': 'Yaree',
   'top.search': 'Raadi alaab, rasiid, macmiil…',

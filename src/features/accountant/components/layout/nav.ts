@@ -1,4 +1,4 @@
-import { LayoutDashboard, BookOpen, BookText, Receipt, ArrowLeftRight, Wallet, FileBarChart, Landmark, PiggyBank, Scale, LockKeyhole, Bell, UserRound, Trash2, type LucideIcon } from 'lucide-react'
+import { LayoutDashboard, BookOpen, BookText, Receipt, ArrowLeftRight, Wallet, FileBarChart, Landmark, PiggyBank, Scale, LockKeyhole, Bell, UserRound, Trash2, Printer, type LucideIcon } from 'lucide-react'
 import type { TKey } from '@accountant/i18n'
 
 export interface NavItem { key: TKey; to: string; icon: LucideIcon; badge?: { value: string; tone: 'brand' | 'danger' | 'success' }; kbd?: string; extra?: boolean }
@@ -24,6 +24,7 @@ export const NAV: NavGroup[] = [
     { key: 'nav.budgets', to: `${A}/budgets`, icon: PiggyBank, extra: true },
     { key: 'nav.tax', to: `${A}/tax-zakat`, icon: Scale, extra: true },
     { key: 'nav.close', to: `${A}/period-close`, icon: LockKeyhole, extra: true },
+    { key: 'nav.printStudio', to: '/templates/t/invoice', icon: Printer, extra: true },
   ] },
   { key: 'g.account', items: [
     { key: 'nav.notifications', to: `${A}/notifications`, icon: Bell },

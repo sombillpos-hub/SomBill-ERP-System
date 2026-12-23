@@ -1,5 +1,5 @@
 import {
-  LayoutDashboard, Building2, Layers, CreditCard, Inbox, BarChart3, ShieldCheck, Settings, Activity, Bell, UserRound, TrendingUp, Trash2,
+  LayoutDashboard, Building2, Layers, CreditCard, Inbox, BarChart3, ShieldCheck, Settings, Activity, Bell, UserRound, TrendingUp, Trash2, Rocket, Printer,
   type LucideIcon,
 } from 'lucide-react'
 import type { TKey } from '@super-admin/i18n'
@@ -25,6 +25,8 @@ export const NAV: NavGroup[] = [
       { key: 'nav.analytics', to: '/super-admin/analytics', icon: BarChart3 },
       { key: 'nav.health', to: '/super-admin/system-health', icon: Activity },
       { key: 'nav.audit', to: '/super-admin/audit-logs', icon: ShieldCheck },
+      { key: 'nav.onboarding', to: '/onboarding/welcome', icon: Rocket },
+      { key: 'nav.printStudio', to: '/templates', icon: Printer },
       { key: 'nav.settings', to: '/super-admin/settings', icon: Settings },
     ],
   },

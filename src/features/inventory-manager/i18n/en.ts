@@ -15,6 +15,7 @@ export const en = {
   'nav.reports': 'Inventory Reports',
   'nav.notifications': 'Notifications',
   'nav.profile': 'My Profile',
+  'nav.labelStudio': 'Barcode & Label Studio',
   'nav.recycleBin': 'Recycle Bin',
   'nav.collapse': 'Collapse',
   'top.search': 'Search SKU, barcode, product, PO, transfer…',

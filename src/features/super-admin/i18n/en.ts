@@ -16,6 +16,8 @@ export const en = {
   'nav.account': 'Account',
   'nav.notifications': 'Notifications',
   'nav.profile': 'My Profile',
+  'nav.onboarding': 'Onboarding Wizard',
+  'nav.printStudio': 'Print Templates Studio',
   'nav.recycleBin': 'Recycle Bin',
   'nav.collapse': 'Collapse',
   'nav.upgradeTitle': 'Platform Pulse',

@@ -1,4 +1,4 @@
-import { LayoutDashboard, Package, Boxes, ArrowLeftRight, ShoppingCart, Truck, Siren, ScanLine, Warehouse, FileBarChart, Bell, UserRound, Trash2, type LucideIcon } from 'lucide-react'
+import { LayoutDashboard, Package, Boxes, ArrowLeftRight, ShoppingCart, Truck, Siren, ScanLine, Warehouse, FileBarChart, Bell, UserRound, Trash2, Printer, type LucideIcon } from 'lucide-react'
 import type { TKey } from '@inventory/i18n'
 
 export interface NavItem { key: TKey; to: string; icon: LucideIcon; badge?: { value: string; tone: 'brand' | 'danger' | 'success' }; kbd?: string; extra?: boolean }
@@ -15,6 +15,7 @@ export const NAV: NavGroup[] = [
     { key: 'nav.transfers', to: `${A}/transfers`, icon: ArrowLeftRight, badge: { value: '3', tone: 'brand' }, kbd: 'T' },
     { key: 'nav.counts', to: `${A}/stock-count`, icon: ScanLine, extra: true, kbd: 'C' },
     { key: 'nav.warehouse', to: `${A}/warehouse`, icon: Warehouse, extra: true },
+    { key: 'nav.labelStudio', to: '/templates/t/labels-sheet', icon: Printer, extra: true },
   ] },
   { key: 'g.supply', items: [
     { key: 'nav.purchases', to: `${A}/purchases`, icon: ShoppingCart, badge: { value: '4', tone: 'brand' }, kbd: 'G' },

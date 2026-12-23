@@ -19,6 +19,7 @@ export const so: Dict = {
   'nav.close': 'Xiritaanka Bisha',
   'nav.notifications': 'Ogeysiisyada',
   'nav.profile': 'Profile-kayga',
+  'nav.printStudio': 'Istuudiyaha Biilasha & PDF',
   'nav.recycleBin': 'Qashin-qubka (Recycle Bin)',
   'nav.collapse': 'Yaree',
   'top.search': 'Raadi xisaab, journal, invoice, macmiil…',

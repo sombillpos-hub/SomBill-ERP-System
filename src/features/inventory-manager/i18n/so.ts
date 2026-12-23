@@ -17,6 +17,7 @@ export const so: Dict = {
   'nav.reports': 'Warbixinada Stock-ga',
   'nav.notifications': 'Ogeysiisyada',
   'nav.profile': 'Profile-kayga',
+  'nav.labelStudio': 'Istuudiyaha Barcode & Labels',
   'nav.recycleBin': 'Qashin-qubka (Recycle Bin)',
   'nav.collapse': 'Yaree',
   'top.search': 'Raadi SKU, barcode, alaab, PO, u-wareejin…',

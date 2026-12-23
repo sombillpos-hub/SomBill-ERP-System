@@ -17,6 +17,8 @@ export const so: Dict = {
   'nav.account': 'Akoonka',
   'nav.notifications': 'Ogeysiisyada',
   'nav.profile': 'Profile-kayga',
+  'nav.onboarding': 'Hagaha Dejinta (Onboarding)',
+  'nav.printStudio': 'Istuudiyaha Daabacaadda',
   'nav.recycleBin': 'Qashin-qubka (Recycle Bin)',
   'nav.collapse': 'Yaree',
   'nav.upgradeTitle': 'Garaaca Platform-ka',

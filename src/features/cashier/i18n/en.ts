@@ -16,6 +16,7 @@ export const en = {
   'nav.display': 'Customer Display',
   'nav.notifications': 'Notifications',
   'nav.profile': 'My Profile',
+  'nav.printTemplates': '80mm Receipt Studio',
   'nav.recycleBin': 'Recycle Bin',
   'nav.collapse': 'Collapse',
   // topbar
