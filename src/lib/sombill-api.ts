@@ -27,6 +27,15 @@ export interface SessionUser {
   limits: Record<string, number>;
 }
 
+export interface EnabledModules {
+  pos: boolean;
+  accounting: boolean;
+  hr: boolean;
+  warehouse: boolean;
+  sales: boolean;
+  ai: boolean;
+}
+
 export interface SessionOrganization {
   id: string;
   name: string;
@@ -39,6 +48,9 @@ export interface SessionOrganization {
   logoUrl?: string | null;
   tin?: string | null;
   receiptFooter?: string | null;
+  subscriptionExpiresAt?: string | null;
+  graceDays?: number | null;
+  enabledModules?: EnabledModules | null;
 }
 
 export interface AuthSession {

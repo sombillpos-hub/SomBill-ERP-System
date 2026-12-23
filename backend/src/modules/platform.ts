@@ -177,6 +177,77 @@ export const platformRoutes: FastifyPluginAsyncZod = async (app) => {
     return row
   })
 
+  /** 1-Click Subscription Renew (+30d / +90d / +1yr) + unlock tenant. */
+  app.post('/tenants/:id/renew', {
+    schema: {
+      ...T,
+      summary: 'Extend tenant subscription expiry by +30d, +90d, or +365d and activate.',
+      params: z.object({ id: z.string().uuid() }),
+      body: z.object({ days: z.number().int().min(1).max(1095).default(30), graceDays: z.number().int().min(0).max(30).optional() }),
+    },
+  }, async (req) => {
+    const cur = await db.query.organizations.findFirst({ where: eq(organizations.id, req.params.id) })
+    if (!cur) throw notFound('Tenant')
+    const base = cur.subscriptionExpiresAt && cur.subscriptionExpiresAt > new Date() ? cur.subscriptionExpiresAt : new Date()
+    const nextExpiry = new Date(base.getTime() + req.body.days * 86400_000)
+    const [row] = await db.update(organizations).set({
+      subscriptionExpiresAt: nextExpiry,
+      status: 'active',
+      ...(req.body.graceDays !== undefined ? { graceDays: req.body.graceDays } : {}),
+    }).where(eq(organizations.id, cur.id)).returning()
+    await logActivity(db, {
+      orgId: cur.id,
+      userId: req.auth.userId,
+      action: `tenant.renewed (+${req.body.days}d)`,
+      module: 'Subscriptions',
+      target: cur.name,
+      severity: 'info',
+      meta: { days: req.body.days, nextExpiry: nextExpiry.toISOString() },
+    })
+    return row
+  })
+
+  /** Per-Tenant Module Switches (POS, Accounting, HR, Warehouse, Sales, SomBill AI ON/OFF). */
+  app.patch('/tenants/:id/modules', {
+    schema: {
+      ...T,
+      summary: 'Toggle enabled ERP & SomBill AI modules per tenant.',
+      params: z.object({ id: z.string().uuid() }),
+      body: z.object({
+        pos: z.boolean().optional(),
+        accounting: z.boolean().optional(),
+        hr: z.boolean().optional(),
+        warehouse: z.boolean().optional(),
+        sales: z.boolean().optional(),
+        ai: z.boolean().optional(),
+      }),
+    },
+  }, async (req) => {
+    const cur = await db.query.organizations.findFirst({ where: eq(organizations.id, req.params.id) })
+    if (!cur) throw notFound('Tenant')
+    const merged = {
+      pos: true,
+      accounting: true,
+      hr: true,
+      warehouse: true,
+      sales: true,
+      ai: true,
+      ...(cur.enabledModules ?? {}),
+      ...req.body,
+    }
+    const [row] = await db.update(organizations).set({ enabledModules: merged }).where(eq(organizations.id, cur.id)).returning()
+    await logActivity(db, {
+      orgId: cur.id,
+      userId: req.auth.userId,
+      action: 'tenant.modules_updated',
+      module: 'Tenants',
+      target: cur.name,
+      severity: 'info',
+      meta: merged,
+    })
+    return row
+  })
+
   app.get('/plans', { schema: { ...T, summary: 'Subscription plans with subscriber counts.' } }, async () => {
     const rows = await db.select({ plan: plans, subscribers: sql<number>`(select count(*)::int from ${organizations} where ${organizations.planId} = ${plans.id})` }).from(plans).orderBy(plans.monthly)
     return rows.map((r) => ({ ...r.plan, subscribers: r.subscribers }))

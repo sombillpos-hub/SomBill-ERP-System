@@ -92886,6 +92886,9 @@ var organizations = pgTable("organizations", {
   fxRate: numeric("fx_rate", { precision: 14, scale: 4, mode: "number" }).notNull().default(25700),
   taxRate: real("tax_rate").notNull().default(0),
   trialEndsAt: timestamp("trial_ends_at", { withTimezone: true }),
+  subscriptionExpiresAt: timestamp("subscription_expires_at", { withTimezone: true }),
+  graceDays: integer2("grace_days").notNull().default(3),
+  enabledModules: jsonb("enabled_modules").$type().notNull().default({ pos: true, accounting: true, hr: true, warehouse: true, sales: true, ai: true }),
   mrr: money("mrr"),
   health: integer2("health").notNull().default(100),
   settings: jsonb("settings").$type().notNull().default({}),
@@ -94393,7 +94396,7 @@ async function issueTokens(app, req, u, method, terminal) {
     refreshToken: `${s.id}.${secret}`,
     expiresIn: env.ACCESS_TOKEN_TTL,
     user: publicUser(u, ctx),
-    organization: org ? { id: org.id, name: org.name, slug: org.slug, plan: org.planId, status: org.status, baseCurrency: org.baseCurrency, secondCurrency: org.secondCurrency, fxRate: org.fxRate, logoUrl: org.logoUrl, tin: org.tin, receiptFooter: org.receiptFooter } : null,
+    organization: org ? { id: org.id, name: org.name, slug: org.slug, plan: org.planId, status: org.status, baseCurrency: org.baseCurrency, secondCurrency: org.secondCurrency, fxRate: org.fxRate, logoUrl: org.logoUrl, tin: org.tin, receiptFooter: org.receiptFooter, subscriptionExpiresAt: org.subscriptionExpiresAt, graceDays: org.graceDays, enabledModules: org.enabledModules } : null,
     home: ROLE_HOME[u.role]
   };
 }
@@ -96312,6 +96315,73 @@ var platformRoutes = async (app) => {
     const [row] = await db.update(organizations).set(patch).where(eq(organizations.id, req.params.id)).returning();
     if (!row) throw notFound("Tenant");
     await logActivity(db, { orgId: null, userId: req.auth.userId, action: `tenant.${req.body.status === "suspended" ? "suspended" : "updated"}`, module: "Tenants", target: row.name, severity: req.body.status === "suspended" ? "critical" : "info", meta: req.body });
+    return row;
+  });
+  app.post("/tenants/:id/renew", {
+    schema: {
+      ...T2,
+      summary: "Extend tenant subscription expiry by +30d, +90d, or +365d and activate.",
+      params: external_exports.object({ id: external_exports.string().uuid() }),
+      body: external_exports.object({ days: external_exports.number().int().min(1).max(1095).default(30), graceDays: external_exports.number().int().min(0).max(30).optional() })
+    }
+  }, async (req) => {
+    const cur = await db.query.organizations.findFirst({ where: eq(organizations.id, req.params.id) });
+    if (!cur) throw notFound("Tenant");
+    const base = cur.subscriptionExpiresAt && cur.subscriptionExpiresAt > /* @__PURE__ */ new Date() ? cur.subscriptionExpiresAt : /* @__PURE__ */ new Date();
+    const nextExpiry = new Date(base.getTime() + req.body.days * 864e5);
+    const [row] = await db.update(organizations).set({
+      subscriptionExpiresAt: nextExpiry,
+      status: "active",
+      ...req.body.graceDays !== void 0 ? { graceDays: req.body.graceDays } : {}
+    }).where(eq(organizations.id, cur.id)).returning();
+    await logActivity(db, {
+      orgId: cur.id,
+      userId: req.auth.userId,
+      action: `tenant.renewed (+${req.body.days}d)`,
+      module: "Subscriptions",
+      target: cur.name,
+      severity: "info",
+      meta: { days: req.body.days, nextExpiry: nextExpiry.toISOString() }
+    });
+    return row;
+  });
+  app.patch("/tenants/:id/modules", {
+    schema: {
+      ...T2,
+      summary: "Toggle enabled ERP & SomBill AI modules per tenant.",
+      params: external_exports.object({ id: external_exports.string().uuid() }),
+      body: external_exports.object({
+        pos: external_exports.boolean().optional(),
+        accounting: external_exports.boolean().optional(),
+        hr: external_exports.boolean().optional(),
+        warehouse: external_exports.boolean().optional(),
+        sales: external_exports.boolean().optional(),
+        ai: external_exports.boolean().optional()
+      })
+    }
+  }, async (req) => {
+    const cur = await db.query.organizations.findFirst({ where: eq(organizations.id, req.params.id) });
+    if (!cur) throw notFound("Tenant");
+    const merged = {
+      pos: true,
+      accounting: true,
+      hr: true,
+      warehouse: true,
+      sales: true,
+      ai: true,
+      ...cur.enabledModules ?? {},
+      ...req.body
+    };
+    const [row] = await db.update(organizations).set({ enabledModules: merged }).where(eq(organizations.id, cur.id)).returning();
+    await logActivity(db, {
+      orgId: cur.id,
+      userId: req.auth.userId,
+      action: "tenant.modules_updated",
+      module: "Tenants",
+      target: cur.name,
+      severity: "info",
+      meta: merged
+    });
     return row;
   });
   app.get("/plans", { schema: { ...T2, summary: "Subscription plans with subscriber counts." } }, async () => {

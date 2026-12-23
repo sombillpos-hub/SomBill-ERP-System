@@ -5,6 +5,7 @@ import { Navigate, useLocation } from 'react-router';
 import { useSession } from '@/stores/session';
 import { authApi, roleToDashboardRoute, type BackendRole } from '@/lib/sombill-api';
 import { IdleLockGuard } from './IdleLockGuard';
+import { SubscriptionGuard } from './SubscriptionGuard';
 
 interface RequireAuthProps {
   allowedRoles?: BackendRole[];
@@ -68,5 +69,9 @@ export function RequireAuth({ allowedRoles, children }: RequireAuthProps) {
     }
   }
 
-  return <IdleLockGuard>{children}</IdleLockGuard>;
+  return (
+    <SubscriptionGuard>
+      <IdleLockGuard>{children}</IdleLockGuard>
+    </SubscriptionGuard>
+  );
 }

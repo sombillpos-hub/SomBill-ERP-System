@@ -6,7 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { toast } from 'sonner'
 import type { ColumnDef } from '@tanstack/react-table'
-import { Ban, Building2, Check, Eye, GitBranch, LayoutGrid, List, LogIn, MapPin, MoreHorizontal, Package, Play, Plus, Store, Users } from 'lucide-react'
+import { Ban, Building2, Check, Eye, GitBranch, Layers, LayoutGrid, List, LogIn, MapPin, MoreHorizontal, Package, Play, Plus, Store, Users } from 'lucide-react'
 import { PageHeader, Tilt3D } from '@super-admin/components/three'
 import { Avatar, Badge, Button, Field, Input, Meter, PillTabs, Select, StatusBadge } from '@super-admin/components/ui/primitives'
 import { Dialog, Dropdown, DropdownContent, DropdownItem, DropdownSeparator, DropdownTrigger } from '@super-admin/components/ui/overlays'
@@ -17,12 +17,13 @@ import { cn, fmtUSD } from '@super-admin/lib/utils'
 import { useCreatePlatformTenant, usePlatformTenants, useUpdateTenantStatus } from '@/hooks/useLiveErp'
 import { queryClient } from '@/lib/query-client'
 import { MultiBranchGroupModal } from '@super-admin/components/MultiBranchGroupModal'
+import { TenantSubscriptionModal } from '@super-admin/components/TenantSubscriptionModal'
 
 const limits: Record<PlanId, { b: number; u: number; p: number }> = {
   starter: { b: 1, u: 3, p: 500 }, pro: { b: 5, u: 15, p: 5000 }, enterprise: { b: 25, u: 150, p: 50000 },
 }
 
-function TenantActions({ tn, onSuspend, onActivate }: { tn: Tenant; onSuspend: () => void; onActivate: () => void }) {
+function TenantActions({ tn, onSuspend, onActivate, onManage }: { tn: Tenant; onSuspend: () => void; onActivate: () => void; onManage: () => void }) {
   const t = useT()
   const nav = useNavigate()
   return (
@@ -32,6 +33,7 @@ function TenantActions({ tn, onSuspend, onActivate }: { tn: Tenant; onSuspend: (
       </DropdownTrigger>
       <DropdownContent onClick={(e) => e.stopPropagation()}>
         <DropdownItem onSelect={() => nav(`/super-admin/organizations/${tn.id}`)}><Eye />{t('c.details')}</DropdownItem>
+        <DropdownItem onSelect={onManage}><Layers />Renew & Modules</DropdownItem>
         <DropdownItem onSelect={() => toast.success(`Impersonating ${tn.name}`, { description: 'Session is recorded in the audit log.' })}><LogIn />{t('o.impersonate')}</DropdownItem>
         <DropdownSeparator />
         {tn.status === 'suspended' || tn.status === 'pending'
@@ -42,7 +44,7 @@ function TenantActions({ tn, onSuspend, onActivate }: { tn: Tenant; onSuspend: (
   )
 }
 
-function TenantCard({ tn, i, onSuspend, onActivate }: { tn: Tenant; i: number; onSuspend: () => void; onActivate: () => void }) {
+function TenantCard({ tn, i, onSuspend, onActivate, onManage }: { tn: Tenant; i: number; onSuspend: () => void; onActivate: () => void; onManage: () => void }) {
   const nav = useNavigate()
   const t = useT()
   const l = limits[tn.plan]
@@ -57,7 +59,7 @@ function TenantCard({ tn, i, onSuspend, onActivate }: { tn: Tenant; i: number; o
               <h3 className="truncate font-display text-base font-semibold">{tn.name}</h3>
               <div className="mono text-[11px] text-muted">{tn.id}</div>
             </div>
-            <TenantActions tn={tn} onSuspend={onSuspend} onActivate={onActivate} />
+            <TenantActions tn={tn} onSuspend={onSuspend} onActivate={onActivate} onManage={onManage} />
           </div>
           <div className="relative mt-3 flex flex-wrap gap-1.5" style={{ transform: 'translateZ(20px)' }}>
             <StatusBadge status={tn.status} />
@@ -185,6 +187,7 @@ export default function OrganizationsPage() {
   const [confirm, setConfirm] = useState<Tenant | null>(null)
   const [wizard, setWizard] = useState(false)
   const [groupOpen, setGroupOpen] = useState(false)
+  const [manageTenant, setManageTenant] = useState<{ id: string; name: string } | null>(null)
 
   useEffect(() => { if (params.get('new')) { setWizard(true); setParams({}, { replace: true }) } }, [params, setParams])
 
@@ -244,7 +247,7 @@ export default function OrganizationsPage() {
     { accessorKey: 'users', header: t('o.users'), cell: ({ getValue }) => <span className="mono">{getValue()}</span> },
     { accessorKey: 'mrr', header: 'MRR', cell: ({ getValue }) => <span className="mono font-semibold">{fmtUSD(getValue())}</span> },
     { accessorKey: 'created', header: t('c.created'), cell: ({ getValue }) => <span className="mono text-xs text-muted">{getValue()}</span> },
-    { id: 'actions', header: '', enableSorting: false, cell: ({ row: { original: tn } }) => <TenantActions tn={tn} onSuspend={() => setConfirm(tn)} onActivate={() => { setTenantStatus(tn.id, 'active'); toast.success(`${tn.name} activated`) }} /> },
+    { id: 'actions', header: '', enableSorting: false, cell: ({ row: { original: tn } }) => <TenantActions tn={tn} onSuspend={() => setConfirm(tn)} onActivate={() => { setTenantStatus(tn.id, 'active'); toast.success(`${tn.name} activated`) }} onManage={() => setManageTenant({ id: tn.id, name: tn.name })} /> },
   ], [t])
 
   const statusTabs: { value: 'all' | TenantStatus; label: string; count: number }[] = [
@@ -293,7 +296,7 @@ export default function OrganizationsPage() {
         <motion.div layout className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
           <AnimatePresence mode="popLayout">
             {filtered.slice(0, 24).map((tn, i) => (
-              <TenantCard key={tn.id} tn={tn} i={i} onSuspend={() => setConfirm(tn)} onActivate={() => { setTenantStatus(tn.id, 'active'); toast.success(`${tn.name} activated`) }} />
+              <TenantCard key={tn.id} tn={tn} i={i} onSuspend={() => setConfirm(tn)} onActivate={() => { setTenantStatus(tn.id, 'active'); toast.success(`${tn.name} activated`) }} onManage={() => setManageTenant({ id: tn.id, name: tn.name })} />
             ))}
           </AnimatePresence>
         </motion.div>
@@ -348,6 +351,13 @@ export default function OrganizationsPage() {
         open={groupOpen}
         onOpenChange={setGroupOpen}
         onCreated={() => {
+          void queryClient.invalidateQueries({ queryKey: ['platform', 'tenants'] })
+        }}
+      />
+      <TenantSubscriptionModal
+        tenant={manageTenant}
+        onClose={() => setManageTenant(null)}
+        onUpdated={() => {
           void queryClient.invalidateQueries({ queryKey: ['platform', 'tenants'] })
         }}
       />

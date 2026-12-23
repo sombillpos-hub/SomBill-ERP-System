@@ -42,7 +42,7 @@ async function issueTokens(app: FastifyInstance, req: FastifyRequest, u: UserRow
     refreshToken: `${s!.id}.${secret}`,
     expiresIn: env.ACCESS_TOKEN_TTL,
     user: publicUser(u, ctx),
-    organization: org ? { id: org.id, name: org.name, slug: org.slug, plan: org.planId, status: org.status, baseCurrency: org.baseCurrency, secondCurrency: org.secondCurrency, fxRate: org.fxRate, logoUrl: org.logoUrl, tin: org.tin, receiptFooter: org.receiptFooter } : null,
+    organization: org ? { id: org.id, name: org.name, slug: org.slug, plan: org.planId, status: org.status, baseCurrency: org.baseCurrency, secondCurrency: org.secondCurrency, fxRate: org.fxRate, logoUrl: org.logoUrl, tin: org.tin, receiptFooter: org.receiptFooter, subscriptionExpiresAt: org.subscriptionExpiresAt, graceDays: org.graceDays, enabledModules: org.enabledModules } : null,
     home: ROLE_HOME[u.role as Role],
   }
 }
